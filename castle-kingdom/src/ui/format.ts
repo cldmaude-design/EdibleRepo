@@ -54,6 +54,7 @@ export function defSummaryRows(config: GameConfig, def: BuildingDef): [string, s
   if (def.consumes) rows.push(['Consumes', ratesHtml(config, def.consumes)]);
   if (def.upkeep) rows.push(['Upkeep', ratesHtml(config, def.upkeep)]);
   if (def.storage) rows.push(['Storage', `+${def.storage}`]);
+  if (def.caravans) rows.push(['Caravans', `${def.caravans}`]);
   if (def.requiresNode) rows.push(['Requires', config.nodeTypeById.get(def.requiresNode)!.name]);
   return rows;
 }

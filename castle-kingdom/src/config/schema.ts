@@ -89,6 +89,8 @@ export interface BuildingDef {
   landmark?: number;
   defense?: number;
   troopCap?: number;
+  /** Caravans this building can keep on the road at full staffing (Markets). */
+  caravans?: number;
   bonus?: Bonus;
 
   /** Rendering hints only; the simulation ignores these. */
@@ -152,6 +154,8 @@ export interface MapOptions {
   resources: string;
   /** Index into factions.json: the house the player leads. */
   house: number;
+  /** Distant realms beyond the map edges that only trade (1-3). */
+  realms: number;
 }
 
 export interface MapConfig {

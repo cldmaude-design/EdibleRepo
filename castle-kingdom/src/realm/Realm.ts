@@ -12,6 +12,7 @@ import type { SimContext } from '../core/SimContext';
 import { aiTick } from './AI';
 import { diplomacyTick, chronicle } from './Diplomacy';
 import { warTick } from './War';
+import { tradeTick } from './Trade';
 import { CROWNS, type CrownId, type Crisis, PATHS, roll } from './RealmState';
 
 export const alive = (f: FactionState) => f.controller === 'player' || f.controller === 'ai';
@@ -20,17 +21,17 @@ export const alive = (f: FactionState) => f.controller === 'player' || f.control
 
 export const LEGACIES: { id: string; name: string; text: string; bonus: Bonus }[] = [
   { id: 'granaries', name: 'Royal Granaries', text: 'Food +15%', bonus: { prod: { food: 0.15 } } },
-  { id: 'mint', name: 'Royal Mint', text: 'Gold +15%', bonus: { prod: { credits: 0.15 } } },
+  { id: 'mint', name: 'Royal Mint', text: 'Trade income +15%', bonus: { prod: { credits: 0.15 } } },
   { id: 'arsenal', name: 'Arsenal', text: 'Soldiers +20% strength', bonus: { strength: 0.2 } },
   { id: 'scholars', name: 'Patron of Scholars', text: 'Knowledge +20%', bonus: { prod: { research: 0.2 } } },
   { id: 'masons', name: 'Guild of Masons', text: 'Build 20% faster, stone +10%', bonus: { build: 0.2, prod: { materials: 0.1 } } },
   { id: 'festivals', name: 'Harvest Festivals', text: 'Population grows 40% faster', bonus: { growth: 0.4 } },
   { id: 'bulwarks', name: 'Bulwarks', text: 'Castle defense +30', bonus: { defense: 30 } },
-  { id: 'caravans', name: 'Caravans', text: 'Trade routes earn 50% more', bonus: { trade: 0.5 } },
+  { id: 'caravans', name: 'Caravans', text: 'Caravans carry 50% more', bonus: { trade: 0.5 } },
 ];
 
 export const CROWN_INFO: Record<CrownId, { name: string; icon: string; text: string; bonus: Bonus; threshold: number }> = {
-  gold: { name: 'Crown of Gold', icon: '👑', text: 'Most gold earned. Gold +10%', bonus: { prod: { credits: 0.1 } }, threshold: 2000 },
+  gold: { name: 'Crown of Gold', icon: '👑', text: 'Most gold earned by trade. Trade income +10%', bonus: { prod: { credits: 0.1 } }, threshold: 2000 },
   sword: { name: 'Crown of the Sword', icon: '⚔', text: 'Strongest army and most battles won. Soldiers +20%', bonus: { strength: 0.2 }, threshold: 40 },
   faith: { name: 'Crown of Faith', icon: '✝', text: 'Most knowledge and landmarks. Knowledge +15%, growth +20%', bonus: { prod: { research: 0.15 }, growth: 0.2 }, threshold: 400 },
 };
@@ -124,6 +125,7 @@ export function realmPost(state: GameState, ctx: SimContext, dt: number): void {
   }
   aiTick(state, ctx, dt);
   diplomacyTick(state, ctx, dt);
+  tradeTick(state, ctx, dt);
   warTick(state, ctx, dt);
   crowns(state, ctx, dt);
   crises(state, ctx);

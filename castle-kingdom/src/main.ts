@@ -17,6 +17,7 @@ import { SetupScreen } from './ui/SetupScreen';
 import { Inspector } from './ui/Inspector';
 import { TechPanel } from './ui/TechPanel';
 import { RealmPanel } from './ui/RealmPanel';
+import { TradePanel } from './ui/TradePanel';
 import { Modals } from './ui/Modals';
 import { createUiState } from './ui/UiState';
 
@@ -49,6 +50,7 @@ const setup = new SetupScreen(game.config, {
     game.newGame(options);
     modals.reset();
     realm.close();
+    trade.close();
     resetView();
     game.loop.paused = false;
   },
@@ -66,10 +68,12 @@ function openSetup(canCancel: boolean) {
 const hud = new Hud(game, () => openSetup(true));
 const palette = new BuildPalette(game, ui);
 const realm = new RealmPanel(game);
+const trade = new TradePanel(game);
 const modals = new Modals(game, () => openSetup(true));
 const tech = new TechPanel(game, ui, () => modals.openLegacy());
 document.getElementById('realmBtn')!.addEventListener('click', () => realm.toggle());
-const inspector = new Inspector(game, ui);
+document.getElementById('tradeBtn')!.addEventListener('click', () => trade.toggle());
+const inspector = new Inspector(game, ui, () => trade.open());
 const debug = new DebugPanel(game, ui, () => openSetup(true), resetView);
 new EventLog(game);
 const hint = document.getElementById('cursorHint')!;
@@ -88,6 +92,9 @@ const input = new Input3D(view, renderer, ui, {
       return; // keep the tool active for repeated placement
     }
     ui.selectedBuildingId = tileAt(game.state.map, x, y)?.buildingId ?? null;
+    // Clicking one of your own markets opens the trade window.
+    const picked = ui.selectedBuildingId !== null ? game.state.buildings[ui.selectedBuildingId] : null;
+    if (picked && picked.owner === game.state.playerId && (game.config.buildingById.get(picked.defId)?.caravans ?? 0) > 0 && picked.phase === 'active') trade.open();
   },
   onCancel() {
     ui.tool = { kind: 'select' };
@@ -106,6 +113,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'Home') centerCamera();
   else if (e.key.toLowerCase() === 'n') openSetup(true);
   else if (e.key.toLowerCase() === 'h') realm.toggle();
+  else if (e.key.toLowerCase() === 't') trade.toggle();
   else if (ui.selectedBuildingId !== null && e.key === 'Delete') inspector.run('demolish', ui.selectedBuildingId);
   else if (ui.selectedBuildingId !== null && e.key.toLowerCase() === 'u') inspector.run('upgrade', ui.selectedBuildingId);
 });
@@ -159,6 +167,7 @@ function frame(now: number) {
     hud.update();
     document.documentElement.style.setProperty('--top', `${(document.getElementById('topbar')!.getBoundingClientRect().bottom | 0) + 8}px`);
     realm.update();
+    trade.update();
     const blocking = !setup.isOpen && modals.update();
     if (blocking && !pausedByModal) { pausedByModal = true; wasPausedBeforeModal = game.loop.paused; game.loop.paused = true; }
     if (!blocking && pausedByModal) { pausedByModal = false; game.loop.paused = wasPausedBeforeModal; }

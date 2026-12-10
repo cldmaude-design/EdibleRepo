@@ -68,3 +68,19 @@ Tested headlessly: the full simulation with all-AI houses on several seeds and s
 ## Changes after the stage 1-5 upload (2026-12-10)
 - The upload had flattened the files into the repo root again; they were moved back into `castle-kingdom/` (unchanged). `src/core/Simulation.ts` was missing from the upload and was restored from the published page's code.
 - Bigger UI: `--ui` in `src/ui/styles.css` (default 1.25) multiplies every panel, button and text size. Phones (760px wide or less) keep 1.
+
+## Trade economy (2026-12-10)
+Gold now comes only from trade (`src/realm/Trade.ts`, state in `GameState.trade`, save version 4).
+- The castle, Market and Counting House no longer make gold. Markets run 3 caravans, the Counting House and Royal Exchange 3 each, scaled by staffing.
+- **Distant realms** (1-3, setup option): The Saffron League, Hollowfjord, The Myrrhan Isles. Each sits beyond one map edge, buys and sells different goods at its own prices, never runs dry, trades with the other realms in the background, and levels up as trade volume grows (deeper markets, slightly better prices).
+- **Houses** trade with each other once they have a trade agreement (Realm window). A house pays from its own treasury, buys only what it is short of and not exporting itself, and sells only what it can spare.
+- **Prices move**: selling a lot of one good to a realm lowers what it pays and buying raises what it asks; both recover over about a minute. Base prices: food 2, stone 2.5, iron 9, silver 14 gold.
+- **Caravans** are ox carts on the map (`render/Life.ts`): goods go out and gold comes back (or gold out, goods back). One load is 80 units (Caravans legacy and Goldhaven +50%). Trade income bonuses (Goldhaven, Royal Exchange, Royal Mint, Crown of Gold) apply to sale proceeds.
+- **Trade window** (`ui/TradePanel.ts`): opens when you click your Market, with the Trade button or T. Partners, live prices, one-off deals, standing routes (sell above / buy up to a limit), caravans on the road and recent deals.
+- **AI**: builds a Market early, keeps sell routes for surpluses aimed at the partner earning the most gold per second, buys food/iron/silver/stone it lacks, and adds quarries and farms for export while gold is short.
+- HUD rates now cover the whole tick (trade, troop pay), averaged over 30 s for gold and 10 s for the rest; the AI uses production-only rates (`derived.prodRates`).
+- Balance (all-AI, medium, 4 houses, 5 seeds): Town at ~4-6 min and Kingdom at ~10-19 min, close to before. Open: Crown victories around 9-12 min happen often (they did before this change too); the crown thresholds may want raising.
+
+## Fixes (2026-12-10)
+- Freeze: a building whose door touches a castle gate made a one-tile villager path and the walker code threw every frame, stopping the game loop. Such paths are skipped now.
+- Graphics memory leak: bandit camps, siege arrows and smoke/spark particles allocated new geometry every frame and never freed it (~180 geometries a second with a camp on the map). They now share geometry and dispose per-frame objects.

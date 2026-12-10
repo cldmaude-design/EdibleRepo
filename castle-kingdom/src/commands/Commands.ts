@@ -13,6 +13,7 @@ import { advanceTier } from '../systems/TechSystem';
 import { diplomacyAction } from '../realm/Diplomacy';
 import { LEGACIES, resolveCrisis } from '../realm/Realm';
 import { march, recall, trainTroops } from '../realm/War';
+import { addRoute, isGood, type Partner, sendCaravan, type TradeDir } from '../realm/Trade';
 import { type Check, checkPlacement, createBuilding, removeBuilding, resourceNames } from '../world/Placement';
 
 export type Command =
@@ -28,6 +29,11 @@ export type Command =
   | { type: 'diplomacy'; to: number; action: string; offerId?: number; accept?: boolean }
   | { type: 'chooseLegacy'; id: string }
   | { type: 'crisisChoice'; option: string }
+  /** One caravan, once: sell goods for gold or buy goods with gold. */
+  | { type: 'tradeDeal'; partner: Partner; good: string; dir: TradeDir; amount: number }
+  /** A standing route: sell while stock is above `limit`, or buy while it is below. */
+  | { type: 'addTradeRoute'; partner: Partner; good: string; dir: TradeDir; limit: number }
+  | { type: 'editTradeRoute'; id: number; limit?: number; paused?: boolean; remove?: boolean }
   // Debug-only commands (kept here so they also go through the validated path).
   | { type: 'debugAddResources'; amount: number }
   | { type: 'debugCompleteConstruction' }
@@ -163,6 +169,25 @@ export function executeCommand(state: GameState, ctx: SimContext, factionId: num
     case 'crisisChoice': {
       const why = resolveCrisis(state, ctx, factionId, cmd.option);
       return why ? fail(why) : { ok: true };
+    }
+    case 'tradeDeal': {
+      if (!isGood(cmd.good)) return fail('That cannot be traded');
+      const why = sendCaravan(state, ctx, factionId, cmd.partner, cmd.good, cmd.dir, cmd.amount);
+      return why ? fail(why) : { ok: true };
+    }
+    case 'addTradeRoute': {
+      if (!isGood(cmd.good)) return fail('That cannot be traded');
+      const r = addRoute(state, factionId, cmd.partner, cmd.good, cmd.dir, cmd.limit);
+      return typeof r === 'string' ? fail(r) : { ok: true };
+    }
+    case 'editTradeRoute': {
+      const tr = state.trade;
+      const r = tr.routes.find((x) => x.id === cmd.id && x.owner === factionId);
+      if (!r) return fail('No such route');
+      if (cmd.remove) { tr.routes = tr.routes.filter((x) => x !== r); return { ok: true }; }
+      if (cmd.limit !== undefined) r.limit = Math.max(0, Math.round(cmd.limit));
+      if (cmd.paused !== undefined) r.paused = cmd.paused;
+      return { ok: true };
     }
 
     case 'debugAddResources': {

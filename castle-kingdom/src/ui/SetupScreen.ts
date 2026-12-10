@@ -38,7 +38,7 @@ export class SetupScreen {
       if (btn.dataset.opt) {
         const key = btn.dataset.opt as keyof MapOptions;
         const raw = btn.dataset.value!;
-        this.set({ [key]: key === 'cores' || key === 'house' ? Number(raw) : raw });
+        this.set({ [key]: key === 'cores' || key === 'house' || key === 'realms' ? Number(raw) : raw });
       }
       if (btn.dataset.action === 'random') this.set({ seed: randomSeed() });
       if (btn.dataset.action === 'start') this.start();
@@ -95,7 +95,7 @@ export class SetupScreen {
     this.el.querySelector<HTMLElement>('[data-part="factions"]')!.innerHTML = order
       .slice(0, o.cores)
       .map((idx, i) => { const f = this.config.factions[idx]; return `<li><span class="dot" style="background:${f.color}"></span>${escapeHtml(f.name)}${i === 0 ? ' <b>(you)</b>' : ' <span class="muted">rival · AI</span>'}</li>`; })
-      .join('');
+      .join('') + `<li class="muted small">+ ${o.realms} distant realm${o.realms > 1 ? 's' : ''} to trade with</li>`;
     const h = this.config.factions[o.house];
     this.el.querySelector<HTMLElement>('[data-part="trait"]')!.innerHTML = `<b style="color:${h.color}">${escapeHtml(h.name)}</b> “${escapeHtml(h.motto)}” · ${escapeHtml(h.trait)} · Unique: ${escapeHtml(this.config.buildingById.get(h.unique)?.name ?? '')}`;
 
@@ -119,6 +119,9 @@ export class SetupScreen {
 
           <label>Castles <span class="muted">(you + rival houses)</span></label>
           ${seg('cores', cores, (v) => v)}
+
+          <label>Distant realms <span class="muted">(beyond the map edges, trade only)</span></label>
+          ${seg('realms', [1, 2, 3], (v) => v)}
 
           <label>Seed</label>
           <div class="row"><input name="seed" autocomplete="off" spellcheck="false" /><button data-action="random" title="Random seed">🎲</button></div>
@@ -144,7 +147,7 @@ export class SetupScreen {
         <button data-action="cancel">Cancel</button>
         <button data-action="start" class="primary">Generate &amp; Start ▶</button>
       </div>
-      <div class="muted hint">Rival houses are run by the AI: they build, trade, make alliances, hold grudges and go to war. Win by conquest, by holding all three crowns, or with a Golden Age.</div>
+      <div class="muted hint">Gold comes only from trade: build a Market and send caravans to the distant realms or to houses you have an agreement with. Rival houses are run by the AI: they build, trade, make alliances, hold grudges and go to war. Win by conquest, by holding all three crowns, or with a Golden Age.</div>
     </div>`;
   }
 }

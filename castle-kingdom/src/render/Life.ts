@@ -34,9 +34,19 @@ export class Life {
   private t = 0;
   private particles: { mesh: any; vx: number; vy: number; vz: number; life: number; max: number }[] = [];
   private torches: any[] = [];
+  /** Shared geometries: armies, camps and particles are rebuilt every frame, so they must not allocate new GPU buffers. */
+  private readonly geo = {
+    tent: new THREE.ConeGeometry(0.35, 0.6, 4),
+    fire: new THREE.SphereGeometry(0.12, 6, 5),
+    spark: new THREE.BoxGeometry(0.1, 0.1, 0.1),
+    puff: new THREE.IcosahedronGeometry(1, 0),
+  };
+  private caravanGroup = new THREE.Group();
+  private carts = new Map<number, any>();
+  private cartKit: Record<string, any> | null = null;
 
   constructor(private readonly scene: any, private readonly kit: Kit, private readonly config: GameConfig, private readonly wx: (x: number) => number, private readonly wz: (y: number) => number) {
-    this.group.add(this.paths, this.walkerGroup, this.armyGroup, this.fxGroup);
+    this.group.add(this.paths, this.walkerGroup, this.armyGroup, this.fxGroup, this.caravanGroup);
     scene.add(this.group);
     const g = new THREE.BufferGeometry(), pos: number[] = [];
     for (let i = 0; i < 700; i++) {
@@ -100,7 +110,7 @@ export class Life {
         const [w, h] = def.footprint;
         const door = { x: b.x + Math.floor(w / 2), y: b.y + h };
         const route = astar(door, gate, blocked, W, 400);
-        if (!route) continue;
+        if (!route || route.length < 2) continue; // door right at the gate: nothing to walk
         for (const p of route) used.add(p.y * W + p.x);
         this.routes.push({ faction: b.owner, pts: route.map((p) => ({ x: this.wx(p.x) + 0.5, z: this.wz(p.y) + 0.5 })).reverse() });
       }
@@ -138,7 +148,7 @@ export class Life {
     }
     for (const w of [...this.walkers]) {
       const r = this.routes[w.route];
-      if (!r) { this.walkerGroup.remove(w.sprite); this.walkers.splice(this.walkers.indexOf(w), 1); continue; }
+      if (!r || r.pts.length < 2) { this.walkerGroup.remove(w.sprite); this.walkers.splice(this.walkers.indexOf(w), 1); continue; }
       const n = r.pts.length - 1;
       if (w.wait > 0) w.wait -= dt;
       else {
@@ -160,6 +170,8 @@ export class Life {
   // ------------------------------------------------------------------ armies
 
   private updateArmies(state: GameState) {
+    // Siege arrows are fresh lines each frame: free them before clearing.
+    for (const o of this.armyGroup.children) if (o.userData.temp) { o.geometry.dispose(); o.material.dispose(); }
     this.armyGroup.clear();
     const r = state.realm;
     for (const a of r.armies) {
@@ -189,11 +201,11 @@ export class Life {
     for (const c of r.camps) {
       const x = this.wx(c.x) + 0.5, z = this.wz(c.y) + 0.5;
       for (let i = 0; i < 3; i++) {
-        const tent = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.6, 4), this.kit.mat.tent);
+        const tent = new THREE.Mesh(this.geo.tent, this.kit.mat.tent);
         tent.position.set(x + Math.cos(i * 2.1) * 0.7, 0.3, z + Math.sin(i * 2.1) * 0.7); tent.rotation.y = i; tent.castShadow = true;
         this.armyGroup.add(tent);
       }
-      const fire = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 5), this.kit.mat.glow);
+      const fire = new THREE.Mesh(this.geo.fire, this.kit.mat.glow);
       fire.position.set(x, 0.12 + Math.sin(this.t * 12) * 0.02, z); this.armyGroup.add(fire);
       const mats = this.frames('bandit', '#3a3330');
       for (let i = 0; i < 2; i++) { const sp = new THREE.Sprite(mats[0]); sp.center.set(0.5, 0); sp.scale.set(0.46, 0.64, 1); sp.position.set(x + (i ? 0.45 : -0.4), 0.02, z + 0.35); this.armyGroup.add(sp); }
@@ -211,21 +223,85 @@ export class Life {
       pts.push(new THREE.Vector3(x, y, z), new THREE.Vector3(x1 + (x2 - x1) * p2 + ox, 0.6 + Math.sin(p2 * Math.PI) * 3, z1 + (z2 - z1) * p2));
     }
     const g = new THREE.BufferGeometry().setFromPoints(pts);
-    this.armyGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#3a2a1a' })));
+    const lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#3a2a1a' }));
+    lines.userData.temp = true;
+    this.armyGroup.add(lines);
+  }
+
+  // ---------------------------------------------------------------- caravans
+
+  /** A little ox cart: shared geometry and materials, built once. */
+  private cartParts() {
+    if (this.cartKit) return this.cartKit;
+    const M = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
+    this.cartKit = {
+      bed: new THREE.BoxGeometry(0.42, 0.12, 0.7), side: new THREE.BoxGeometry(0.04, 0.12, 0.7),
+      wheel: new THREE.CylinderGeometry(0.15, 0.15, 0.05, 10), load: new THREE.BoxGeometry(0.34, 0.2, 0.5),
+      ox: new THREE.BoxGeometry(0.22, 0.22, 0.42), head: new THREE.BoxGeometry(0.14, 0.14, 0.16), pole: new THREE.BoxGeometry(0.04, 0.04, 0.5),
+      wood: this.kit.mat.wood, dark: this.kit.mat.woodDark, oxMat: M('#7a5a3a'), gold: M('#e8c040'),
+      goods: { food: M('#d9b35a'), materials: M('#a9a196'), alloys: M('#6f7f8f'), rareEarths: M('#dfe6ee') } as Record<string, any>,
+    };
+    return this.cartKit;
+  }
+
+  private makeCart(color: string, houseId: string | null) {
+    const k = this.cartParts();
+    const g = new THREE.Group();
+    const add = (geo: any, mat: any, x: number, y: number, z: number) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+    add(k.bed, k.wood, 0, 0.22, -0.1);
+    add(k.side, k.dark, -0.2, 0.32, -0.1); add(k.side, k.dark, 0.2, 0.32, -0.1);
+    for (const x of [-0.24, 0.24]) add(k.wheel, k.dark, x, 0.15, -0.1).rotation.z = Math.PI / 2;
+    const load = add(k.load, k.goods.food, 0, 0.38, -0.1); load.name = 'load';
+    add(k.pole, k.dark, 0, 0.2, 0.4);
+    add(k.ox, k.oxMat, 0, 0.24, 0.72); add(k.head, k.oxMat, 0, 0.3, 0.98);
+    // A pennant in the owner's colour (or the house crest).
+    const flag = houseId ? new THREE.Sprite(this.crestMat(houseId)) : new THREE.Sprite(new THREE.SpriteMaterial({ color }));
+    flag.center.set(0.5, 0); flag.scale.set(houseId ? 0.32 : 0.18, houseId ? 0.36 : 0.24, 1); flag.position.set(0, 0.55, -0.35);
+    g.add(flag);
+    return g;
+  }
+
+  private updateCaravans(state: GameState) {
+    const live = new Set<number>();
+    const { width: W, height: H } = state.map;
+    const k = this.cartParts();
+    for (const c of state.trade?.caravans ?? []) {
+      live.add(c.id);
+      let cart = this.carts.get(c.id);
+      if (!cart) {
+        const f = state.factions[c.owner];
+        cart = this.makeCart(f.color, f.house);
+        this.carts.set(c.id, cart);
+        this.caravanGroup.add(cart);
+      }
+      const [a, b] = c.phase === 'out' ? [c.from, c.to] : [c.to, c.from];
+      const t = Math.min(1, c.t);
+      const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+      // Off the map edge = arrived at a distant realm: hide until it comes back.
+      cart.visible = x > 0.2 && y > 0.2 && x < W - 0.2 && y < H - 0.2;
+      cart.position.set(this.wx(x), Math.abs(Math.sin(this.t * 9 + c.id)) * 0.02, this.wz(y));
+      cart.rotation.y = Math.atan2(this.wx(b.x) - this.wx(a.x), this.wz(b.y) - this.wz(a.y));
+      const load = cart.getObjectByName('load');
+      const carrying = c.amount > 0 ? k.goods[c.good] : c.gold > 0 ? k.gold : null;
+      load.visible = !!carrying;
+      if (carrying) load.material = carrying;
+    }
+    for (const [id, cart] of this.carts) if (!live.has(id)) { this.caravanGroup.remove(cart); this.carts.delete(id); }
   }
 
   // ---------------------------------------------------------------- effects
 
   private burst(x: number, y: number, z: number, color: string, n: number) {
     for (let i = 0; i < n; i++) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshBasicMaterial({ color, transparent: true }));
+      const m = new THREE.Mesh(this.geo.spark, new THREE.MeshBasicMaterial({ color, transparent: true }));
       m.position.set(x, y, z); this.fxGroup.add(m);
       this.particles.push({ mesh: m, vx: (Math.random() - 0.5) * 3, vy: Math.random() * 3, vz: (Math.random() - 0.5) * 3, life: 0, max: 0.6 + Math.random() * 0.4 });
     }
   }
 
   private smoke(x: number, y: number, z: number, s: number) {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.15 * s + 0.08, 0), new THREE.MeshBasicMaterial({ color: '#6a6460', transparent: true, opacity: 0.55 }));
+    const m = new THREE.Mesh(this.geo.puff, new THREE.MeshBasicMaterial({ color: '#6a6460', transparent: true, opacity: 0.55 }));
+    m.scale.setScalar(0.15 * s + 0.08);
     m.position.set(x + (Math.random() - 0.5) * 0.3, y, z + (Math.random() - 0.5) * 0.3); this.fxGroup.add(m);
     this.particles.push({ mesh: m, vx: 0.15, vy: 0.6, vz: 0.05, life: 0, max: 2.5 });
   }
@@ -248,9 +324,9 @@ export class Life {
       p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
       if (p.max < 2) p.vy -= 6 * dt; else p.mesh.scale.multiplyScalar(1 + dt * 0.6);
       p.mesh.material.opacity = Math.max(0, 1 - p.life / p.max) * (p.max > 2 ? 0.55 : 1);
-      if (p.life >= p.max) { this.fxGroup.remove(p.mesh); this.particles.splice(this.particles.indexOf(p), 1); }
+      if (p.life >= p.max) { this.fxGroup.remove(p.mesh); p.mesh.material.dispose(); this.particles.splice(this.particles.indexOf(p), 1); }
     }
-    if (this.particles.length > 400) for (const p of this.particles.splice(0, 100)) this.fxGroup.remove(p.mesh);
+    if (this.particles.length > 400) for (const p of this.particles.splice(0, 100)) { this.fxGroup.remove(p.mesh); p.mesh.material.dispose(); }
   }
 
   // ------------------------------------------------------- sky and seasons
@@ -303,6 +379,7 @@ export class Life {
     this.buildPaths(state);
     this.updateWalkers(state, dt, night);
     this.updateArmies(state);
+    this.updateCaravans(state);
     this.updateFx(state, dt);
     this.updateTorches(state, night);
   }
