@@ -78,7 +78,7 @@
   "name": "House Goldhaven",
   "color": "#e0b43c",
   "motto": "Every coin a friend",
-  "trait": "Merchants: gold +25%, better trade",
+  "trait": "Merchants: trade income +25%, caravans carry 50% more",
   "bonus": {
    "prod": {
     "credits": 0.25

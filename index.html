@@ -223,6 +223,35 @@ button:focus-visible { outline: calc(2px * var(--ui)) solid var(--accent); outli
 /* Phones keep the original size so the panels still fit. */
 @media (max-width: 760px) { :root { --ui: 1; } }
 
+/* ---- Trade window ---- */
+#trade { position: fixed; inset: 0; z-index: 15; display: flex; align-items: center; justify-content: center; background: rgba(30, 20, 10, 0.45); }
+#trade.hidden { display: none; }
+.trade-card { width: min(calc(960px * var(--ui)), calc(100vw - calc(20px * var(--ui)))); }
+.trade-sum { display: flex; flex-wrap: wrap; gap: calc(6px * var(--ui)) calc(18px * var(--ui)); margin-bottom: calc(8px * var(--ui)); }
+.trade-warn { margin: calc(6px * var(--ui)) 0; padding: calc(6px * var(--ui)) calc(10px * var(--ui)); border-radius: calc(6px * var(--ui)); background: rgba(255, 200, 87, 0.12); color: var(--warn); }
+.trade-warn.bad { background: rgba(255, 107, 107, 0.15); color: #ffb3b3; }
+.trade-body { display: grid; grid-template-columns: calc(230px * var(--ui)) 1fr; gap: calc(14px * var(--ui)); }
+.partners { display: flex; flex-direction: column; gap: calc(6px * var(--ui)); }
+.partner { display: flex; gap: calc(8px * var(--ui)); align-items: flex-start; text-align: left; padding: calc(6px * var(--ui)) calc(8px * var(--ui)); height: auto; }
+.partner > span:last-child { display: flex; flex-direction: column; gap: calc(2px * var(--ui)); min-width: 0; flex: 1; }
+.partner .dot { flex: none; width: calc(12px * var(--ui)); height: calc(12px * var(--ui)); border-radius: 50%; margin-top: calc(4px * var(--ui)); }
+.partner.active { outline: 2px solid var(--accent); }
+.partner .bar.thin { margin-top: calc(3px * var(--ui)); }
+.partner-detail h2 { margin-top: 0; }
+.trade-table { width: 100%; border-collapse: collapse; margin: calc(8px * var(--ui)) 0; font-variant-numeric: tabular-nums; }
+.trade-table th { text-align: left; color: var(--muted); font-weight: 400; font-size: calc(12px * var(--ui)); padding: calc(3px * var(--ui)) calc(4px * var(--ui)); }
+.trade-table td { padding: calc(3px * var(--ui)) calc(4px * var(--ui)); border-top: 1px solid rgba(242, 201, 76, 0.12); white-space: nowrap; }
+.trade-table button { padding: 0 calc(6px * var(--ui)); min-height: calc(24px * var(--ui)); margin-right: calc(3px * var(--ui)); }
+.route-row b { margin: 0 calc(4px * var(--ui)); }
+button.mini { min-height: calc(22px * var(--ui)); min-width: calc(22px * var(--ui)); padding: 0; }
+#realm-wrap { display: flex; gap: calc(6px * var(--ui)); }
+@media (max-width: 760px) {
+  .trade-body { grid-template-columns: 1fr; }
+  .partners { flex-direction: row; overflow-x: auto; }
+  .partner { flex: none; width: calc(200px * var(--ui)); }
+  .trade-table th:nth-child(2), .trade-table td:nth-child(2) { display: none; }
+}
+
 </style>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet" />
   </head>
@@ -232,7 +261,7 @@ button:focus-visible { outline: calc(2px * var(--ui)) solid var(--accent); outli
       <div id="brand-wrap"><span id="brand">Castle Kingdom</span></div>
       <div id="resources"></div>
       <div id="vitals"></div>
-      <div id="realm-wrap"><button id="realmBtn" title="Houses, armies and crowns (H)">🛡 Realm</button></div>
+      <div id="realm-wrap"><button id="realmBtn" title="Houses, armies and crowns (H)">🛡 Realm</button><button id="tradeBtn" title="Trade: caravans, partners and prices (T)">⚖ Trade</button></div>
       <div id="time"></div>
     </header>
     <aside id="left" class="panel">
@@ -252,6 +281,7 @@ button:focus-visible { outline: calc(2px * var(--ui)) solid var(--accent); outli
     <div id="cursorHint" class="hidden"></div>
     <div id="setup" class="hidden"></div>
     <div id="realm" class="hidden"></div>
+    <div id="trade" class="hidden"></div>
     <div id="modal" class="hidden"></div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
@@ -320,7 +350,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       id: "cityCore",
       name: "Castle",
       category: "core",
-      description: "Seat of the realm. Houses the first villagers, draws water and collects taxes.",
+      description: "Seat of the realm. Houses the first villagers and draws water. Gold comes only from trade: build a Market.",
       tier: 0,
       buildable: false,
       maxCount: 1,
@@ -333,9 +363,6 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       workers: 0,
       housing: 30,
       power: 15,
-      produces: {
-        credits: 3
-      },
       visual: {
         color: "#bdb5a6",
         height: 46
@@ -536,7 +563,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       id: "commerceHub",
       name: "Market",
       category: "commerce",
-      description: "Stalls and traders bring in gold.",
+      description: "Sends caravans to sell your goods for gold and buy what you lack. Click it to open the trade window. Runs 3 caravans when fully staffed.",
       tier: 0,
       buildable: true,
       footprint: [
@@ -550,13 +577,11 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       buildTime: 10,
       workers: 5,
       power: -3,
-      produces: {
-        credits: 3
-      },
       visual: {
         color: "#e0b43c",
         height: 20
-      }
+      },
+      caravans: 3
     },
     {
       id: "depot",
@@ -869,15 +894,15 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       name: "Counting House",
       house: "goldhaven",
       category: "commerce",
-      description: "House Goldhaven only. Bankers bring gold and a little knowledge.",
+      description: "House Goldhaven only. A merchant house that runs 3 caravans and keeps the books (+knowledge).",
       cost: {
         credits: 150,
         materials: 60
       },
       produces: {
-        credits: 4,
         research: 0.3
-      }
+      },
+      caravans: 3
     },
     {
       buildable: true,
@@ -1060,21 +1085,19 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       category: "landmark",
       landmark: 2,
       maxCount: 1,
-      description: "Landmark: finish it to become a Kingdom. Gold income +30%.",
+      description: "Landmark of a trading Kingdom: runs 3 caravans and raises all trade income by 30%.",
       cost: {
         research: 600,
         credits: 3500,
         alloys: 150
-      },
-      produces: {
-        credits: 4
       },
       bonus: {
         prod: {
           credits: 0.3
         }
       },
-      builders: 8
+      builders: 8,
+      caravans: 3
     },
     {
       buildable: true,
@@ -1159,7 +1182,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       water: 50,
       highlands: 50,
       resources: "normal",
-      house: 0
+      house: 0,
+      realms: 2
     },
     sizes: {
       small: 144,
@@ -1364,7 +1388,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       name: "House Goldhaven",
       color: "#e0b43c",
       motto: "Every coin a friend",
-      trait: "Merchants: gold +25%, better trade",
+      trait: "Merchants: trade income +25%, caravans carry 50% more",
       bonus: {
         prod: {
           credits: 0.25
@@ -1545,7 +1569,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
   }
 
   // src/core/GameState.ts
-  var SAVE_VERSION = 3;
+  var SAVE_VERSION = 4;
   function emptyDerived() {
     return {
       housing: 0,
@@ -2045,6 +2069,359 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     return null;
   }
 
+  // src/realm/Trade.ts
+  var GOODS = ["food", "materials", "alloys", "rareEarths"];
+  var isGood = (g) => GOODS.includes(g);
+  var BASE_PRICE = { food: 2, materials: 2.5, alloys: 9, rareEarths: 14 };
+  var CARGO = 80;
+  var SPEED2 = 5;
+  var LEG_TIME = [5, 30];
+  var MARKUP = 1.3;
+  var MEMORY = 60;
+  var DEPTH = 300;
+  var GROWTH = 6e3;
+  var INTER_REALM = 0.5;
+  var HOUSE_KEEP = 0.3;
+  var HOUSE_WANT = 0.35;
+  var HOUSE_GOLD_KEEP = 300;
+  var HOUSE_SPEND = 0.3;
+  var REALM_DEFS = [
+    {
+      name: "The Saffron League",
+      color: "#e2a336",
+      blurb: "Merchant cities of the warm south seas, always building harbours.",
+      buys: { materials: 1.25, food: 1, rareEarths: 1.15 },
+      sells: { alloys: 1.1, food: 1.15, materials: 1.25 }
+    },
+    {
+      name: "Hollowfjord",
+      color: "#7aa7cf",
+      blurb: "Miners of the cold north: rich in iron and silver, short of grain.",
+      buys: { food: 1.4, materials: 0.85 },
+      sells: { alloys: 0.9, rareEarths: 1, materials: 1.1 }
+    },
+    {
+      name: "The Myrrhan Isles",
+      color: "#b77ad6",
+      blurb: "Island traders who land more fish than they can eat and pay well for metal.",
+      buys: { alloys: 1.35, rareEarths: 1.1, materials: 1 },
+      sells: { food: 0.85, rareEarths: 1.2, materials: 1.3 }
+    }
+  ];
+  function createTrade(count2, seed2) {
+    const order = REALM_DEFS.map((_, i) => i).sort((a, b) => roll(seed2, 11, a) - roll(seed2, 11, b));
+    const sides = ["north", "east", "south", "west"].sort((a, b) => roll(seed2, 13, a.length * 7 + a.charCodeAt(0)) - roll(seed2, 13, b.length * 7 + b.charCodeAt(0)));
+    const realms = order.slice(0, Math.max(1, Math.min(REALM_DEFS.length, count2))).map((def, id) => ({
+      id,
+      def,
+      name: REALM_DEFS[def].name,
+      color: REALM_DEFS[def].color,
+      side: sides[id],
+      level: 1,
+      volume: 0,
+      glut: {},
+      short: {}
+    }));
+    return { realms, routes: [], caravans: [], nextId: 1, log: [] };
+  }
+  var depth = (r) => DEPTH * r.level;
+  var levelBonus = (r) => 1 + 0.03 * (r.level - 1);
+  function realmPays(r, g, extra = 0) {
+    const m = REALM_DEFS[r.def].buys[g];
+    if (!m) return 0;
+    return BASE_PRICE[g] * m * levelBonus(r) / (1 + ((r.glut[g] ?? 0) + extra / 2) / depth(r));
+  }
+  function realmAsks(r, g, extra = 0) {
+    const m = REALM_DEFS[r.def].sells[g];
+    if (!m) return 0;
+    return BASE_PRICE[g] * m * MARKUP * (1 + ((r.short[g] ?? 0) + extra / 2) / depth(r)) / levelBonus(r);
+  }
+  function houseNeed(h, g) {
+    const frac = (h.resources[g] ?? 0) / Math.max(1, h.derived.storageCap);
+    return Math.max(0.5, Math.min(1.4, 1.4 - frac * 1.1));
+  }
+  var housePays = (h, g) => BASE_PRICE[g] * houseNeed(h, g);
+  var houseAsks = (h, g) => BASE_PRICE[g] * houseNeed(h, g) * 1.15;
+  var houseSurplus = (h, g) => Math.max(0, Math.floor((h.resources[g] ?? 0) - h.derived.storageCap * HOUSE_KEEP));
+  var houseRoom = (h, g) => Math.max(0, Math.floor(h.derived.storageCap * HOUSE_WANT - (h.resources[g] ?? 0)));
+  var exporting = (state, fid, g) => state.trade.routes.some((r) => r.owner === fid && r.good === g && r.dir === "sell" && !r.paused);
+  function quote(state, p, g, dir, amount = 0) {
+    if (p.kind === "realm") {
+      const r = state.trade.realms[p.id];
+      if (!r) return 0;
+      return dir === "sell" ? realmPays(r, g, amount) : realmAsks(r, g, amount);
+    }
+    const h = state.factions[p.id];
+    if (!h || !alive(h)) return 0;
+    if (dir === "sell") return houseRoom(h, g) > 0 && (h.resources.credits ?? 0) > HOUSE_GOLD_KEEP + 50 && !exporting(state, h.id, g) ? housePays(h, g) : 0;
+    return houseSurplus(h, g) > 0 ? houseAsks(h, g) : 0;
+  }
+  var samePartner = (a, b) => a.kind === b.kind && a.id === b.id;
+  function partnerName(state, p) {
+    return p.kind === "realm" ? state.trade.realms[p.id]?.name ?? "?" : state.factions[p.id]?.name ?? "?";
+  }
+  function partnerColor(state, p) {
+    return p.kind === "realm" ? state.trade.realms[p.id]?.color ?? "#999" : state.factions[p.id]?.color ?? "#999";
+  }
+  function partnersOf(state, fid) {
+    const out = state.trade.realms.map((r) => ({ kind: "realm", id: r.id }));
+    for (const f of state.factions) if (f.id !== fid && alive(f)) out.push({ kind: "house", id: f.id });
+    return out;
+  }
+  function tradeBlock(state, fid, p) {
+    if (p.kind === "realm") return state.trade.realms[p.id] ? null : "No such realm";
+    const h = state.factions[p.id];
+    if (!h || !alive(h) || p.id === fid) return "No such house";
+    if (state.realm.stance[fid][p.id] === "war") return `At war with ${h.name}`;
+    if (!state.realm.trade[fid][p.id]) return `No trade agreement with ${h.name}`;
+    return null;
+  }
+  function tradePosts(state, config, fid) {
+    return buildingsOf(state, fid).filter((b) => b.phase === "active" && b.enabled && !b.fireUntil && (getBuildingDef(config, b.defId).caravans ?? 0) > 0);
+  }
+  function caravanCapacity(state, config, fid) {
+    let n = 0;
+    for (const b of tradePosts(state, config, fid)) if (b.efficiency > 0.05) n += Math.ceil((getBuildingDef(config, b.defId).caravans ?? 0) * b.efficiency - 0.01);
+    return n;
+  }
+  var caravansOf = (state, fid) => state.trade.caravans.filter((c) => c.owner === fid);
+  var cargoOf = (f) => Math.round(CARGO * (1 + f.mods.trade));
+  function incoming(state, fid, g) {
+    return state.trade.caravans.filter((c) => c.owner === fid && c.good === g && c.dir === "buy").reduce((s, c) => s + Math.max(c.amount, c.phase === "out" ? c.want : 0), 0);
+  }
+  function door(config, b) {
+    const [w, h] = getBuildingDef(config, b.defId).footprint;
+    return { x: b.x + w / 2, y: b.y + h + 0.3 };
+  }
+  function destination(state, p, from) {
+    const { width: W, height: H } = state.map;
+    if (p.kind === "house") {
+      const c = state.factions[p.id].core;
+      return { x: c.x + 0.5, y: c.y + 4.5 };
+    }
+    const side = state.trade.realms[p.id].side;
+    if (side === "north") return { x: from.x, y: -4 };
+    if (side === "south") return { x: from.x, y: H + 4 };
+    if (side === "west") return { x: -4, y: from.y };
+    return { x: W + 4, y: from.y };
+  }
+  var legTime = (a, b) => Math.max(LEG_TIME[0], Math.min(LEG_TIME[1], Math.hypot(a.x - b.x, a.y - b.y) / SPEED2));
+  function roundTrip(state, config, fid, p) {
+    const post = tradePosts(state, config, fid)[0];
+    const from = post ? door(config, post) : { x: state.factions[fid].core.x, y: state.factions[fid].core.y + 4 };
+    return 2 * legTime(from, destination(state, p, from));
+  }
+  var goodName = (config, g) => config.resourceById.get(g)?.name ?? g;
+  function sendCaravan(state, ctx, fid, p, g, dir, amount, routeId = null) {
+    const { config } = ctx;
+    const f = state.factions[fid];
+    if (!f || !alive(f)) return "No such house";
+    const block = tradeBlock(state, fid, p);
+    if (block) return block;
+    const posts = tradePosts(state, config, fid);
+    const cap = caravanCapacity(state, config, fid);
+    if (!posts.length || cap <= 0) return posts.length ? "Your markets have no workers" : "Build a Market to send caravans";
+    const busy = caravansOf(state, fid);
+    if (busy.length >= cap) return "All caravans are on the road";
+    const name = partnerName(state, p), gname = goodName(config, g);
+    amount = Math.floor(Math.min(amount, cargoOf(f)));
+    if (amount < 1) return "Nothing to carry";
+    let gold = 0, want = 0;
+    if (dir === "sell") {
+      if (!quote(state, p, g, "sell")) return `${name} won't buy ${gname}`;
+      amount = Math.min(amount, Math.floor(f.resources[g] ?? 0));
+      if (amount < 1) return `No ${gname} to sell`;
+      f.resources[g] -= amount;
+    } else {
+      const price = quote(state, p, g, "buy", amount);
+      if (!price) return `${name} has no ${gname} to sell`;
+      const room = Math.floor(f.derived.storageCap - (f.resources[g] ?? 0) - incoming(state, fid, g));
+      amount = Math.min(amount, room);
+      if (amount < 1) return "No room left in your storehouses";
+      const purse = (n) => Math.min(f.resources.credits ?? 0, Math.ceil(n * price * 1.1));
+      if ((f.resources.credits ?? 0) < purse(amount)) amount = Math.floor((f.resources.credits ?? 0) / (price * 1.1));
+      if (amount < 1) return "Not enough gold";
+      gold = purse(amount);
+      f.resources.credits -= gold;
+      want = amount;
+      amount = 0;
+    }
+    const post = posts.map((b) => ({ b, n: busy.filter((c) => Math.abs(c.from.x - door(config, b).x) < 0.01 && Math.abs(c.from.y - door(config, b).y) < 0.01).length })).sort((a, z) => a.n - z.n)[0].b;
+    const from = door(config, post);
+    const to = destination(state, p, from);
+    state.trade.caravans.push({
+      id: state.trade.nextId++,
+      owner: fid,
+      partner: { ...p },
+      good: g,
+      dir,
+      amount,
+      want,
+      gold,
+      routeId,
+      phase: "out",
+      t: 0,
+      leg: legTime(from, to),
+      from,
+      to,
+      result: ""
+    });
+    return null;
+  }
+  function settle(state, ctx, c) {
+    const { config } = ctx;
+    const f = state.factions[c.owner];
+    const gname = goodName(config, c.good);
+    const fmtN = (n) => String(Math.round(n));
+    if (tradeBlock(state, c.owner, c.partner)) {
+      c.result = "turned back";
+      return;
+    }
+    if (c.partner.kind === "realm") {
+      const r = state.trade.realms[c.partner.id];
+      if (c.dir === "sell") {
+        const price = realmPays(r, c.good, c.amount);
+        const value = c.amount * price;
+        r.glut[c.good] = (r.glut[c.good] ?? 0) + c.amount;
+        r.volume += value;
+        c.result = `sold ${fmtN(c.amount)} ${gname} for ${fmtN(value * incomeMult(f))} gold`;
+        c.gold = value * incomeMult(f);
+        c.amount = 0;
+      } else {
+        const price = realmAsks(r, c.good, c.want);
+        const units = Math.min(c.want, Math.floor(c.gold / price));
+        const cost = units * price;
+        r.short[c.good] = (r.short[c.good] ?? 0) + units;
+        r.volume += cost;
+        c.gold -= cost;
+        c.amount = units;
+        c.result = `bought ${fmtN(units)} ${gname} for ${fmtN(cost)} gold`;
+      }
+      return;
+    }
+    const h = state.factions[c.partner.id];
+    if (c.dir === "sell") {
+      const price = housePays(h, c.good);
+      const afford = Math.floor(Math.max(0, (h.resources.credits ?? 0) - HOUSE_GOLD_KEEP) * HOUSE_SPEND / price);
+      const units = exporting(state, h.id, c.good) ? 0 : Math.max(0, Math.min(c.amount, houseRoom(h, c.good), afford));
+      const value = units * price;
+      h.resources.credits -= value;
+      h.resources[c.good] = (h.resources[c.good] ?? 0) + units;
+      c.amount -= units;
+      c.gold = value * incomeMult(f);
+      c.result = units ? `sold ${fmtN(units)} ${gname} for ${fmtN(c.gold)} gold` : `${h.name} couldn't take any`;
+      if (units) tradeStats(h, 0, value);
+    } else {
+      const price = houseAsks(h, c.good);
+      const units = Math.max(0, Math.min(c.want, houseSurplus(h, c.good), Math.floor(c.gold / price)));
+      const value = units * price;
+      h.resources[c.good] -= units;
+      h.resources.credits = (h.resources.credits ?? 0) + value;
+      h.stats.earned.credits = (h.stats.earned.credits ?? 0) + value;
+      h.stats.ageEarned.credits = (h.stats.ageEarned.credits ?? 0) + value;
+      if (units) tradeStats(h, value, 0);
+      c.gold -= value;
+      c.amount = units;
+      c.result = units ? `bought ${fmtN(units)} ${gname} for ${fmtN(value)} gold` : `${h.name} had none to spare`;
+    }
+    if (state.realm.relations[h.id]) state.realm.relations[h.id][c.owner] = Math.min(100, state.realm.relations[h.id][c.owner] + 0.4);
+  }
+  var incomeMult = (f) => Math.max(0, 1 + (f.mods.prod.credits ?? 0));
+  function tradeStats(f, sold, bought) {
+    var _a;
+    const t = (_a = f.stats).traded ?? (_a.traded = { sold: 0, bought: 0 });
+    t.sold += sold;
+    t.bought += bought;
+  }
+  function unload(state, ctx, c) {
+    const f = state.factions[c.owner];
+    if (!f || !alive(f)) return;
+    if (c.amount > 0) f.resources[c.good] = Math.min((f.resources[c.good] ?? 0) + c.amount, Math.max(f.derived.storageCap, f.resources[c.good] ?? 0));
+    if (c.gold > 0) f.resources.credits = (f.resources.credits ?? 0) + c.gold;
+    if (c.dir === "sell" && c.gold > 0) {
+      f.stats.earned.credits = (f.stats.earned.credits ?? 0) + c.gold;
+      f.stats.ageEarned.credits = (f.stats.ageEarned.credits ?? 0) + c.gold;
+      tradeStats(f, c.gold, 0);
+    }
+    if (c.dir === "buy" && c.amount > 0) tradeStats(f, 0, c.amount * BASE_PRICE[c.good]);
+    const log = state.trade.log;
+    log.push({ t: state.time, owner: c.owner, text: `${partnerName(state, c.partner)}: ${c.result || "returned"}` });
+    if (log.length > 40) log.shift();
+    if (c.owner === state.playerId && c.result && c.routeId === null) ctx.events.emit("notice", { factionId: c.owner, level: "info", message: `Caravan home from ${partnerName(state, c.partner)}: ${c.result}` });
+  }
+  function runRoutes(state, ctx, f) {
+    const routes = state.trade.routes.filter((r) => r.owner === f.id && !r.paused).sort((a, b) => a.last - b.last);
+    if (!routes.length) return;
+    const cargo = cargoOf(f);
+    for (const r of routes) {
+      if (state.time - r.last < 3) continue;
+      if (caravansOf(state, f.id).length >= caravanCapacity(state, ctx.config, f.id)) {
+        r.note = "waiting for a free caravan";
+        continue;
+      }
+      const stock = f.resources[r.good] ?? 0;
+      let amount;
+      if (r.dir === "sell") {
+        amount = Math.min(cargo, Math.floor(stock - r.limit));
+        if (amount < Math.min(cargo, 15)) {
+          r.note = `waiting for more than ${Math.round(r.limit)} in store`;
+          continue;
+        }
+      } else {
+        amount = Math.min(cargo, Math.floor(r.limit - stock - incoming(state, f.id, r.good)));
+        if (amount < Math.min(cargo, 10)) {
+          r.note = "stores are full enough";
+          continue;
+        }
+      }
+      r.last = state.time;
+      r.note = sendCaravan(state, ctx, f.id, r.partner, r.good, r.dir, amount, r.id) ?? "";
+    }
+  }
+  function addRoute(state, fid, p, g, dir, limit) {
+    const block = tradeBlock(state, fid, p);
+    if (block) return block;
+    if (!quote(state, p, g, dir) && p.kind === "realm") return dir === "sell" ? `${partnerName(state, p)} doesn't buy that` : `${partnerName(state, p)} doesn't sell that`;
+    const route = { id: state.trade.nextId++, owner: fid, partner: { ...p }, good: g, dir, limit: Math.max(0, Math.round(limit)), paused: false, last: -99, note: "" };
+    state.trade.routes.push(route);
+    return route;
+  }
+  function tradeTick(state, ctx, dt) {
+    const tr = state.trade;
+    const fade = Math.exp(-dt / MEMORY);
+    for (const r of tr.realms) {
+      for (const g of GOODS) {
+        r.glut[g] = (r.glut[g] ?? 0) * fade;
+        r.short[g] = (r.short[g] ?? 0) * fade;
+      }
+    }
+    for (let i = 0; i < tr.realms.length; i++) for (let j = i + 1; j < tr.realms.length; j++) {
+      const v = INTER_REALM * Math.sqrt(tr.realms[i].level * tr.realms[j].level) * dt;
+      tr.realms[i].volume += v;
+      tr.realms[j].volume += v;
+    }
+    for (const r of tr.realms) {
+      const lvl = 1 + Math.sqrt(r.volume / GROWTH);
+      if (Math.floor(lvl) > Math.floor(r.level)) ctx.events.emit("notice", { factionId: state.playerId, level: "info", message: `${r.name} grows richer (level ${Math.floor(lvl)}): deeper markets, better prices` });
+      r.level = lvl;
+    }
+    tr.routes = tr.routes.filter((r) => alive(state.factions[r.owner]));
+    tr.caravans = tr.caravans.filter((c) => alive(state.factions[c.owner]));
+    for (const f of state.factions) if (alive(f)) runRoutes(state, ctx, f);
+    for (const c of [...tr.caravans]) {
+      c.t += dt / c.leg;
+      if (c.t < 1) continue;
+      if (c.phase === "out") {
+        settle(state, ctx, c);
+        c.phase = "back";
+        c.t = 0;
+        continue;
+      }
+      unload(state, ctx, c);
+      tr.caravans = tr.caravans.filter((x) => x !== c);
+    }
+  }
+
   // src/realm/AI.ts
   function aiTick(state, ctx, _dt) {
     const r = state.realm;
@@ -2061,6 +2438,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     const { config } = ctx;
     const d = f.derived, res = f.resources, house = houseOf(config, f);
     const sites = buildingsOf(state, f.id).filter((b) => b.phase !== "active").length;
+    aiTrade(state, ctx, f);
     const want = [];
     const has = (...ids) => count(state, f, ...ids);
     const atWar = state.factions.some((o) => o.id !== f.id && alive(o) && state.realm.stance[f.id][o.id] === "war");
@@ -2077,13 +2455,21 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     if (sites >= 2 + f.tier) return warPlans(state, ctx, f);
     const p = d.power;
     const shortOfWorkers = d.workforce.demand > d.workforce.total;
-    const foodLow = d.starving || (d.rates.food ?? 0) < 0.6 && (res.food ?? 0) < d.storageCap * 0.7;
+    const made = d.prodRates ?? d.rates;
+    const backlog = state.trade.caravans.filter((c) => c.owner === f.id).length >= caravanCapacity(state, config, f.id) && ["materials", "food"].some((g) => (res[g] ?? 0) > d.storageCap * 0.6);
+    const foodLow = d.starving || (made.food ?? 0) < 0.6 && (res.food ?? 0) < d.storageCap * 0.7;
+    const markets = has("commerceHub", "countingHouse", "royalExchange");
+    if (!markets && state.time > 15) want.push(house.unique === "countingHouse" ? "countingHouse" : "commerceHub");
     if (shortOfWorkers) want.push("habBlock");
     if (p.supply - p.demand < 3) want.push(f.tier >= 1 && !has("geothermalPlant") ? "geothermalPlant" : "combustionPlant");
     if (foodLow) want.push(house.unique === "greatGranary" && !has("greatGranary") ? "greatGranary" : "hydroFarm");
     if (f.population >= d.housing - 4) want.push("habBlock");
     if ((res.materials ?? 0) < 200 && has("stripMine", "masonsLodge") < 1 + f.tier) want.push(house.unique === "masonsLodge" ? "masonsLodge" : "stripMine");
-    if (has("commerceHub", "countingHouse") < 1 + f.tier) want.push(house.unique === "countingHouse" && !has("countingHouse") ? "countingHouse" : "commerceHub");
+    if ((res.credits ?? 0) < 900 && !backlog) {
+      if (has("stripMine", "masonsLodge") < 2 + f.tier * 2) want.push("stripMine");
+      if ((made.food ?? 0) < 3 + f.tier * 2) want.push(f.tier >= 1 && has("hydroFarm") ? "verticalFarm" : "hydroFarm");
+    }
+    if (has("commerceHub", "countingHouse") < 1 + f.tier + (backlog ? 1 : 0)) want.push(house.unique === "countingHouse" && !has("countingHouse") ? "countingHouse" : "commerceHub");
     if (has("researchLab", "abbey", "dataCenter") < 1 + f.tier) want.push(house.unique === "abbey" && !has("abbey") ? "abbey" : f.tier >= 1 ? "dataCenter" : "researchLab");
     if (state.time > 150 && !has("barracks", "warCamp")) want.push(house.unique === "warCamp" ? "warCamp" : "barracks");
     if (state.time > 200 && has("watchtower") < 2 + f.tier) want.push("watchtower");
@@ -2096,11 +2482,17 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     }
     if (f.tier >= 2 && has("autoFactory") < 1) want.push("autoFactory");
     const essential = /* @__PURE__ */ new Set(["habBlock", "combustionPlant", "geothermalPlant", "hydroFarm", "greatGranary", "stripMine", "masonsLodge"]);
+    if (!markets) {
+      essential.add("commerceHub");
+      essential.add("countingHouse");
+    }
     for (const id of want) {
       if (shortOfWorkers && !essential.has(id) && !d.starving) continue;
       const def = config.buildingById.get(id);
       if (!def || def.tier > f.tier || def.house && def.house !== f.house) continue;
       if (!canAfford(res, def.cost)) continue;
+      const quarry = id === "stripMine" || id === "masonsLodge";
+      if (!quarry && !has("stripMine", "masonsLodge") && (res.materials ?? 0) - (def.cost.materials ?? 0) < 30) continue;
       if (place(state, ctx, f, id)) return warPlans(state, ctx, f);
     }
     for (const b of buildingsOf(state, f.id)) {
@@ -2159,21 +2551,99 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     }
     return false;
   }
+  function aiTrade(state, ctx, f) {
+    const res = f.resources, d = f.derived, cap = d.storageCap;
+    const gold = res.credits ?? 0;
+    const broke = gold < 250;
+    const nextMark = ctx.config.buildings.find((b) => b.landmark === f.tier + 1);
+    const reserve = {
+      // Keep enough for the next landmark and some building; sell the rest.
+      materials: Math.max(150, (nextMark?.cost.materials ?? 0) + 60),
+      // About two and a half minutes of eating (more going into winter).
+      food: Math.max(80, f.population * 0.04 * (seasonIndex(state) >= 2 ? 240 : 150)),
+      alloys: f.tier >= 1 ? Math.max(120, (nextMark?.cost.alloys ?? 0) + 30) : 30,
+      rareEarths: f.tier >= 1 ? 60 : 20
+    };
+    const routes = state.trade.routes.filter((r) => r.owner === f.id);
+    const route = (g, dir) => routes.find((r) => r.good === g && r.dir === dir);
+    const drop = (g, dir) => {
+      const r = route(g, dir);
+      if (r) state.trade.routes = state.trade.routes.filter((x) => x !== r);
+    };
+    const best = (g, dir) => {
+      let pick = null, score = 0;
+      for (const p of partnersOf(state, f.id)) {
+        if (tradeBlock(state, f.id, p)) continue;
+        const price = quote(state, p, g, dir, cargoOf(f));
+        if (!price) continue;
+        const t = roundTrip(state, ctx.config, f.id, p);
+        const s = dir === "sell" ? price * cargoOf(f) / t : 1 / (price * (1 + t / 120));
+        if (s > score) {
+          score = s;
+          pick = p;
+        }
+      }
+      return pick;
+    };
+    const keep = (g, dir, limit) => {
+      const p = best(g, dir);
+      if (!p) return drop(g, dir);
+      const r = route(g, dir);
+      if (!r) {
+        addRoute(state, f.id, p, g, dir, limit);
+        return;
+      }
+      r.limit = Math.round(limit);
+      r.paused = false;
+      if (!samePartner(r.partner, p)) r.partner = { ...p };
+    };
+    for (const g of GOODS) {
+      const limit = Math.min(cap * 0.6, broke ? reserve[g] * 0.5 : reserve[g]);
+      const making = ((d.prodRates ?? d.rates)[g] ?? 0) > 0.05;
+      if ((res[g] ?? 0) > limit + 15 || making) keep(g, "sell", limit);
+      else drop(g, "sell");
+    }
+    const foodNeed = d.starving || (res.food ?? 0) < 40 && ((d.prodRates ?? d.rates).food ?? 0) < 0;
+    if (foodNeed && gold > 60) {
+      drop("food", "sell");
+      keep("food", "buy", Math.min(cap * 0.5, reserve.food * 0.6));
+    } else drop("food", "buy");
+    const needIron = f.tier >= 1 && (res.alloys ?? 0) < reserve.alloys - 40 && gold > 700;
+    if (needIron) {
+      drop("alloys", "sell");
+      keep("alloys", "buy", Math.min(cap * 0.5, reserve.alloys));
+    } else drop("alloys", "buy");
+    const needSilver = f.tier >= 1 && count(state, f, "dataCenter", "fusionReactor") > 0 && (res.rareEarths ?? 0) < 30 && gold > 500;
+    if (needSilver) {
+      drop("rareEarths", "sell");
+      keep("rareEarths", "buy", 60);
+    } else drop("rareEarths", "buy");
+    const needStone = (res.materials ?? 0) < 60 && count(state, f, "stripMine", "masonsLodge") === 0 && gold > 300;
+    if (needStone) {
+      drop("materials", "sell");
+      keep("materials", "buy", 150);
+    } else drop("materials", "buy");
+    if (d.starving && gold > 40 && !state.trade.caravans.some((c) => c.owner === f.id && c.good === "food" && c.dir === "buy")) {
+      const p = best("food", "buy");
+      if (p) sendCaravan(state, ctx, f.id, p, "food", "buy", cargoOf(f));
+    }
+  }
+  var seasonIndex = (state) => Math.floor(state.time / 120) % 4;
 
   // src/realm/Realm.ts
   var alive = (f) => f.controller === "player" || f.controller === "ai";
   var LEGACIES = [
     { id: "granaries", name: "Royal Granaries", text: "Food +15%", bonus: { prod: { food: 0.15 } } },
-    { id: "mint", name: "Royal Mint", text: "Gold +15%", bonus: { prod: { credits: 0.15 } } },
+    { id: "mint", name: "Royal Mint", text: "Trade income +15%", bonus: { prod: { credits: 0.15 } } },
     { id: "arsenal", name: "Arsenal", text: "Soldiers +20% strength", bonus: { strength: 0.2 } },
     { id: "scholars", name: "Patron of Scholars", text: "Knowledge +20%", bonus: { prod: { research: 0.2 } } },
     { id: "masons", name: "Guild of Masons", text: "Build 20% faster, stone +10%", bonus: { build: 0.2, prod: { materials: 0.1 } } },
     { id: "festivals", name: "Harvest Festivals", text: "Population grows 40% faster", bonus: { growth: 0.4 } },
     { id: "bulwarks", name: "Bulwarks", text: "Castle defense +30", bonus: { defense: 30 } },
-    { id: "caravans", name: "Caravans", text: "Trade routes earn 50% more", bonus: { trade: 0.5 } }
+    { id: "caravans", name: "Caravans", text: "Caravans carry 50% more", bonus: { trade: 0.5 } }
   ];
   var CROWN_INFO = {
-    gold: { name: "Crown of Gold", icon: "\u{1F451}", text: "Most gold earned. Gold +10%", bonus: { prod: { credits: 0.1 } }, threshold: 2e3 },
+    gold: { name: "Crown of Gold", icon: "\u{1F451}", text: "Most gold earned by trade. Trade income +10%", bonus: { prod: { credits: 0.1 } }, threshold: 2e3 },
     sword: { name: "Crown of the Sword", icon: "\u2694", text: "Strongest army and most battles won. Soldiers +20%", bonus: { strength: 0.2 }, threshold: 40 },
     faith: { name: "Crown of Faith", icon: "\u271D", text: "Most knowledge and landmarks. Knowledge +15%, growth +20%", bonus: { prod: { research: 0.15 }, growth: 0.2 }, threshold: 400 }
   };
@@ -2250,6 +2720,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     }
     aiTick(state, ctx, dt);
     diplomacyTick(state, ctx, dt);
+    tradeTick(state, ctx, dt);
     warTick(state, ctx, dt);
     crowns(state, ctx, dt);
     crises(state, ctx);
@@ -2572,7 +3043,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       }
       case "cancelTrade":
         r.trade[from][to] = r.trade[to][from] = false;
-        remember(state, from, to, -10, "cancelled our trade route");
+        remember(state, from, to, -10, "cancelled our trade agreement");
         return null;
       case "war": {
         if (r.stance[from][to] === "war") return "Already at war";
@@ -2598,8 +3069,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     if (o.kind === "trade") {
       if (!hasMarket(state, o.from) || !hasMarket(state, o.to)) return "Both houses need a market";
       r.trade[o.from][o.to] = r.trade[o.to][o.from] = true;
-      remember(state, o.from, o.to, 8, "opened a trade route with us");
-      chronicle(state, o.from, `${a.name} and ${b.name} opened a trade route.`);
+      remember(state, o.from, o.to, 8, "signed a trade agreement with us");
+      chronicle(state, o.from, `${a.name} and ${b.name} signed a trade agreement.`);
     } else if (o.kind === "alliance") {
       setStance(state, o.from, o.to, "alliance");
       remember(state, o.from, o.to, 15, "swore an alliance with us");
@@ -2617,7 +3088,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       a.resources.credits = (a.resources.credits ?? 0) + amt;
       remember(state, o.to, o.from, 10, "paid us tribute");
     }
-    ctx.events.emit("notice", { factionId: o.to, level: "info", message: `${o.kind[0].toUpperCase() + o.kind.slice(1)} agreed with ${a.name}` });
+    ctx.events.emit("notice", { factionId: o.to, level: "info", message: `${o.kind === "trade" ? "Trade agreement" : o.kind[0].toUpperCase() + o.kind.slice(1)} agreed with ${a.name}` });
     return null;
   }
   function diplomacyTick(state, ctx, dt) {
@@ -2628,11 +3099,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       if (!alive(fa)) continue;
       for (let b = 0; b < n; b++) {
         if (a === b || !alive(state.factions[b])) continue;
-        if (r.trade[a][b]) {
-          fa.resources.credits = (fa.resources.credits ?? 0) + 1.2 * (1 + fa.mods.trade) * dt;
-          fa.stats.earned.credits = (fa.stats.earned.credits ?? 0) + 1.2 * dt;
-          r.relations[a][b] = clampRel(r.relations[a][b] + 0.04 * dt);
-        }
+        if (r.trade[a][b]) r.relations[a][b] = clampRel(r.relations[a][b] + 0.04 * dt);
         const fb = state.factions[b];
         const reach = territoryRadius(fa, ctx.config) + territoryRadius(fb, ctx.config) + 3;
         const border = Math.hypot(fa.core.x - fb.core.x, fa.core.y - fb.core.y) < reach ? -15 : 0;
@@ -2811,6 +3278,28 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       case "crisisChoice": {
         const why = resolveCrisis(state, ctx, factionId, cmd.option);
         return why ? fail(why) : { ok: true };
+      }
+      case "tradeDeal": {
+        if (!isGood(cmd.good)) return fail("That cannot be traded");
+        const why = sendCaravan(state, ctx, factionId, cmd.partner, cmd.good, cmd.dir, cmd.amount);
+        return why ? fail(why) : { ok: true };
+      }
+      case "addTradeRoute": {
+        if (!isGood(cmd.good)) return fail("That cannot be traded");
+        const r = addRoute(state, factionId, cmd.partner, cmd.good, cmd.dir, cmd.limit);
+        return typeof r === "string" ? fail(r) : { ok: true };
+      }
+      case "editTradeRoute": {
+        const tr = state.trade;
+        const r = tr.routes.find((x) => x.id === cmd.id && x.owner === factionId);
+        if (!r) return fail("No such route");
+        if (cmd.remove) {
+          tr.routes = tr.routes.filter((x) => x !== r);
+          return { ok: true };
+        }
+        if (cmd.limit !== void 0) r.limit = Math.max(0, Math.round(cmd.limit));
+        if (cmd.paused !== void 0) r.paused = cmd.paused;
+        return { ok: true };
       }
       case "debugAddResources": {
         for (const r of config.resources) faction.resources[r.id] = (faction.resources[r.id] ?? 0) + cmd.amount;
@@ -3063,7 +3552,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       water: clamp(num(o.water, d.water), 0, 100),
       highlands: clamp(num(o.highlands, d.highlands), 0, 100),
       resources: o.resources in m.abundance ? o.resources : d.resources,
-      house: clamp(Math.round(num(o.house, 0)), 0, config.factions.length - 1)
+      house: clamp(Math.round(num(o.house, 0)), 0, config.factions.length - 1),
+      realms: clamp(Math.round(num(o.realms, d.realms ?? 2)), 1, 3)
     };
   }
   function seedFromText(text) {
@@ -3101,7 +3591,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         mods: emptyMods(),
         troops: 4,
         conqueredBy: null,
-        stats: { earned: {}, ageEarned: {}, battlesWon: 0, ageBattlesWon: 0, battlesLost: 0, peakPopulation: 0 },
+        stats: { earned: {}, ageEarned: {}, battlesWon: 0, ageBattlesWon: 0, battlesLost: 0, peakPopulation: 0, traded: { sold: 0, bought: 0 } },
         legacy: { progress: { economic: 0, military: 0, science: 0, culture: 0 }, total: 0, points: 0, chosen: [] },
         ageStart: 0
       };
@@ -3117,7 +3607,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       factions,
       playerId: 0,
       debug: { instantBuild: false },
-      realm: createRealm(factions.length, factions.map((f) => config.factions.find((h2) => h2.id === f.house).temper))
+      realm: createRealm(factions.length, factions.map((f) => config.factions.find((h2) => h2.id === f.house).temper)),
+      trade: createTrade(options.realms, options.seed)
     };
     const coreDef = getBuildingDef(config, config.map.coreBuilding);
     const [w, h] = coreDef.footprint;
@@ -3266,18 +3757,30 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
   }
 
   // src/core/Simulation.ts
-  var RATE_SMOOTHING = 0.1;
+  var RATE_SECONDS = 10;
+  var RATE_GOLD_SECONDS = 30;
   function isSimulated(f) {
     return f.controller === "player" || f.controller === "ai";
   }
   function tickSimulation(state, ctx, dt) {
+    const before = state.factions.map((f) => ({ ...f.resources }));
     realmPre(state, ctx);
     for (const f of state.factions) if (isSimulated(f)) tickFaction(state, f, ctx, dt);
     realmPost(state, ctx, dt);
+    for (const f of state.factions) {
+      if (!isSimulated(f)) continue;
+      for (const res of ctx.config.resources) {
+        const instant = ((f.resources[res.id] ?? 0) - (before[f.id][res.id] ?? 0)) / dt;
+        const prev = f.derived.rates[res.id] ?? instant;
+        const k = Math.min(1, dt / (res.id === "credits" ? RATE_GOLD_SECONDS : RATE_SECONDS));
+        f.derived.rates[res.id] = prev + (instant - prev) * k;
+      }
+    }
     state.tick++;
     state.time += dt;
   }
   function tickFaction(state, f, ctx, dt) {
+    var _a;
     const before = { ...f.resources };
     capacitySystem(state, f, ctx);
     workforceSystem(state, f, ctx);
@@ -3286,10 +3789,10 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     productionSystem(state, f, ctx, dt);
     populationSystem(f, ctx, dt, SEASON_EAT[seasonOf(state.time).index]);
     techSystem(f, ctx, dt);
+    const prod = (_a = f.derived).prodRates ?? (_a.prodRates = {});
     for (const res of ctx.config.resources) {
       const instant = ((f.resources[res.id] ?? 0) - (before[res.id] ?? 0)) / dt;
-      const prev = f.derived.rates[res.id] ?? instant;
-      f.derived.rates[res.id] = prev + (instant - prev) * RATE_SMOOTHING;
+      prod[res.id] = (prod[res.id] ?? instant) + (instant - (prod[res.id] ?? instant)) * Math.min(1, dt / 2);
     }
   }
 
@@ -4318,7 +4821,17 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       __publicField(this, "t", 0);
       __publicField(this, "particles", []);
       __publicField(this, "torches", []);
-      this.group.add(this.paths, this.walkerGroup, this.armyGroup, this.fxGroup);
+      /** Shared geometries: armies, camps and particles are rebuilt every frame, so they must not allocate new GPU buffers. */
+      __publicField(this, "geo", {
+        tent: new THREE.ConeGeometry(0.35, 0.6, 4),
+        fire: new THREE.SphereGeometry(0.12, 6, 5),
+        spark: new THREE.BoxGeometry(0.1, 0.1, 0.1),
+        puff: new THREE.IcosahedronGeometry(1, 0)
+      });
+      __publicField(this, "caravanGroup", new THREE.Group());
+      __publicField(this, "carts", /* @__PURE__ */ new Map());
+      __publicField(this, "cartKit", null);
+      this.group.add(this.paths, this.walkerGroup, this.armyGroup, this.fxGroup, this.caravanGroup);
       scene.add(this.group);
       const g = new THREE.BufferGeometry(), pos = [];
       for (let i = 0; i < 700; i++) {
@@ -4383,9 +4896,9 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
           const def = this.config.buildingById.get(b.defId);
           if (def.category === "core" || b.defId === "stoneWall") continue;
           const [w, h] = def.footprint;
-          const door = { x: b.x + Math.floor(w / 2), y: b.y + h };
-          const route = astar(door, gate, blocked, W, 400);
-          if (!route) continue;
+          const door2 = { x: b.x + Math.floor(w / 2), y: b.y + h };
+          const route = astar(door2, gate, blocked, W, 400);
+          if (!route || route.length < 2) continue;
           for (const p of route) used.add(p.y * W + p.x);
           this.routes.push({ faction: b.owner, pts: route.map((p) => ({ x: this.wx(p.x) + 0.5, z: this.wz(p.y) + 0.5 })).reverse() });
         }
@@ -4429,7 +4942,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       }
       for (const w of [...this.walkers]) {
         const r = this.routes[w.route];
-        if (!r) {
+        if (!r || r.pts.length < 2) {
           this.walkerGroup.remove(w.sprite);
           this.walkers.splice(this.walkers.indexOf(w), 1);
           continue;
@@ -4456,6 +4969,10 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     }
     // ------------------------------------------------------------------ armies
     updateArmies(state) {
+      for (const o of this.armyGroup.children) if (o.userData.temp) {
+        o.geometry.dispose();
+        o.material.dispose();
+      }
       this.armyGroup.clear();
       const r = state.realm;
       for (const a of r.armies) {
@@ -4488,13 +5005,13 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       for (const c of r.camps) {
         const x = this.wx(c.x) + 0.5, z = this.wz(c.y) + 0.5;
         for (let i = 0; i < 3; i++) {
-          const tent = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.6, 4), this.kit.mat.tent);
+          const tent = new THREE.Mesh(this.geo.tent, this.kit.mat.tent);
           tent.position.set(x + Math.cos(i * 2.1) * 0.7, 0.3, z + Math.sin(i * 2.1) * 0.7);
           tent.rotation.y = i;
           tent.castShadow = true;
           this.armyGroup.add(tent);
         }
-        const fire = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 5), this.kit.mat.glow);
+        const fire = new THREE.Mesh(this.geo.fire, this.kit.mat.glow);
         fire.position.set(x, 0.12 + Math.sin(this.t * 12) * 0.02, z);
         this.armyGroup.add(fire);
         const mats = this.frames("bandit", "#3a3330");
@@ -4518,19 +5035,98 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         pts.push(new THREE.Vector3(x, y, z), new THREE.Vector3(x1 + (x2 - x1) * p2 + ox, 0.6 + Math.sin(p2 * Math.PI) * 3, z1 + (z2 - z1) * p2));
       }
       const g = new THREE.BufferGeometry().setFromPoints(pts);
-      this.armyGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: "#3a2a1a" })));
+      const lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: "#3a2a1a" }));
+      lines.userData.temp = true;
+      this.armyGroup.add(lines);
+    }
+    // ---------------------------------------------------------------- caravans
+    /** A little ox cart: shared geometry and materials, built once. */
+    cartParts() {
+      if (this.cartKit) return this.cartKit;
+      const M = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
+      this.cartKit = {
+        bed: new THREE.BoxGeometry(0.42, 0.12, 0.7),
+        side: new THREE.BoxGeometry(0.04, 0.12, 0.7),
+        wheel: new THREE.CylinderGeometry(0.15, 0.15, 0.05, 10),
+        load: new THREE.BoxGeometry(0.34, 0.2, 0.5),
+        ox: new THREE.BoxGeometry(0.22, 0.22, 0.42),
+        head: new THREE.BoxGeometry(0.14, 0.14, 0.16),
+        pole: new THREE.BoxGeometry(0.04, 0.04, 0.5),
+        wood: this.kit.mat.wood,
+        dark: this.kit.mat.woodDark,
+        oxMat: M("#7a5a3a"),
+        gold: M("#e8c040"),
+        goods: { food: M("#d9b35a"), materials: M("#a9a196"), alloys: M("#6f7f8f"), rareEarths: M("#dfe6ee") }
+      };
+      return this.cartKit;
+    }
+    makeCart(color, houseId) {
+      const k = this.cartParts();
+      const g = new THREE.Group();
+      const add = (geo, mat, x, y, z) => {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        m.castShadow = true;
+        g.add(m);
+        return m;
+      };
+      add(k.bed, k.wood, 0, 0.22, -0.1);
+      add(k.side, k.dark, -0.2, 0.32, -0.1);
+      add(k.side, k.dark, 0.2, 0.32, -0.1);
+      for (const x of [-0.24, 0.24]) add(k.wheel, k.dark, x, 0.15, -0.1).rotation.z = Math.PI / 2;
+      const load = add(k.load, k.goods.food, 0, 0.38, -0.1);
+      load.name = "load";
+      add(k.pole, k.dark, 0, 0.2, 0.4);
+      add(k.ox, k.oxMat, 0, 0.24, 0.72);
+      add(k.head, k.oxMat, 0, 0.3, 0.98);
+      const flag = houseId ? new THREE.Sprite(this.crestMat(houseId)) : new THREE.Sprite(new THREE.SpriteMaterial({ color }));
+      flag.center.set(0.5, 0);
+      flag.scale.set(houseId ? 0.32 : 0.18, houseId ? 0.36 : 0.24, 1);
+      flag.position.set(0, 0.55, -0.35);
+      g.add(flag);
+      return g;
+    }
+    updateCaravans(state) {
+      const live = /* @__PURE__ */ new Set();
+      const { width: W, height: H } = state.map;
+      const k = this.cartParts();
+      for (const c of state.trade?.caravans ?? []) {
+        live.add(c.id);
+        let cart = this.carts.get(c.id);
+        if (!cart) {
+          const f = state.factions[c.owner];
+          cart = this.makeCart(f.color, f.house);
+          this.carts.set(c.id, cart);
+          this.caravanGroup.add(cart);
+        }
+        const [a, b] = c.phase === "out" ? [c.from, c.to] : [c.to, c.from];
+        const t = Math.min(1, c.t);
+        const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+        cart.visible = x > 0.2 && y > 0.2 && x < W - 0.2 && y < H - 0.2;
+        cart.position.set(this.wx(x), Math.abs(Math.sin(this.t * 9 + c.id)) * 0.02, this.wz(y));
+        cart.rotation.y = Math.atan2(this.wx(b.x) - this.wx(a.x), this.wz(b.y) - this.wz(a.y));
+        const load = cart.getObjectByName("load");
+        const carrying = c.amount > 0 ? k.goods[c.good] : c.gold > 0 ? k.gold : null;
+        load.visible = !!carrying;
+        if (carrying) load.material = carrying;
+      }
+      for (const [id, cart] of this.carts) if (!live.has(id)) {
+        this.caravanGroup.remove(cart);
+        this.carts.delete(id);
+      }
     }
     // ---------------------------------------------------------------- effects
     burst(x, y, z, color, n) {
       for (let i = 0; i < n; i++) {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshBasicMaterial({ color, transparent: true }));
+        const m = new THREE.Mesh(this.geo.spark, new THREE.MeshBasicMaterial({ color, transparent: true }));
         m.position.set(x, y, z);
         this.fxGroup.add(m);
         this.particles.push({ mesh: m, vx: (Math.random() - 0.5) * 3, vy: Math.random() * 3, vz: (Math.random() - 0.5) * 3, life: 0, max: 0.6 + Math.random() * 0.4 });
       }
     }
     smoke(x, y, z, s) {
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.15 * s + 0.08, 0), new THREE.MeshBasicMaterial({ color: "#6a6460", transparent: true, opacity: 0.55 }));
+      const m = new THREE.Mesh(this.geo.puff, new THREE.MeshBasicMaterial({ color: "#6a6460", transparent: true, opacity: 0.55 }));
+      m.scale.setScalar(0.15 * s + 0.08);
       m.position.set(x + (Math.random() - 0.5) * 0.3, y, z + (Math.random() - 0.5) * 0.3);
       this.fxGroup.add(m);
       this.particles.push({ mesh: m, vx: 0.15, vy: 0.6, vz: 0.05, life: 0, max: 2.5 });
@@ -4557,10 +5153,14 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         p.mesh.material.opacity = Math.max(0, 1 - p.life / p.max) * (p.max > 2 ? 0.55 : 1);
         if (p.life >= p.max) {
           this.fxGroup.remove(p.mesh);
+          p.mesh.material.dispose();
           this.particles.splice(this.particles.indexOf(p), 1);
         }
       }
-      if (this.particles.length > 400) for (const p of this.particles.splice(0, 100)) this.fxGroup.remove(p.mesh);
+      if (this.particles.length > 400) for (const p of this.particles.splice(0, 100)) {
+        this.fxGroup.remove(p.mesh);
+        p.mesh.material.dispose();
+      }
     }
     // ------------------------------------------------------- sky and seasons
     /** Returns how dark it is (0 day .. 1 night). */
@@ -4617,6 +5217,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       this.buildPaths(state);
       this.updateWalkers(state, dt, night);
       this.updateArmies(state);
+      this.updateCaravans(state);
       this.updateFx(state, dt);
       this.updateTorches(state, night);
     }
@@ -5299,6 +5900,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     if (def.consumes) rows.push(["Consumes", ratesHtml(config, def.consumes)]);
     if (def.upkeep) rows.push(["Upkeep", ratesHtml(config, def.upkeep)]);
     if (def.storage) rows.push(["Storage", `+${def.storage}`]);
+    if (def.caravans) rows.push(["Caravans", `${def.caravans}`]);
     if (def.requiresNode) rows.push(["Requires", config.nodeTypeById.get(def.requiresNode).name]);
     return rows;
   }
@@ -5769,7 +6371,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         if (btn.dataset.opt) {
           const key = btn.dataset.opt;
           const raw = btn.dataset.value;
-          this.set({ [key]: key === "cores" || key === "house" ? Number(raw) : raw });
+          this.set({ [key]: key === "cores" || key === "house" || key === "realms" ? Number(raw) : raw });
         }
         if (btn.dataset.action === "random") this.set({ seed: randomSeed() });
         if (btn.dataset.action === "start") this.start();
@@ -5821,7 +6423,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       this.el.querySelector('[data-part="factions"]').innerHTML = order.slice(0, o.cores).map((idx, i) => {
         const f = this.config.factions[idx];
         return `<li><span class="dot" style="background:${f.color}"></span>${escapeHtml(f.name)}${i === 0 ? " <b>(you)</b>" : ' <span class="muted">rival \xB7 AI</span>'}</li>`;
-      }).join("");
+      }).join("") + `<li class="muted small">+ ${o.realms} distant realm${o.realms > 1 ? "s" : ""} to trade with</li>`;
       const h = this.config.factions[o.house];
       this.el.querySelector('[data-part="trait"]').innerHTML = `<b style="color:${h.color}">${escapeHtml(h.name)}</b> \u201C${escapeHtml(h.motto)}\u201D \xB7 ${escapeHtml(h.trait)} \xB7 Unique: ${escapeHtml(this.config.buildingById.get(h.unique)?.name ?? "")}`;
       clearTimeout(this.previewTimer);
@@ -5841,6 +6443,9 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
 
           <label>Castles <span class="muted">(you + rival houses)</span></label>
           ${seg("cores", cores, (v) => v)}
+
+          <label>Distant realms <span class="muted">(beyond the map edges, trade only)</span></label>
+          ${seg("realms", [1, 2, 3], (v) => v)}
 
           <label>Seed</label>
           <div class="row"><input name="seed" autocomplete="off" spellcheck="false" /><button data-action="random" title="Random seed">\u{1F3B2}</button></div>
@@ -5866,7 +6471,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         <button data-action="cancel">Cancel</button>
         <button data-action="start" class="primary">Generate &amp; Start \u25B6</button>
       </div>
-      <div class="muted hint">Rival houses are run by the AI: they build, trade, make alliances, hold grudges and go to war. Win by conquest, by holding all three crowns, or with a Golden Age.</div>
+      <div class="muted hint">Gold comes only from trade: build a Market and send caravans to the distant realms or to houses you have an agreement with. Rival houses are run by the AI: they build, trade, make alliances, hold grudges and go to war. Win by conquest, by holding all three crowns, or with a Golden Age.</div>
     </div>`;
     }
   };
@@ -5882,9 +6487,11 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     disabled: "Paused"
   };
   var Inspector = class {
-    constructor(game2, ui2) {
+    constructor(game2, ui2, openTrade = () => {
+    }) {
       __publicField(this, "game", game2);
       __publicField(this, "ui", ui2);
+      __publicField(this, "openTrade", openTrade);
       __publicField(this, "el", document.getElementById("inspector"));
       __publicField(this, "statsEl");
       __publicField(this, "actionsEl");
@@ -5900,6 +6507,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     }
     /** Also used by hotkeys. */
     run(action, buildingId) {
+      if (action === "trade") this.openTrade();
       if (action === "upgrade") this.game.dispatch({ type: "upgradeBuilding", buildingId });
       if (action === "toggle") this.game.dispatch({ type: "toggleBuilding", buildingId });
       if (action === "demolish" && this.game.dispatch({ type: "demolishBuilding", buildingId }).ok) {
@@ -5952,6 +6560,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         }
         if (def.housing) rows.push(["Housing", `${def.housing}`]);
         if (def.storage) rows.push(["Storage", `+${def.storage}`]);
+        if (def.caravans) rows.push(["Caravans", `${Math.ceil(def.caravans * b.efficiency - 0.01)} / ${def.caravans}`]);
         if (def.upkeep) rows.push(["Upkeep", ratesHtml(config, def.upkeep)]);
         if (def.requiresNode) {
           let left = 0;
@@ -5971,6 +6580,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         setHtml(this.actionsEl, "");
         return;
       }
+      if (def.caravans && b.phase === "active") actions += `<button data-action="trade" class="primary">\u2696 Open trade (T)</button>`;
       if (def.upgradesTo) {
         const target = config.buildingById.get(def.upgradesTo);
         const check = checkUpgrade(state, ctx, state.playerId, b);
@@ -5989,7 +6599,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       const t = h && tileAt(state.map, h.x, h.y);
       if (!h || !t) {
         setHtml(this.statsEl, `<h2>Inspector</h2><div class="muted">Pick a building on the left, then click the map to place it.
-        Click a building to inspect it. Drag to pan, right-drag (or Q/E) to rotate, scroll or pinch to zoom. Press H or the Realm button for houses, armies and crowns.
+        Click a building to inspect it. Drag to pan, right-drag (or Q/E) to rotate, scroll or pinch to zoom. Press H or the Realm button for houses, armies and crowns. Click your Market (or press T) to trade: gold only comes from trade.
         Press \` to open the debug panel.</div>`);
         return;
       }
@@ -6173,7 +6783,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         html += `<div class="offers"><h2>Offers for you</h2>`;
         for (const o of offers) {
           const f = state.factions[o.from];
-          const what = o.kind === "tribute" ? `demands ${o.amount ?? 150} gold in tribute` : o.kind === "trade" ? "offers a trade route" : o.kind === "alliance" ? "offers an alliance" : "offers peace";
+          const what = o.kind === "tribute" ? `demands ${o.amount ?? 150} gold in tribute` : o.kind === "trade" ? "offers a trade agreement" : o.kind === "alliance" ? "offers an alliance" : "offers peace";
           html += `<div class="offer"><span><b style="color:${f.color}">${escapeHtml(f.name)}</b> ${what} <span class="muted">(${Math.ceil(o.expires - state.time)}s)</span></span>
           <span><button data-do="respond" data-to="${o.from}" data-offer="${o.id}" data-accept="1">${o.kind === "tribute" ? "Pay" : "Accept"}</button>
           <button data-do="respond" data-to="${o.from}" data-offer="${o.id}" data-accept="0">${o.kind === "tribute" ? "Refuse" : "Decline"}</button></span></div>`;
@@ -6196,14 +6806,14 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
           ${dead ? `<div class="bad">Conquered by ${escapeHtml(state.factions[f.conqueredBy ?? 0].name)}</div>` : `
           <div class="chips">
             <span class="chip ${st === "war" ? "war" : st === "alliance" ? "ally" : "peace"}">${st === "war" ? "At war" : st === "alliance" ? "Allied" : "At peace"}</span>
-            ${r.trade[me.id][f.id] ? '<span class="chip ally">Trade route</span>' : ""}
+            ${r.trade[me.id][f.id] ? '<span class="chip ally">Trade agreement</span>' : ""}
             <span class="chip">${config.tiers[f.tier].name}</span><span class="chip">\u2694 ${fmt(f.troops)}</span>
           </div>
           <div class="rel"><span>${mood}</span><div class="relbar"><div style="left:${50 + rel / 2}%"></div></div><span>${rel > 0 ? "+" : ""}${rel}</span></div>
           ${memo.map((m) => `<div class="muted small">They remember you ${escapeHtml(m.text)} (${m.delta > 0 ? "+" : ""}${Math.round(m.delta)})</div>`).join("")}
           <div class="actions">
             <button data-do="diplo" data-to="${f.id}" data-act="gift">Gift 100 gold</button>
-            ${r.trade[me.id][f.id] ? `<button data-do="diplo" data-to="${f.id}" data-act="cancelTrade">End trade</button>` : st !== "war" ? `<button data-do="diplo" data-to="${f.id}" data-act="trade">Propose trade</button>` : ""}
+            ${r.trade[me.id][f.id] ? `<button data-do="diplo" data-to="${f.id}" data-act="cancelTrade">End trade agreement</button>` : st !== "war" ? `<button data-do="diplo" data-to="${f.id}" data-act="trade" title="Lets your caravans trade with each other">Propose trade agreement</button>` : ""}
             ${st === "peace" ? `<button data-do="diplo" data-to="${f.id}" data-act="alliance">Propose alliance</button>` : ""}
             ${st === "war" ? `<button data-do="diplo" data-to="${f.id}" data-act="peace">Sue for peace</button>` : `<button class="danger" data-do="diplo" data-to="${f.id}" data-act="war">Declare war</button>`}
           </div>`}
@@ -6268,6 +6878,190 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       <span>\u{1F3F0} Conquest</span><span>${state.factions.filter((f) => f.id !== me.id && alive(f)).length} rival castles stand</span>
       <span>\u{1F31F} Golden Age</span><span>${me.tier >= config.tiers.length - 1 ? `${PATHS.filter((p) => me.legacy.progress[p] >= 2).length}/4 paths \xB7 ${fmtTime(Math.min(600, state.time - me.ageStart))} / 10:00 as a Kingdom` : "become a Kingdom, complete all 4 legacy paths and reign 10 minutes"}</span></div>`;
       html += `<h2>Chronicle</h2><div class="chronicle">${r.chronicle.slice(-12).reverse().map((c) => `<div><span class="muted">${fmtTime(c.t)}</span> ${escapeHtml(c.text)}</div>`).join("") || '<div class="muted">Nothing yet.</div>'}</div>`;
+      return html;
+    }
+  };
+
+  // src/ui/TradePanel.ts
+  var SIDE_ARROW = { north: "\u2191 north", east: "\u2192 east", south: "\u2193 south", west: "\u2190 west" };
+  var TradePanel = class {
+    constructor(game2) {
+      __publicField(this, "game", game2);
+      __publicField(this, "el", document.getElementById("trade"));
+      __publicField(this, "body");
+      __publicField(this, "partner", { kind: "realm", id: 0 });
+      __publicField(this, "holding", false);
+      __publicField(this, "msg", "");
+      __publicField(this, "isOpen", false);
+      this.el.innerHTML = `<div class="realm-card trade-card panel">
+      <div class="realm-head"><h1>Trade</h1><button data-close aria-label="Close">\u2715</button></div>
+      <div class="trade-body-wrap"></div></div>`;
+      this.body = this.el.querySelector(".trade-body-wrap");
+      this.el.addEventListener("pointerdown", () => {
+        this.holding = true;
+      });
+      window.addEventListener("pointerup", () => {
+        setTimeout(() => {
+          this.holding = false;
+        }, 0);
+      });
+      this.el.addEventListener("click", (e) => {
+        const t = e.target;
+        if (t === this.el || t.closest("[data-close]")) return this.close();
+        const pick = t.closest("[data-pick]");
+        if (pick) {
+          const [kind, id] = pick.dataset.pick.split(":");
+          this.partner = { kind, id: Number(id) };
+          this.msg = "";
+          this.update(true);
+          return;
+        }
+        const b = t.closest("[data-do]");
+        if (!b) return;
+        const d = b.dataset, g = this.game;
+        let res = { ok: true };
+        switch (d.do) {
+          case "deal":
+            res = g.dispatch({ type: "tradeDeal", partner: this.partner, good: d.good, dir: d.dir, amount: Number(d.amount) });
+            break;
+          case "route":
+            res = g.dispatch({ type: "addTradeRoute", partner: this.partner, good: d.good, dir: d.dir, limit: Number(d.limit) });
+            break;
+          case "limit":
+            res = g.dispatch({ type: "editTradeRoute", id: Number(d.id), limit: Number(d.limit) });
+            break;
+          case "pause":
+            res = g.dispatch({ type: "editTradeRoute", id: Number(d.id), paused: d.paused === "1" });
+            break;
+          case "remove":
+            res = g.dispatch({ type: "editTradeRoute", id: Number(d.id), remove: true });
+            break;
+          case "agree":
+            res = g.dispatch({ type: "diplomacy", to: Number(d.to), action: "trade" });
+            break;
+        }
+        this.msg = res.ok ? "" : res.reason;
+        this.update(true);
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && this.isOpen) this.close();
+      });
+    }
+    open() {
+      this.isOpen = true;
+      this.msg = "";
+      this.el.classList.remove("hidden");
+      this.update(true);
+    }
+    close() {
+      this.isOpen = false;
+      this.el.classList.add("hidden");
+    }
+    toggle() {
+      if (this.isOpen) this.close();
+      else this.open();
+    }
+    update(force = false) {
+      if (!this.isOpen || this.holding && !force) return;
+      const { state } = this.game;
+      if (!partnersOf(state, state.playerId).some((p) => samePartner(p, this.partner))) this.partner = { kind: "realm", id: 0 };
+      setHtml(this.body, this.summary() + `<div class="trade-body"><div class="partners">${this.partnerList()}</div><div class="partner-detail">${this.detail()}</div></div>` + this.routes() + this.road());
+    }
+    summary() {
+      const { state, config } = this.game, me = this.game.player;
+      const cap = caravanCapacity(state, config, me.id), out = caravansOf(state, me.id).length;
+      const posts = tradePosts(state, config, me.id).length;
+      let html = `<div class="trade-sum"><span>\u{1F402} Caravans on the road <b>${out}/${cap}</b></span><span>Each carries <b>${cargoOf(me)}</b></span>
+      <span>Gold ${fmtRate(me.derived.rates.credits ?? 0)}</span><span class="muted">Sold so far ${fmt(me.stats.traded?.sold ?? 0)} gold</span></div>`;
+      if (!posts) html += `<div class="trade-warn">You have no working Market. Build one (Trade in the build list) to send caravans \u2014 gold only comes from trade.</div>`;
+      else if (!cap) html += `<div class="trade-warn">Your Markets have no workers, so no caravans can leave.</div>`;
+      if (this.msg) html += `<div class="trade-warn bad">${escapeHtml(this.msg)}</div>`;
+      return html;
+    }
+    partnerList() {
+      const { state, config } = this.game, me = this.game.player;
+      return partnersOf(state, me.id).map((p) => {
+        const on = samePartner(p, this.partner);
+        const color = partnerColor(state, p);
+        let sub;
+        if (p.kind === "realm") {
+          const r = state.trade.realms[p.id];
+          sub = `Distant realm \xB7 ${SIDE_ARROW[r.side]} \xB7 level ${Math.floor(r.level)}<div class="bar thin"><div style="width:${(r.level % 1 * 100).toFixed(0)}%;background:${color}"></div></div>`;
+        } else {
+          const block = tradeBlock(state, me.id, p);
+          sub = `House \xB7 ${block ? `<span class="warn">${state.realm.stance[me.id][p.id] === "war" ? "at war" : "no agreement"}</span>` : '<span class="good">trade agreement</span>'}`;
+        }
+        const trip = Math.round(roundTrip(state, config, me.id, p));
+        return `<button class="partner ${on ? "active" : ""}" data-pick="${p.kind}:${p.id}"><span class="dot" style="background:${color}"></span>
+        <span><b>${escapeHtml(partnerName(state, p))}</b><span class="small muted">${sub}</span><span class="small muted">round trip ~${trip}s</span></span></button>`;
+      }).join("");
+    }
+    detail() {
+      const { state, config } = this.game, me = this.game.player, p = this.partner;
+      const name = escapeHtml(partnerName(state, p));
+      let html = `<h2 style="color:${partnerColor(state, p)}">${name}</h2>`;
+      if (p.kind === "realm") {
+        const r = state.trade.realms[p.id];
+        html += `<div class="muted small">${escapeHtml(REALM_DEFS[r.def].blurb)} Beyond the ${r.side} edge of the map. It trades with the other distant realms too and grows richer (deeper markets, better prices) the more trade flows through it.</div>`;
+      } else {
+        const h = state.factions[p.id];
+        html += `<div class="muted small">${escapeHtml(h.name)} pays from its own treasury, buys only what it is short of and sells only what it can spare. Prices follow its stores.</div>`;
+        const block = tradeBlock(state, me.id, p);
+        if (block) {
+          html += `<div class="trade-warn">${escapeHtml(block)}.</div>`;
+          if (state.realm.stance[me.id][p.id] !== "war") html += `<div class="actions"><button data-do="agree" data-to="${p.id}">Propose a trade agreement</button></div>`;
+          return html;
+        }
+      }
+      const cargo = cargoOf(me);
+      const half = Math.max(10, Math.round(cargo / 4));
+      const price = (v) => v ? `${v.toFixed(v < 10 ? 2 : 1)}` : '<span class="muted">\u2014</span>';
+      html += `<table class="trade-table"><thead><tr><th>Good</th><th>You have</th><th title="Gold per unit they pay you">They pay</th><th>Sell now</th><th title="Gold per unit they ask">They ask</th><th>Buy now</th><th>Standing route</th></tr></thead><tbody>`;
+      for (const g of GOODS) {
+        const res = config.resourceById.get(g);
+        const pays = quote(state, p, g, "sell", cargo), asks = quote(state, p, g, "buy", cargo);
+        const have = Math.floor(me.resources[g] ?? 0);
+        const deal = (dir, n, label) => `<button data-do="deal" data-good="${g}" data-dir="${dir}" data-amount="${n}">${label}</button>`;
+        html += `<tr><td><span style="color:${res.color}">${res.icon}</span> ${escapeHtml(res.name)}</td><td>${fmt(have)}</td>
+        <td>${price(pays)}</td><td>${pays ? deal("sell", half, String(half)) + deal("sell", cargo, `${cargo}`) : ""}</td>
+        <td>${price(asks)}</td><td>${asks ? deal("buy", half, String(half)) + deal("buy", cargo, `${cargo}`) : ""}</td>
+        <td>${pays ? `<button data-do="route" data-good="${g}" data-dir="sell" data-limit="100" title="Keep sending caravans while you have more than 100">+ Sell route</button>` : ""}
+            ${asks ? `<button data-do="route" data-good="${g}" data-dir="buy" data-limit="200" title="Keep buying until you have 200">+ Buy route</button>` : ""}</td></tr>`;
+      }
+      html += `</tbody></table><div class="muted small">Prices are gold per unit for one full load (${cargo}). Selling a lot of one good to a realm lowers what it pays and buying raises what it asks; both recover in about a minute. Gold arrives when the caravan gets home.</div>`;
+      return html;
+    }
+    routes() {
+      const { state, config } = this.game, me = this.game.player;
+      const mine = state.trade.routes.filter((r) => r.owner === me.id);
+      let html = `<h2>Standing routes</h2>`;
+      if (!mine.length) return html + `<div class="muted small">None yet. A sell route keeps sending caravans while you have more than its limit in store; a buy route keeps buying until you reach its limit.</div>`;
+      for (const r of mine) {
+        const res = config.resourceById.get(r.good);
+        const step = r.limit >= 500 ? 100 : 50;
+        const verb = r.dir === "sell" ? `Sell ${res.icon} ${escapeHtml(res.name)} to` : `Buy ${res.icon} ${escapeHtml(res.name)} from`;
+        const cond = r.dir === "sell" ? "keep at least" : "fill up to";
+        const note = r.paused ? "paused" : r.note || "running";
+        html += `<div class="army-row route-row"><span>${verb} <b style="color:${partnerColor(state, r.partner)}">${escapeHtml(partnerName(state, r.partner))}</b> \xB7 ${cond}
+          <button class="mini" data-do="limit" data-id="${r.id}" data-limit="${Math.max(0, r.limit - step)}">\u2212</button><b>${fmt(r.limit)}</b><button class="mini" data-do="limit" data-id="${r.id}" data-limit="${r.limit + step}">+</button>
+          <span class="muted small">${escapeHtml(note)}</span></span>
+        <span><button data-do="pause" data-id="${r.id}" data-paused="${r.paused ? 0 : 1}">${r.paused ? "\u25B6 Resume" : "\u23F8 Pause"}</button><button class="danger" data-do="remove" data-id="${r.id}">\u2715</button></span></div>`;
+      }
+      return html;
+    }
+    road() {
+      const { state, config } = this.game, me = this.game.player;
+      const mine = caravansOf(state, me.id);
+      let html = `<h2>On the road</h2>`;
+      if (!mine.length) html += `<div class="muted small">No caravans out.</div>`;
+      for (const c of mine) {
+        const res = config.resourceById.get(c.good);
+        const who = `<b style="color:${partnerColor(state, c.partner)}">${escapeHtml(partnerName(state, c.partner))}</b>`;
+        const what = c.phase === "out" ? c.dir === "sell" ? `\u2192 ${who} with ${fmt(c.amount)} ${res.icon} ${escapeHtml(res.name)}` : `\u2192 ${who} with ${fmt(c.gold)} gold to buy ${res.icon} ${escapeHtml(res.name)}` : `\u2190 home from ${who}: ${escapeHtml(c.result || "returning")}`;
+        html += `<div class="army-row"><span>\u{1F402} ${what}</span><div class="bar thin"><div style="width:${(Math.min(1, c.t) * 100).toFixed(0)}%"></div></div></div>`;
+      }
+      const log = state.trade.log.filter((l) => l.owner === me.id).slice(-6).reverse();
+      if (log.length) html += `<h2>Recent deals</h2><div class="chronicle">${log.map((l) => `<div><span class="muted">${Math.floor(l.t / 60)}:${String(Math.floor(l.t % 60)).padStart(2, "0")}</span> ${escapeHtml(l.text)}</div>`).join("")}</div>`;
       return html;
     }
   };
@@ -6401,6 +7195,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       game.newGame(options);
       modals.reset();
       realm.close();
+      trade.close();
       resetView();
       game.loop.paused = false;
     },
@@ -6417,10 +7212,12 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
   var hud = new Hud(game, () => openSetup(true));
   var palette = new BuildPalette(game, ui);
   var realm = new RealmPanel(game);
+  var trade = new TradePanel(game);
   var modals = new Modals(game, () => openSetup(true));
   var tech = new TechPanel(game, ui, () => modals.openLegacy());
   document.getElementById("realmBtn").addEventListener("click", () => realm.toggle());
-  var inspector = new Inspector(game, ui);
+  document.getElementById("tradeBtn").addEventListener("click", () => trade.toggle());
+  var inspector = new Inspector(game, ui, () => trade.open());
   var debug = new DebugPanel(game, ui, () => openSetup(true), resetView);
   new EventLog(game);
   var hint = document.getElementById("cursorHint");
@@ -6436,6 +7233,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         return;
       }
       ui.selectedBuildingId = tileAt(game.state.map, x, y)?.buildingId ?? null;
+      const picked = ui.selectedBuildingId !== null ? game.state.buildings[ui.selectedBuildingId] : null;
+      if (picked && picked.owner === game.state.playerId && (game.config.buildingById.get(picked.defId)?.caravans ?? 0) > 0 && picked.phase === "active") trade.open();
     },
     onCancel() {
       ui.tool = { kind: "select" };
@@ -6459,6 +7258,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     else if (e.key === "Home") centerCamera();
     else if (e.key.toLowerCase() === "n") openSetup(true);
     else if (e.key.toLowerCase() === "h") realm.toggle();
+    else if (e.key.toLowerCase() === "t") trade.toggle();
     else if (ui.selectedBuildingId !== null && e.key === "Delete") inspector.run("demolish", ui.selectedBuildingId);
     else if (ui.selectedBuildingId !== null && e.key.toLowerCase() === "u") inspector.run("upgrade", ui.selectedBuildingId);
   });
@@ -6508,6 +7308,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       hud.update();
       document.documentElement.style.setProperty("--top", `${(document.getElementById("topbar").getBoundingClientRect().bottom | 0) + 8}px`);
       realm.update();
+      trade.update();
       const blocking = !setup.isOpen && modals.update();
       if (blocking && !pausedByModal) {
         pausedByModal = true;

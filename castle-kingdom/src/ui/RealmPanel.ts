@@ -68,7 +68,7 @@ export class RealmPanel {
       html += `<div class="offers"><h2>Offers for you</h2>`;
       for (const o of offers) {
         const f = state.factions[o.from];
-        const what = o.kind === 'tribute' ? `demands ${o.amount ?? 150} gold in tribute` : o.kind === 'trade' ? 'offers a trade route' : o.kind === 'alliance' ? 'offers an alliance' : 'offers peace';
+        const what = o.kind === 'tribute' ? `demands ${o.amount ?? 150} gold in tribute` : o.kind === 'trade' ? 'offers a trade agreement' : o.kind === 'alliance' ? 'offers an alliance' : 'offers peace';
         html += `<div class="offer"><span><b style="color:${f.color}">${escapeHtml(f.name)}</b> ${what} <span class="muted">(${Math.ceil(o.expires - state.time)}s)</span></span>
           <span><button data-do="respond" data-to="${o.from}" data-offer="${o.id}" data-accept="1">${o.kind === 'tribute' ? 'Pay' : 'Accept'}</button>
           <button data-do="respond" data-to="${o.from}" data-offer="${o.id}" data-accept="0">${o.kind === 'tribute' ? 'Refuse' : 'Decline'}</button></span></div>`;
@@ -91,14 +91,14 @@ export class RealmPanel {
           ${dead ? `<div class="bad">Conquered by ${escapeHtml(state.factions[f.conqueredBy ?? 0].name)}</div>` : `
           <div class="chips">
             <span class="chip ${st === 'war' ? 'war' : st === 'alliance' ? 'ally' : 'peace'}">${st === 'war' ? 'At war' : st === 'alliance' ? 'Allied' : 'At peace'}</span>
-            ${r.trade[me.id][f.id] ? '<span class="chip ally">Trade route</span>' : ''}
+            ${r.trade[me.id][f.id] ? '<span class="chip ally">Trade agreement</span>' : ''}
             <span class="chip">${config.tiers[f.tier].name}</span><span class="chip">⚔ ${fmt(f.troops)}</span>
           </div>
           <div class="rel"><span>${mood}</span><div class="relbar"><div style="left:${50 + rel / 2}%"></div></div><span>${rel > 0 ? '+' : ''}${rel}</span></div>
           ${memo.map((m) => `<div class="muted small">They remember you ${escapeHtml(m.text)} (${m.delta > 0 ? '+' : ''}${Math.round(m.delta)})</div>`).join('')}
           <div class="actions">
             <button data-do="diplo" data-to="${f.id}" data-act="gift">Gift 100 gold</button>
-            ${r.trade[me.id][f.id] ? `<button data-do="diplo" data-to="${f.id}" data-act="cancelTrade">End trade</button>` : st !== 'war' ? `<button data-do="diplo" data-to="${f.id}" data-act="trade">Propose trade</button>` : ''}
+            ${r.trade[me.id][f.id] ? `<button data-do="diplo" data-to="${f.id}" data-act="cancelTrade">End trade agreement</button>` : st !== 'war' ? `<button data-do="diplo" data-to="${f.id}" data-act="trade" title="Lets your caravans trade with each other">Propose trade agreement</button>` : ''}
             ${st === 'peace' ? `<button data-do="diplo" data-to="${f.id}" data-act="alliance">Propose alliance</button>` : ''}
             ${st === 'war' ? `<button data-do="diplo" data-to="${f.id}" data-act="peace">Sue for peace</button>` : `<button class="danger" data-do="diplo" data-to="${f.id}" data-act="war">Declare war</button>`}
           </div>`}

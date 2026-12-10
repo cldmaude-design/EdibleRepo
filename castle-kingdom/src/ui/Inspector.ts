@@ -21,7 +21,7 @@ export class Inspector {
   private readonly statsEl: HTMLElement;
   private readonly actionsEl: HTMLElement;
 
-  constructor(private readonly game: Game, private readonly ui: UiState) {
+  constructor(private readonly game: Game, private readonly ui: UiState, private readonly openTrade: () => void = () => {}) {
     this.el.innerHTML = '<div data-part="stats"></div><div data-part="actions" class="actions"></div>';
     this.statsEl = this.el.querySelector('[data-part="stats"]')!;
     this.actionsEl = this.el.querySelector('[data-part="actions"]')!;
@@ -35,6 +35,7 @@ export class Inspector {
 
   /** Also used by hotkeys. */
   run(action: string, buildingId: number): void {
+    if (action === 'trade') this.openTrade();
     if (action === 'upgrade') this.game.dispatch({ type: 'upgradeBuilding', buildingId });
     if (action === 'toggle') this.game.dispatch({ type: 'toggleBuilding', buildingId });
     if (action === 'demolish' && this.game.dispatch({ type: 'demolishBuilding', buildingId }).ok) {
@@ -89,6 +90,7 @@ export class Inspector {
       }
       if (def.housing) rows.push(['Housing', `${def.housing}`]);
       if (def.storage) rows.push(['Storage', `+${def.storage}`]);
+      if (def.caravans) rows.push(['Caravans', `${Math.ceil(def.caravans * b.efficiency - 0.01)} / ${def.caravans}`]);
       if (def.upkeep) rows.push(['Upkeep', ratesHtml(config, def.upkeep)]);
       if (def.requiresNode) {
         let left = 0;
@@ -110,6 +112,7 @@ export class Inspector {
       setHtml(this.actionsEl, '');
       return;
     }
+    if (def.caravans && b.phase === 'active') actions += `<button data-action="trade" class="primary">⚖ Open trade (T)</button>`;
     if (def.upgradesTo) {
       const target = config.buildingById.get(def.upgradesTo)!;
       const check = checkUpgrade(state, ctx, state.playerId, b);
@@ -129,7 +132,7 @@ export class Inspector {
     const t = h && tileAt(state.map, h.x, h.y);
     if (!h || !t) {
       setHtml(this.statsEl, `<h2>Inspector</h2><div class="muted">Pick a building on the left, then click the map to place it.
-        Click a building to inspect it. Drag to pan, right-drag (or Q/E) to rotate, scroll or pinch to zoom. Press H or the Realm button for houses, armies and crowns.
+        Click a building to inspect it. Drag to pan, right-drag (or Q/E) to rotate, scroll or pinch to zoom. Press H or the Realm button for houses, armies and crowns. Click your Market (or press T) to trade: gold only comes from trade.
         Press \` to open the debug panel.</div>`);
       return;
     }

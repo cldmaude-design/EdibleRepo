@@ -1,5 +1,5 @@
 /**
- * Relations between houses: trade routes, gifts, alliances, war and peace,
+ * Relations between houses: trade agreements, gifts, alliances, war and peace,
  * grudges that fade, and AI houses that make (and answer) offers.
  */
 import { buildingsOf, type GameState } from '../core/GameState';
@@ -84,7 +84,7 @@ export function diplomacyAction(state: GameState, ctx: SimContext, from: number,
     }
     case 'cancelTrade':
       r.trade[from][to] = r.trade[to][from] = false;
-      remember(state, from, to, -10, 'cancelled our trade route');
+      remember(state, from, to, -10, 'cancelled our trade agreement');
       return null;
     case 'war': {
       if (r.stance[from][to] === 'war') return 'Already at war';
@@ -111,8 +111,8 @@ function applyOffer(state: GameState, ctx: SimContext, o: Offer): string | null 
   if (o.kind === 'trade') {
     if (!hasMarket(state, o.from) || !hasMarket(state, o.to)) return 'Both houses need a market';
     r.trade[o.from][o.to] = r.trade[o.to][o.from] = true;
-    remember(state, o.from, o.to, 8, 'opened a trade route with us');
-    chronicle(state, o.from, `${a.name} and ${b.name} opened a trade route.`);
+    remember(state, o.from, o.to, 8, 'signed a trade agreement with us');
+    chronicle(state, o.from, `${a.name} and ${b.name} signed a trade agreement.`);
   } else if (o.kind === 'alliance') {
     setStance(state, o.from, o.to, 'alliance');
     remember(state, o.from, o.to, 15, 'swore an alliance with us');
@@ -129,11 +129,11 @@ function applyOffer(state: GameState, ctx: SimContext, o: Offer): string | null 
     b.resources.credits -= amt; a.resources.credits = (a.resources.credits ?? 0) + amt;
     remember(state, o.to, o.from, 10, 'paid us tribute');
   }
-  ctx.events.emit('notice', { factionId: o.to, level: 'info', message: `${o.kind[0].toUpperCase() + o.kind.slice(1)} agreed with ${a.name}` });
+  ctx.events.emit('notice', { factionId: o.to, level: 'info', message: `${o.kind === 'trade' ? 'Trade agreement' : o.kind[0].toUpperCase() + o.kind.slice(1)} agreed with ${a.name}` });
   return null;
 }
 
-/** Per-tick: trade income, slow drift of feelings, border friction, AI offers. */
+/** Per-tick: slow drift of feelings, border friction, AI offers. */
 export function diplomacyTick(state: GameState, ctx: SimContext, dt: number) {
   const r = state.realm, n = state.factions.length;
   r.offers = r.offers.filter((o) => o.expires > state.time);
@@ -142,11 +142,8 @@ export function diplomacyTick(state: GameState, ctx: SimContext, dt: number) {
     if (!alive(fa)) continue;
     for (let b = 0; b < n; b++) {
       if (a === b || !alive(state.factions[b])) continue;
-      if (r.trade[a][b]) {
-        fa.resources.credits = (fa.resources.credits ?? 0) + 1.2 * (1 + fa.mods.trade) * dt;
-        fa.stats.earned.credits = (fa.stats.earned.credits ?? 0) + 1.2 * dt;
-        r.relations[a][b] = clampRel(r.relations[a][b] + 0.04 * dt);
-      }
+      // A trade agreement lets caravans travel between the two houses (see Trade.ts) and warms relations.
+      if (r.trade[a][b]) r.relations[a][b] = clampRel(r.relations[a][b] + 0.04 * dt);
       // Feelings drift back toward the house's temper; war keeps them sour.
       const fb = state.factions[b];
       const reach = territoryRadius(fa, ctx.config) + territoryRadius(fb, ctx.config) + 3;

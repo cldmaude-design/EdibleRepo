@@ -3,7 +3,7 @@
   "id": "cityCore",
   "name": "Castle",
   "category": "core",
-  "description": "Seat of the realm. Houses the first villagers, draws water and collects taxes.",
+  "description": "Seat of the realm. Houses the first villagers and draws water. Gold comes only from trade: build a Market.",
   "tier": 0,
   "buildable": false,
   "maxCount": 1,
@@ -16,9 +16,6 @@
   "workers": 0,
   "housing": 30,
   "power": 15,
-  "produces": {
-   "credits": 3
-  },
   "visual": {
    "color": "#bdb5a6",
    "height": 46
@@ -219,7 +216,7 @@
   "id": "commerceHub",
   "name": "Market",
   "category": "commerce",
-  "description": "Stalls and traders bring in gold.",
+  "description": "Sends caravans to sell your goods for gold and buy what you lack. Click it to open the trade window. Runs 3 caravans when fully staffed.",
   "tier": 0,
   "buildable": true,
   "footprint": [
@@ -233,13 +230,11 @@
   "buildTime": 10,
   "workers": 5,
   "power": -3,
-  "produces": {
-   "credits": 3
-  },
   "visual": {
    "color": "#e0b43c",
    "height": 20
-  }
+  },
+  "caravans": 3
  },
  {
   "id": "depot",
@@ -552,15 +547,15 @@
   "name": "Counting House",
   "house": "goldhaven",
   "category": "commerce",
-  "description": "House Goldhaven only. Bankers bring gold and a little knowledge.",
+  "description": "House Goldhaven only. A merchant house that runs 3 caravans and keeps the books (+knowledge).",
   "cost": {
    "credits": 150,
    "materials": 60
   },
   "produces": {
-   "credits": 4,
    "research": 0.3
-  }
+  },
+  "caravans": 3
  },
  {
   "buildable": true,
@@ -743,21 +738,19 @@
   "category": "landmark",
   "landmark": 2,
   "maxCount": 1,
-  "description": "Landmark: finish it to become a Kingdom. Gold income +30%.",
+  "description": "Landmark of a trading Kingdom: runs 3 caravans and raises all trade income by 30%.",
   "cost": {
    "research": 600,
    "credits": 3500,
    "alloys": 150
-  },
-  "produces": {
-   "credits": 4
   },
   "bonus": {
    "prod": {
     "credits": 0.3
    }
   },
-  "builders": 8
+  "builders": 8,
+  "caravans": 3
  },
  {
   "buildable": true,

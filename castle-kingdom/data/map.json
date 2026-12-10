@@ -6,7 +6,8 @@
   "water": 50,
   "highlands": 50,
   "resources": "normal",
-  "house": 0
+  "house": 0,
+  "realms": 2
  },
  "sizes": {
   "small": 144,

@@ -8,8 +8,9 @@
  */
 import type { Bonus, MapOptions } from '../config/schema';
 import type { RealmState } from '../realm/RealmState';
+import type { TradeState } from '../realm/Trade';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export type BuildingPhase = 'constructing' | 'upgrading' | 'active';
 
@@ -78,8 +79,10 @@ export interface DerivedStats {
   storageCap: number;
   power: { supply: number; demand: number; satisfaction: number };
   workforce: { total: number; employed: number; demand: number };
-  /** Smoothed net change per second, per resource. */
+  /** Smoothed net change per second, per resource, over the whole tick (trade and troop pay included). */
   rates: Record<string, number>;
+  /** Smoothed change from buildings and people only (no trade): what the economy itself makes. */
+  prodRates?: Record<string, number>;
   starving: boolean;
 }
 
@@ -126,6 +129,8 @@ export interface FactionStats {
   ageBattlesWon: number;
   battlesLost: number;
   peakPopulation: number;
+  /** Gold value of goods sold and bought through trade. */
+  traded?: { sold: number; bought: number };
 }
 
 export type LegacyPath = 'economic' | 'military' | 'science' | 'culture';
@@ -157,6 +162,8 @@ export interface GameState {
   playerId: number;
   debug: { instantBuild: boolean };
   realm: RealmState;
+  /** Distant realms, trade routes and caravans on the road. */
+  trade: TradeState;
 }
 
 export function emptyDerived(): DerivedStats {

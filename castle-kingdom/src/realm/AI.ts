@@ -12,6 +12,7 @@ import { checkPlacement, territoryRadius } from '../world/Placement';
 import { alive, fortDefense, garrisonStrength, houseOf, troopCap } from './Realm';
 import { roll } from './RealmState';
 import { awayTroops, march, trainTroops } from './War';
+import { addRoute, caravanCapacity, cargoOf, GOODS, type Good, partnersOf, quote, roundTrip, samePartner, sendCaravan, type TradeDir, tradeBlock } from './Trade';
 
 export function aiTick(state: GameState, ctx: SimContext, _dt: number) {
   const r = state.realm;
@@ -30,6 +31,7 @@ function think(state: GameState, ctx: SimContext, f: FactionState) {
   const { config } = ctx;
   const d = f.derived, res = f.resources, house = houseOf(config, f);
   const sites = buildingsOf(state, f.id).filter((b) => b.phase !== 'active').length;
+  aiTrade(state, ctx, f);
   const want: string[] = [];
   const has = (...ids: string[]) => count(state, f, ...ids);
 
@@ -50,13 +52,23 @@ function think(state: GameState, ctx: SimContext, f: FactionState) {
 
   const p = d.power;
   const shortOfWorkers = d.workforce.demand > d.workforce.total;
-  const foodLow = d.starving || ((d.rates.food ?? 0) < 0.6 && (res.food ?? 0) < d.storageCap * 0.7);
+  const made = d.prodRates ?? d.rates;
+  const backlog = state.trade.caravans.filter((c) => c.owner === f.id).length >= caravanCapacity(state, config, f.id) && ['materials', 'food'].some((g) => (res[g] ?? 0) > d.storageCap * 0.6);
+  const foodLow = d.starving || ((made.food ?? 0) < 0.6 && (res.food ?? 0) < d.storageCap * 0.7);
+  const markets = has('commerceHub', 'countingHouse', 'royalExchange');
+  if (!markets && state.time > 15) want.push(house.unique === 'countingHouse' ? 'countingHouse' : 'commerceHub');
   if (shortOfWorkers) want.push('habBlock');
   if (p.supply - p.demand < 3) want.push(f.tier >= 1 && !has('geothermalPlant') ? 'geothermalPlant' : 'combustionPlant');
   if (foodLow) want.push(house.unique === 'greatGranary' && !has('greatGranary') ? 'greatGranary' : 'hydroFarm');
   if (f.population >= d.housing - 4) want.push('habBlock');
   if ((res.materials ?? 0) < 200 && has('stripMine', 'masonsLodge') < 1 + f.tier) want.push(house.unique === 'masonsLodge' ? 'masonsLodge' : 'stripMine');
-  if (has('commerceHub', 'countingHouse') < 1 + f.tier) want.push(house.unique === 'countingHouse' && !has('countingHouse') ? 'countingHouse' : 'commerceHub');
+  // Gold only comes from selling goods, so grow production for export while the treasury is thin.
+  if ((res.credits ?? 0) < 900 && !backlog) {
+    if (has('stripMine', 'masonsLodge') < 2 + f.tier * 2) want.push('stripMine');
+    if ((made.food ?? 0) < 3 + f.tier * 2) want.push(f.tier >= 1 && has('hydroFarm') ? 'verticalFarm' : 'hydroFarm');
+  }
+  // One market per age, plus another when goods pile up because every caravan is busy.
+  if (has('commerceHub', 'countingHouse') < 1 + f.tier + (backlog ? 1 : 0)) want.push(house.unique === 'countingHouse' && !has('countingHouse') ? 'countingHouse' : 'commerceHub');
   if (has('researchLab', 'abbey', 'dataCenter') < 1 + f.tier) want.push(house.unique === 'abbey' && !has('abbey') ? 'abbey' : f.tier >= 1 ? 'dataCenter' : 'researchLab');
   if (state.time > 150 && !has('barracks', 'warCamp')) want.push(house.unique === 'warCamp' ? 'warCamp' : 'barracks');
   if (state.time > 200 && has('watchtower') < 2 + f.tier) want.push('watchtower');
@@ -70,11 +82,15 @@ function think(state: GameState, ctx: SimContext, f: FactionState) {
   if (f.tier >= 2 && has('autoFactory') < 1) want.push('autoFactory');
 
   const essential = new Set(['habBlock', 'combustionPlant', 'geothermalPlant', 'hydroFarm', 'greatGranary', 'stripMine', 'masonsLodge']);
+  if (!markets) { essential.add('commerceHub'); essential.add('countingHouse'); }
   for (const id of want) {
     if (shortOfWorkers && !essential.has(id) && !d.starving) continue;
     const def = config.buildingById.get(id);
     if (!def || def.tier > f.tier || (def.house && def.house !== f.house)) continue;
     if (!canAfford(res, def.cost)) continue;
+    // Never spend the stone a first quarry needs.
+    const quarry = id === 'stripMine' || id === 'masonsLodge';
+    if (!quarry && !has('stripMine', 'masonsLodge') && (res.materials ?? 0) - (def.cost.materials ?? 0) < 30) continue;
     if (place(state, ctx, f, id)) return warPlans(state, ctx, f);
   }
   // Upgrades once the age allows.
@@ -136,3 +152,72 @@ function place(state: GameState, ctx: SimContext, f: FactionState, defId: string
   }
   return false;
 }
+
+// ------------------------------------------------------------------ trade
+
+/**
+ * Keep one sell route per good with a surplus, pointed at whichever partner
+ * earns the most gold per second (price x cargo / round trip), and buy what
+ * the house can't make: food when starving, iron and silver once it needs them.
+ */
+function aiTrade(state: GameState, ctx: SimContext, f: FactionState) {
+  const res = f.resources, d = f.derived, cap = d.storageCap;
+  const gold = res.credits ?? 0;
+  const broke = gold < 250;
+  const nextMark = ctx.config.buildings.find((b) => b.landmark === f.tier + 1);
+  const reserve: Record<Good, number> = {
+    // Keep enough for the next landmark and some building; sell the rest.
+    materials: Math.max(150, (nextMark?.cost.materials ?? 0) + 60),
+    // About two and a half minutes of eating (more going into winter).
+    food: Math.max(80, f.population * 0.04 * (seasonIndex(state) >= 2 ? 240 : 150)),
+    alloys: f.tier >= 1 ? Math.max(120, (nextMark?.cost.alloys ?? 0) + 30) : 30,
+    rareEarths: f.tier >= 1 ? 60 : 20,
+  };
+  const routes = state.trade.routes.filter((r) => r.owner === f.id);
+  const route = (g: Good, dir: TradeDir) => routes.find((r) => r.good === g && r.dir === dir);
+  const drop = (g: Good, dir: TradeDir) => { const r = route(g, dir); if (r) state.trade.routes = state.trade.routes.filter((x) => x !== r); };
+  const best = (g: Good, dir: TradeDir) => {
+    let pick = null as ReturnType<typeof partnersOf>[number] | null, score = 0;
+    for (const p of partnersOf(state, f.id)) {
+      if (tradeBlock(state, f.id, p)) continue;
+      const price = quote(state, p, g, dir, cargoOf(f));
+      if (!price) continue;
+      const t = roundTrip(state, ctx.config, f.id, p);
+      // Selling: most gold per second of caravan time. Buying: cheapest landed price.
+      const s = dir === 'sell' ? (price * cargoOf(f)) / t : 1 / (price * (1 + t / 120));
+      if (s > score) { score = s; pick = p; }
+    }
+    return pick;
+  };
+  const keep = (g: Good, dir: TradeDir, limit: number) => {
+    const p = best(g, dir);
+    if (!p) return drop(g, dir);
+    const r = route(g, dir);
+    if (!r) { addRoute(state, f.id, p, g, dir, limit); return; }
+    r.limit = Math.round(limit);
+    r.paused = false;
+    if (!samePartner(r.partner, p)) r.partner = { ...p };
+  };
+
+  for (const g of GOODS) {
+    const limit = Math.min(cap * 0.6, broke ? reserve[g] * 0.5 : reserve[g]);
+    const making = ((d.prodRates ?? d.rates)[g] ?? 0) > 0.05;
+    if ((res[g] ?? 0) > limit + 15 || making) keep(g, 'sell', limit); else drop(g, 'sell');
+  }
+  // Buying.
+  const foodNeed = d.starving || ((res.food ?? 0) < 40 && ((d.prodRates ?? d.rates).food ?? 0) < 0);
+  if (foodNeed && gold > 60) { drop('food', 'sell'); keep('food', 'buy', Math.min(cap * 0.5, reserve.food * 0.6)); } else drop('food', 'buy');
+  const needIron = f.tier >= 1 && (res.alloys ?? 0) < reserve.alloys - 40 && gold > 700;
+  if (needIron) { drop('alloys', 'sell'); keep('alloys', 'buy', Math.min(cap * 0.5, reserve.alloys)); } else drop('alloys', 'buy');
+  const needSilver = f.tier >= 1 && count(state, f, 'dataCenter', 'fusionReactor') > 0 && (res.rareEarths ?? 0) < 30 && gold > 500;
+  if (needSilver) { drop('rareEarths', 'sell'); keep('rareEarths', 'buy', 60); } else drop('rareEarths', 'buy');
+  const needStone = (res.materials ?? 0) < 60 && count(state, f, 'stripMine', 'masonsLodge') === 0 && gold > 300;
+  if (needStone) { drop('materials', 'sell'); keep('materials', 'buy', 150); } else drop('materials', 'buy');
+  // Dire straits: starving and nothing on the way — send one caravan for food now.
+  if (d.starving && gold > 40 && !state.trade.caravans.some((c) => c.owner === f.id && c.good === 'food' && c.dir === 'buy')) {
+    const p = best('food', 'buy');
+    if (p) sendCaravan(state, ctx, f.id, p, 'food', 'buy', cargoOf(f));
+  }
+}
+
+const seasonIndex = (state: GameState) => Math.floor(state.time / 120) % 4;

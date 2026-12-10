@@ -15,6 +15,7 @@ import { EventBus } from './EventBus';
 import { emptyDerived, type FactionState, type GameState, SAVE_VERSION } from './GameState';
 import { emptyMods } from '../realm/Realm';
 import { createRealm } from '../realm/RealmState';
+import { createTrade } from '../realm/Trade';
 
 export function createNewGame(config: GameConfig, partialOptions: Partial<MapOptions> = {}): GameState {
   const options = normalizeMapOptions(config, partialOptions);
@@ -41,7 +42,7 @@ export function createNewGame(config: GameConfig, partialOptions: Partial<MapOpt
       mods: emptyMods(),
       troops: 4,
       conqueredBy: null,
-      stats: { earned: {}, ageEarned: {}, battlesWon: 0, ageBattlesWon: 0, battlesLost: 0, peakPopulation: 0 },
+      stats: { earned: {}, ageEarned: {}, battlesWon: 0, ageBattlesWon: 0, battlesLost: 0, peakPopulation: 0, traded: { sold: 0, bought: 0 } },
       legacy: { progress: { economic: 0, military: 0, science: 0, culture: 0 }, total: 0, points: 0, chosen: [] },
       ageStart: 0,
     };
@@ -59,6 +60,7 @@ export function createNewGame(config: GameConfig, partialOptions: Partial<MapOpt
     playerId: 0,
     debug: { instantBuild: false },
     realm: createRealm(factions.length, factions.map((f) => config.factions.find((h) => h.id === f.house)!.temper)),
+    trade: createTrade(options.realms, options.seed),
   };
 
   const coreDef = getBuildingDef(config, config.map.coreBuilding);
