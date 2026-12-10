@@ -2,12 +2,12 @@
  * Advances construction and upgrade sites. Progress per second equals the
  * fraction of builders assigned, so a site with no workers stalls.
  */
-import type { Building, GameState } from '../core/GameState';
+import { type Building, buildingsOf, type FactionState, type GameState } from '../core/GameState';
 import type { SimContext } from '../core/SimContext';
 import { buildersFor, isSite, siteDefOf } from './helpers';
 
-export function constructionSystem(state: GameState, ctx: SimContext, dt: number): void {
-  for (const b of Object.values(state.buildings)) {
+export function constructionSystem(state: GameState, f: FactionState, ctx: SimContext, dt: number): void {
+  for (const b of buildingsOf(state, f.id)) {
     if (!isSite(b)) continue;
     const def = siteDefOf(ctx.config, b);
     const builders = buildersFor(ctx.config, def);

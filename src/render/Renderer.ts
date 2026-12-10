@@ -11,9 +11,9 @@
 import type { GameConfig } from '../config/ConfigRegistry';
 import type { BuildingDef } from '../config/schema';
 import type { Building, GameState } from '../core/GameState';
-import { inTerritory } from '../world/Placement';
+import { territoryOwner } from '../world/Placement';
 import { Camera } from './Camera';
-import { efficiencyColor, hash2, shade } from './color';
+import { efficiencyColor, hash2, mixHex, shade } from './color';
 import { TILE_H, TILE_W, tileToWorld, type Vec } from './Iso';
 
 export type OverlayMode = 'none' | 'efficiency';
@@ -41,7 +41,8 @@ const INSET = 0.08;
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
   private dpr = 1;
-  private territory: { key: string; mask: Uint8Array } | null = null;
+  /** Per-tile owning faction id (-1 = unclaimed), cached until any territory changes. */
+  private territory: { key: string; mask: Int8Array } | null = null;
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly config: GameConfig, readonly camera: Camera) {
     this.ctx = canvas.getContext('2d')!;
@@ -70,8 +71,9 @@ export class Renderer {
 
     const mask = this.territoryMask(state);
     this.drawTerrain(state, view, mask);
-    this.drawTerritoryBorder(state, mask);
+    this.drawTerritoryBorders(state, mask);
     this.drawBuildings(state, view);
+    this.drawCoreLabels(state);
     if (view.hoverTile && !view.ghost) this.strokeDiamond(view.hoverTile.x, view.hoverTile.y, 1, 1, 'rgba(255,255,255,0.7)');
 
     ctx.restore();
@@ -79,12 +81,14 @@ export class Renderer {
 
   // ---------------------------------------------------------------- terrain
 
-  private territoryMask(state: GameState): Uint8Array {
-    const key = `${state.map.seed}:${state.tier}:${state.map.core.x},${state.map.core.y}`;
+  private territoryMask(state: GameState): Int8Array {
+    const key = `${state.map.seed}:${state.map.width}:` + state.factions.map((f) => `${f.core.x},${f.core.y},${f.tier}`).join(';');
     if (this.territory?.key !== key) {
       const { width, height } = state.map;
-      const mask = new Uint8Array(width * height);
-      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) mask[y * width + x] = inTerritory(state, this.config, x, y) ? 1 : 0;
+      const mask = new Int8Array(width * height);
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) mask[y * width + x] = territoryOwner(state, this.config, x, y) ?? -1;
+      }
       this.territory = { key, mask };
     }
     return this.territory.mask;
@@ -96,7 +100,7 @@ export class Renderer {
     return { minX: a.x - TILE_W, minY: a.y - TILE_H * 2, maxX: b.x + TILE_W, maxY: b.y + TILE_H };
   }
 
-  private drawTerrain(state: GameState, view: ViewModel, mask: Uint8Array): void {
+  private drawTerrain(state: GameState, view: ViewModel, mask: Int8Array): void {
     const { ctx } = this;
     const { width, height, tiles } = state.map;
     const r = this.visibleWorldRect();
@@ -108,12 +112,18 @@ export class Renderer {
         if (w.x + hw < r.minX || w.x - hw > r.maxX || w.y + TILE_H < r.minY || w.y > r.maxY) continue;
         const tile = tiles[y * width + x];
         const terrain = this.config.terrainById.get(tile.terrain)!;
-        const inside = mask[y * width + x] === 1;
+        const owner = mask[y * width + x];
+        const inside = owner >= 0;
         const variation = (hash2(x, y) - 0.5) * 0.12;
 
         this.diamondPath(w, 1, 1);
         ctx.fillStyle = shade(terrain.color, variation + (inside ? 0.04 : -0.35));
         ctx.fill();
+        if (inside && owner !== state.playerId) {
+          // Rival land gets a faint wash of the rival's color.
+          ctx.fillStyle = shade(state.factions[owner].color, 0, 0.13);
+          ctx.fill();
+        }
         if (view.showGrid) {
           ctx.strokeStyle = 'rgba(0,0,0,0.12)';
           ctx.lineWidth = 1 / this.camera.zoom;
@@ -142,24 +152,46 @@ export class Renderer {
     }
   }
 
-  private drawTerritoryBorder(state: GameState, mask: Uint8Array): void {
+  /** One outline per faction, in its color, along every edge where ownership changes. */
+  private drawTerritoryBorders(state: GameState, mask: Int8Array): void {
     const { ctx } = this;
     const { width, height } = state.map;
-    const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height && mask[y * width + x] === 1;
-    ctx.beginPath();
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        if (!inside(x, y)) continue;
-        // Each tile edge borders one neighbor; draw the edge if that neighbor is outside.
-        if (!inside(x, y - 1)) this.edge(x, y, x + 1, y);
-        if (!inside(x - 1, y)) this.edge(x, y, x, y + 1);
-        if (!inside(x + 1, y)) this.edge(x + 1, y, x + 1, y + 1);
-        if (!inside(x, y + 1)) this.edge(x, y + 1, x + 1, y + 1);
+    const ownerAt = (x: number, y: number) => (x >= 0 && y >= 0 && x < width && y < height ? mask[y * width + x] : -1);
+    for (const f of state.factions) {
+      const mine = (x: number, y: number) => ownerAt(x, y) === f.id;
+      ctx.beginPath();
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          if (!mine(x, y)) continue;
+          // Each tile edge borders one neighbor; draw the edge if that neighbor isn't ours.
+          if (!mine(x, y - 1)) this.edge(x, y, x + 1, y);
+          if (!mine(x - 1, y)) this.edge(x, y, x, y + 1);
+          if (!mine(x + 1, y)) this.edge(x + 1, y, x + 1, y + 1);
+          if (!mine(x, y + 1)) this.edge(x, y + 1, x + 1, y + 1);
+        }
       }
+      ctx.strokeStyle = shade(f.color, 0.1, 0.8);
+      ctx.lineWidth = 2 / this.camera.zoom;
+      ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(120, 220, 255, 0.7)';
-    ctx.lineWidth = 2 / this.camera.zoom;
-    ctx.stroke();
+  }
+
+  /** Faction name above each core, drawn after buildings so it's never hidden. */
+  private drawCoreLabels(state: GameState): void {
+    const { ctx } = this;
+    const coreDef = this.config.buildingById.get(this.config.map.coreBuilding)!;
+    const lift = coreDef.visual.height * HEIGHT_SCALE + 18;
+    ctx.font = `600 ${Math.round(13 / Math.min(1, this.camera.zoom))}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    for (const f of state.factions) {
+      const p = tileToWorld(f.core.x + 0.5, f.core.y + 0.5);
+      const label = f.id === state.playerId ? `${f.name} (you)` : f.name;
+      ctx.lineWidth = 3 / this.camera.zoom;
+      ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+      ctx.strokeText(label, p.x, p.y - lift);
+      ctx.fillStyle = f.color;
+      ctx.fillText(label, p.x, p.y - lift);
+    }
   }
 
   private edge(ax: number, ay: number, bx: number, by: number): void {
@@ -177,7 +209,7 @@ export class Renderer {
 
     for (const b of Object.values(state.buildings)) {
       const def = this.config.buildingById.get(b.defId)!;
-      items.push({ depth: depth(b.x, b.y, def), draw: () => this.drawBuilding(b, def, view) });
+      items.push({ depth: depth(b.x, b.y, def), draw: () => this.drawBuilding(state, b, def, view) });
     }
     if (view.ghost) {
       const g = view.ghost;
@@ -188,14 +220,20 @@ export class Renderer {
     for (const it of items) it.draw();
   }
 
-  private drawBuilding(b: Building, def: BuildingDef, view: ViewModel): void {
+  private drawBuilding(state: GameState, b: Building, def: BuildingDef, view: ViewModel): void {
     const [w, h] = def.footprint;
     const height = def.visual.height * HEIGHT_SCALE;
     const selected = view.selectedBuildingId === b.id;
-    let color = def.visual.color;
+    const faction = state.factions[b.owner];
+    const isRival = b.owner !== state.playerId;
+    // Cores wear their faction's color; everything else keeps its def color.
+    let color = def.category === 'core' ? mixHex(def.visual.color, faction.color, 0.45) : def.visual.color;
     if (view.overlay === 'efficiency' && b.phase === 'active' && (def.workers > 0 || def.power || def.produces)) {
       color = efficiencyColor(b.efficiency);
     }
+
+    // Ownership ring on the ground, drawn first so the building sits on top of it.
+    if (isRival) this.strokeDiamondColor(b.x, b.y, w, h, faction.color, 2.5);
 
     if (b.phase === 'constructing') {
       const frac = Math.min(1, b.progress / Math.max(0.001, def.buildTime));
@@ -249,9 +287,13 @@ export class Renderer {
   }
 
   private strokeDiamond(x: number, y: number, w: number, h: number, stroke: string): void {
+    this.strokeDiamondColor(x, y, w, h, stroke, 1.5);
+  }
+
+  private strokeDiamondColor(x: number, y: number, w: number, h: number, stroke: string, width: number): void {
     this.diamondPath(tileToWorld(x, y), w, h);
     this.ctx.strokeStyle = stroke;
-    this.ctx.lineWidth = 1.5 / this.camera.zoom;
+    this.ctx.lineWidth = width / this.camera.zoom;
     this.ctx.stroke();
   }
 

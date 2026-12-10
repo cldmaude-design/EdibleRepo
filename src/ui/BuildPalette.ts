@@ -32,13 +32,14 @@ export class BuildPalette {
   }
 
   private showTooltip(defId: string, mx: number, my: number) {
-    const { config, state } = this.game;
+    const { config } = this.game;
+    const me = this.game.player;
     const def = config.buildingById.get(defId)!;
-    const locked = def.tier > state.tier;
+    const locked = def.tier > me.tier;
     setHtml(this.tooltip, `<h3>${escapeHtml(def.name)}</h3>
       <div class="muted">${escapeHtml(def.description ?? '')}</div>
       ${locked ? `<div class="warn">Requires ${config.tiers[def.tier].name}</div>` : ''}
-      <div class="cost-list" style="margin-top:6px">${costHtml(config, def.cost, state)}</div>
+      <div class="cost-list" style="margin-top:6px">${costHtml(config, def.cost, me.resources)}</div>
       ${kvHtml(defSummaryRows(config, def))}`);
     this.tooltip.classList.remove('hidden');
     this.tooltip.style.left = `${mx + 16}px`;
@@ -46,13 +47,14 @@ export class BuildPalette {
   }
 
   update(): void {
-    const { config, state } = this.game;
+    const { config } = this.game;
+    const me = this.game.player;
     const groups = new Map<string, string[]>();
     for (const def of config.buildings) {
       if (!def.buildable) continue;
-      const locked = def.tier > state.tier;
+      const locked = def.tier > me.tier;
       const active = this.ui.tool.kind === 'build' && this.ui.tool.defId === def.id;
-      const cls = ['build-btn', active ? 'active' : '', !locked && !canAfford(state, def.cost) ? 'unaffordable' : ''].join(' ');
+      const cls = ['build-btn', active ? 'active' : '', !locked && !canAfford(me.resources, def.cost) ? 'unaffordable' : ''].join(' ');
       const html = `<button class="${cls}" data-def="${def.id}" ${locked ? 'disabled' : ''}>
           <span><span class="swatch" style="background:${def.visual.color}"></span>${escapeHtml(def.name)}</span>
           ${locked ? `<span class="lock">T${def.tier + 1}</span>` : ''}

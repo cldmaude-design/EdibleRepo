@@ -16,7 +16,12 @@ export class DebugPanel {
   private readonly statsEl: HTMLElement;
   private readonly controlsEl: HTMLElement;
 
-  constructor(private readonly game: Game, private readonly ui: UiState, private readonly onNewMap: () => void) {
+  constructor(
+    private readonly game: Game,
+    private readonly ui: UiState,
+    private readonly onNewGame: () => void,
+    private readonly onLoaded: () => void,
+  ) {
     this.el.innerHTML = '<h2>Debug</h2><div data-part="stats"></div><div data-part="controls"></div>';
     this.statsEl = this.el.querySelector('[data-part="stats"]')!;
     this.controlsEl = this.el.querySelector('[data-part="controls"]')!;
@@ -33,14 +38,22 @@ export class DebugPanel {
       case 'complete': g.dispatch({ type: 'debugCompleteConstruction' }); break;
       case 'tier': g.dispatch({ type: 'debugUnlockNextTier' }); break;
       case 'instant': g.dispatch({ type: 'debugSetInstantBuild', value: !g.state.debug.instantBuild }); break;
-      case 'pop': g.state.population = g.state.derived.housing; break;
+      case 'pop': g.player.population = g.player.derived.housing; break;
       case 'overlay': this.ui.overlay = this.ui.overlay === 'none' ? 'efficiency' : 'none'; break;
       case 'grid': this.ui.showGrid = !this.ui.showGrid; break;
-      case 'newmap': g.newMap(Math.floor(Math.random() * 1e9)); this.onNewMap(); break;
-      case 'save': localStorage.setItem(SAVE_KEY, g.serialize()); g.events.emit('notice', { level: 'info', message: 'Game saved' }); break;
+      case 'newgame': this.onNewGame(); break;
+      case 'save': localStorage.setItem(SAVE_KEY, g.serialize()); g.events.emit('notice', { factionId: g.state.playerId, level: 'info', message: 'Game saved' }); break;
       case 'load': {
         const s = localStorage.getItem(SAVE_KEY);
-        if (s) { g.load(s); this.onNewMap(); g.events.emit('notice', { level: 'info', message: 'Game loaded' }); }
+        if (s) {
+          try {
+            g.load(s);
+            this.onLoaded();
+            g.events.emit('notice', { factionId: g.state.playerId, level: 'info', message: 'Game loaded' });
+          } catch (err) {
+            g.events.emit('notice', { factionId: g.state.playerId, level: 'warn', message: String((err as Error).message) });
+          }
+        }
         break;
       }
     }
@@ -78,7 +91,7 @@ export class DebugPanel {
         <button data-action="tier">Unlock next tier</button>
         <button data-action="overlay" class="${on(this.ui.overlay === 'efficiency')}">Efficiency overlay</button>
         <button data-action="grid" class="${on(this.ui.showGrid)}">Grid</button>
-        <button data-action="newmap">New map</button>
+        <button data-action="newgame">New game…</button>
         <button data-action="save">Save</button>
         <button data-action="load">Load</button>
       </div>

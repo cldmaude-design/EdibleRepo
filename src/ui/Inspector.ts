@@ -7,7 +7,7 @@ import { checkUpgrade } from '../commands/Commands';
 import type { Game } from '../core/Game';
 import type { Building } from '../core/GameState';
 import { tileAt } from '../world/Grid';
-import { inTerritory } from '../world/Placement';
+import { territoryOwner } from '../world/Placement';
 import { costHtml, defSummaryRows, escapeHtml, fmt, kvHtml, ratesHtml, setHtml } from './format';
 import type { UiState } from './UiState';
 
@@ -56,9 +56,19 @@ export class Inspector {
   private renderBuilding(b: Building): void {
     const { config, state, ctx } = this.game;
     const def = config.buildingById.get(b.defId)!;
-    const rows: [string, string][] = [];
+    const owner = state.factions[b.owner];
+    const mine = b.owner === state.playerId;
+    const rows: [string, string][] = [
+      ['Owner', `<span style="color:${owner.color}">${escapeHtml(owner.name)}</span>${mine ? ' (you)' : ''}`],
+    ];
 
-    if (b.phase !== 'active') {
+    if (!mine && def.category === 'core') {
+      // Scouting view of a rival city-state.
+      rows.push(['Tech tier', config.tiers[owner.tier].name]);
+      rows.push(['Population', `${Math.floor(owner.population)}`]);
+      rows.push(['Buildings', `${Object.values(state.buildings).filter((x) => x.owner === owner.id).length}`]);
+      rows.push(['Status', owner.controller === 'idle' ? '<span class="muted">idle (AI in Phase 2)</span>' : owner.controller]);
+    } else if (b.phase !== 'active') {
       const target = config.buildingById.get(b.upgradeTarget ?? b.defId)!;
       const builders = target.builders ?? config.rules.defaultBuilders;
       rows.push([b.phase === 'upgrading' ? `Upgrading → ${escapeHtml(target.name)}` : 'Under construction',
@@ -87,14 +97,18 @@ export class Inspector {
     }
 
     const chips = b.status.map((s) => `<span class="chip">${STATUS_TEXT[s] ?? s}</span>`).join('');
-    setHtml(this.statsEl, `<h2>Building</h2><h3>${escapeHtml(def.name)}</h3>
+    setHtml(this.statsEl, `<h2>${mine ? 'Building' : 'Rival building'}</h2><h3>${escapeHtml(def.name)}</h3>
       <div class="muted">${escapeHtml(def.description ?? '')}</div>
       ${chips ? `<div class="chips">${chips}</div>` : ''}${kvHtml(rows)}`);
 
     let actions = '';
+    if (!mine) {
+      setHtml(this.actionsEl, '');
+      return;
+    }
     if (def.upgradesTo) {
       const target = config.buildingById.get(def.upgradesTo)!;
-      const check = checkUpgrade(state, ctx, b);
+      const check = checkUpgrade(state, ctx, state.playerId, b);
       actions += `<button data-action="upgrade" ${check.ok ? '' : `disabled title="${escapeHtml(check.reason)}"`}>
         Upgrade → ${escapeHtml(target.name)} <span class="cost-list">(${costHtml(config, target.cost)})</span></button>`;
     }
@@ -118,7 +132,7 @@ export class Inspector {
     const rows: [string, string][] = [
       ['Tile', `${h.x}, ${h.y}`],
       ['Terrain', config.terrainById.get(t.terrain)!.name],
-      ['Territory', inTerritory(state, config, h.x, h.y) ? '<span class="good">inside</span>' : '<span class="muted">outside</span>'],
+      ['Territory', territoryHtml(this.game, h.x, h.y)],
     ];
     if (t.node) {
       const nt = config.nodeTypeById.get(t.node.type)!;
@@ -129,9 +143,17 @@ export class Inspector {
     if (this.ui.tool.kind === 'build') {
       const def = config.buildingById.get(this.ui.tool.defId)!;
       extra = `<div style="margin-top:8px"><b>Placing:</b> ${escapeHtml(def.name)}</div>
-        <div class="cost-list">${costHtml(config, def.cost, state)}</div>${kvHtml(defSummaryRows(config, def))}
+        <div class="cost-list">${costHtml(config, def.cost, this.game.player.resources)}</div>${kvHtml(defSummaryRows(config, def))}
         <div class="muted">Right-click or press Esc to cancel.</div>`;
     }
     setHtml(this.statsEl, `<h2>Tile</h2>${kvHtml(rows)}${extra}`);
   }
+}
+
+function territoryHtml(game: Game, x: number, y: number): string {
+  const owner = territoryOwner(game.state, game.config, x, y);
+  if (owner === null) return '<span class="muted">unclaimed</span>';
+  if (owner === game.state.playerId) return '<span class="good">yours</span>';
+  const f = game.state.factions[owner];
+  return `<span style="color:${f.color}">${escapeHtml(f.name)}</span>`;
 }

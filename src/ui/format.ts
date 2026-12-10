@@ -1,7 +1,7 @@
 /** Display formatting shared by HUD panels. */
 import type { GameConfig } from '../config/ConfigRegistry';
 import type { BuildingDef, ResourceAmounts } from '../config/schema';
-import type { GameState } from '../core/GameState';
+import type { Stockpile } from '../core/Resources';
 
 export function fmt(n: number): string {
   const a = Math.abs(n);
@@ -25,11 +25,11 @@ export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-/** "¤ 60  ▣ 40", with unaffordable entries in red when state is given. */
-export function costHtml(config: GameConfig, cost: ResourceAmounts, state?: GameState): string {
+/** "¤ 60  ▣ 40", with unaffordable entries in red when a stockpile is given. */
+export function costHtml(config: GameConfig, cost: ResourceAmounts, stock?: Stockpile): string {
   const parts = Object.entries(cost).map(([id, amt]) => {
     const r = config.resourceById.get(id)!;
-    const short = state && (state.resources[id] ?? 0) < amt;
+    const short = stock && (stock[id] ?? 0) < amt;
     return `<span class="${short ? 'bad' : ''}" title="${r.name}">${r.icon} ${fmt(amt)}</span>`;
   });
   return parts.length ? parts.join(' &nbsp;') : '<span class="muted">free</span>';

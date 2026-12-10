@@ -10,12 +10,14 @@ export class EventLog {
   constructor(game: Game) {
     const { events, config } = game;
     const name = (id: string) => config.buildingById.get(id)?.name ?? id;
-    events.on('constructionCompleted', ({ building }) => this.push(`${name(building.defId)} completed`));
-    events.on('upgradeCompleted', ({ building }) => this.push(`Upgraded to ${name(building.defId)}`));
-    events.on('researchStarted', ({ tier }) => this.push(`Researching ${config.tiers[tier].name}…`));
-    events.on('tierAdvanced', ({ tier }) => this.push(`🎉 Entered the ${config.tiers[tier].name}! Territory expanded.`));
-    events.on('nodeDepleted', ({ type }) => this.push(`A ${config.nodeTypeById.get(type)?.name ?? type} tile was exhausted`, 'warn'));
-    events.on('notice', ({ level, message }) => this.push(message, level));
+    // Only the local player's events are shown; rivals' are ignored here.
+    const mine = (factionId: number) => factionId === game.state.playerId;
+    events.on('constructionCompleted', ({ building }) => mine(building.owner) && this.push(`${name(building.defId)} completed`));
+    events.on('upgradeCompleted', ({ building }) => mine(building.owner) && this.push(`Upgraded to ${name(building.defId)}`));
+    events.on('researchStarted', ({ factionId, tier }) => mine(factionId) && this.push(`Researching ${config.tiers[tier].name}…`));
+    events.on('tierAdvanced', ({ factionId, tier }) => mine(factionId) && this.push(`🎉 Entered the ${config.tiers[tier].name}! Territory expanded.`));
+    events.on('nodeDepleted', ({ factionId, type }) => mine(factionId) && this.push(`A ${config.nodeTypeById.get(type)?.name ?? type} tile was exhausted`, 'warn'));
+    events.on('notice', ({ factionId, level, message }) => mine(factionId) && this.push(message, level));
   }
 
   push(message: string, level: 'info' | 'warn' = 'info'): void {

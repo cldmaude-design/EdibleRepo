@@ -6,6 +6,9 @@
  *  - Renderer and UI only read it.
  *  - No class instances, functions or Maps, so save/load is JSON.stringify/parse.
  */
+import type { MapOptions } from '../config/schema';
+
+export const SAVE_VERSION = 2;
 
 export type BuildingPhase = 'constructing' | 'upgrading' | 'active';
 
@@ -19,6 +22,8 @@ export type BuildingStatus =
 
 export interface Building {
   id: number;
+  /** Faction id of the owning city-state. */
+  owner: number;
   defId: string;
   /** Top-left tile of the footprint. */
   x: number;
@@ -55,8 +60,6 @@ export interface MapState {
   seed: number;
   /** Row-major: index = y * width + x. */
   tiles: Tile[];
-  /** Center tile of the city-state core; territory is measured from here. */
-  core: { x: number; y: number };
 }
 
 export interface ResearchState {
@@ -65,7 +68,7 @@ export interface ResearchState {
   duration: number;
 }
 
-/** Values recomputed every tick from the rest of the state. Kept for UI and later systems. */
+/** Values recomputed every tick from the rest of a faction's state. */
 export interface DerivedStats {
   housing: number;
   storageCap: number;
@@ -76,8 +79,32 @@ export interface DerivedStats {
   starving: boolean;
 }
 
+/**
+ * Who drives a faction. 'idle' factions keep their state but are not
+ * simulated; Phase 2 adds 'ai'.
+ */
+export type FactionController = 'player' | 'idle';
+
+/** One city-state: its own economy, tech tier and territory. */
+export interface FactionState {
+  /** Equals its index in GameState.factions. */
+  id: number;
+  name: string;
+  color: string;
+  controller: FactionController;
+  /** Center tile of the faction's core; territory is measured from here. */
+  core: { x: number; y: number };
+  resources: Record<string, number>;
+  population: number;
+  tier: number;
+  research: ResearchState | null;
+  derived: DerivedStats;
+}
+
 export interface GameState {
-  version: 1;
+  version: typeof SAVE_VERSION;
+  /** The settings this game was generated with. */
+  options: MapOptions;
   tick: number;
   /** Game-seconds elapsed. */
   time: number;
@@ -85,11 +112,9 @@ export interface GameState {
   /** Keyed by id; integer keys iterate in ascending (build) order, which keeps the sim deterministic. */
   buildings: Record<number, Building>;
   nextBuildingId: number;
-  resources: Record<string, number>;
-  population: number;
-  tier: number;
-  research: ResearchState | null;
-  derived: DerivedStats;
+  factions: FactionState[];
+  /** Faction the local human controls. */
+  playerId: number;
   debug: { instantBuild: boolean };
 }
 
@@ -104,7 +129,11 @@ export function emptyDerived(): DerivedStats {
   };
 }
 
-/** Buildings in deterministic (id) order. */
-export function buildingList(state: GameState): Building[] {
-  return Object.values(state.buildings);
+/** A faction's buildings in deterministic (id) order. */
+export function buildingsOf(state: GameState, factionId: number): Building[] {
+  return Object.values(state.buildings).filter((b) => b.owner === factionId);
+}
+
+export function playerOf(state: GameState): FactionState {
+  return state.factions[state.playerId];
 }

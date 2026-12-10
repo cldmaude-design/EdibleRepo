@@ -7,6 +7,7 @@
  */
 import type {
   BuildingDef,
+  FactionDef,
   MapConfig,
   NodeTypeDef,
   ResourceAmounts,
@@ -21,6 +22,7 @@ export interface RawConfig {
   buildings: BuildingDef[];
   tiers: TechTierDef[];
   map: MapConfig;
+  factions: FactionDef[];
   rules: Rules;
 }
 
@@ -102,6 +104,18 @@ export function buildConfig(raw: RawConfig): GameConfig {
     problems.push(`rules.foodResource "${raw.rules.foodResource}" is not a resource`);
   }
   if (!terrainById.size) problems.push('map needs at least one terrain');
+
+  // Map options and factions.
+  const m = raw.map;
+  const [minCores, maxCores] = m.coreCount ?? [];
+  if (!(Number.isInteger(minCores) && minCores >= 1 && maxCores >= minCores)) problems.push('map.coreCount must be [min, max] with 1 <= min <= max');
+  if (raw.factions.length < maxCores) problems.push(`need at least ${maxCores} factions for map.coreCount, found ${raw.factions.length}`);
+  for (const [key, size] of Object.entries(m.sizes ?? {})) {
+    if (!Number.isInteger(size) || size < 24) problems.push(`map.sizes.${key} must be an integer >= 24`);
+  }
+  if (!m.sizes?.[m.defaults?.size]) problems.push(`map.defaults.size "${m.defaults?.size}" is not in map.sizes`);
+  if (!m.abundance?.[m.defaults?.resources]) problems.push(`map.defaults.resources "${m.defaults?.resources}" is not in map.abundance`);
+  if (!(m.defaults?.cores >= minCores && m.defaults?.cores <= maxCores)) problems.push('map.defaults.cores is outside map.coreCount');
   if (!(raw.rules.tickRate > 0)) problems.push('rules.tickRate must be > 0');
 
   if (problems.length) throw new ConfigError(problems);

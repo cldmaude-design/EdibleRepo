@@ -13,6 +13,7 @@ import { DebugPanel } from './ui/DebugPanel';
 import { EventLog } from './ui/EventLog';
 import { Hud, SPEEDS } from './ui/Hud';
 import { InputController } from './ui/Input';
+import { SetupScreen } from './ui/SetupScreen';
 import { Inspector } from './ui/Inspector';
 import { TechPanel } from './ui/TechPanel';
 import { createUiState } from './ui/UiState';
@@ -28,16 +29,40 @@ const camera = new Camera();
 const renderer = new Renderer(canvas, game.config, camera);
 
 const centerCamera = () => {
-  camera.centerOnTile(game.state.map.core.x, game.state.map.core.y);
+  camera.centerOnTile(game.player.core.x, game.player.core.y);
   ui.selectedBuildingId = null;
+};
+/** After a new game or a load: drop stale selection/tool and look at the player's core. */
+const resetView = () => {
+  ui.tool = { kind: 'select' };
+  centerCamera();
 };
 centerCamera();
 
-const hud = new Hud(game);
+// --- New-game setup. The sim is paused while it's open; at startup it can't be cancelled.
+let pausedBeforeSetup = false;
+const setup = new SetupScreen(game.config, {
+  onStart(options) {
+    game.newGame(options);
+    resetView();
+    game.loop.paused = false;
+  },
+  onCancel() {
+    game.loop.paused = pausedBeforeSetup;
+  },
+});
+function openSetup(canCancel: boolean) {
+  pausedBeforeSetup = game.loop.paused;
+  game.loop.paused = true;
+  ui.tool = { kind: 'select' };
+  setup.open(game.state.options, canCancel);
+}
+
+const hud = new Hud(game, () => openSetup(true));
 const palette = new BuildPalette(game, ui);
 const tech = new TechPanel(game);
 const inspector = new Inspector(game, ui);
-const debug = new DebugPanel(game, ui, centerCamera);
+const debug = new DebugPanel(game, ui, () => openSetup(true), resetView);
 new EventLog(game);
 const hint = document.getElementById('cursorHint')!;
 
@@ -63,7 +88,7 @@ const input = new InputController(canvas, camera, ui, {
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.repeat) return;
+  if (e.repeat || setup.isOpen) return;
   const { loop } = game;
   const idx = ['1', '2', '3', '4'].indexOf(e.key);
   if (e.key === ' ') { loop.paused = !loop.paused; e.preventDefault(); }
@@ -71,6 +96,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'Escape') { ui.tool = { kind: 'select' }; ui.selectedBuildingId = null; }
   else if (e.key === '`') ui.debugOpen = !ui.debugOpen;
   else if (e.key === 'Home') centerCamera();
+  else if (e.key.toLowerCase() === 'n') openSetup(true);
   else if (ui.selectedBuildingId !== null && e.key === 'Delete') inspector.run('demolish', ui.selectedBuildingId);
   else if (ui.selectedBuildingId !== null && e.key.toLowerCase() === 'u') inspector.run('upgrade', ui.selectedBuildingId);
 });
@@ -81,9 +107,9 @@ document.addEventListener('click', (e) => (e.target as HTMLElement).closest('but
 function buildViewModel(): ViewModel {
   let ghost: ViewModel['ghost'] = null;
   hint.classList.add('hidden');
-  if (ui.tool.kind === 'build' && ui.hoverTile) {
+  if (ui.tool.kind === 'build' && ui.hoverTile && !setup.isOpen) {
     const o = ghostOrigin(ui.tool.defId, ui.hoverTile.x, ui.hoverTile.y);
-    const check = checkPlacement(game.state, game.config, ui.tool.defId, o.x, o.y);
+    const check = checkPlacement(game.state, game.config, game.state.playerId, ui.tool.defId, o.x, o.y);
     ghost = { defId: ui.tool.defId, ...o, valid: check.ok };
     if (!check.ok) {
       hint.textContent = check.reason;
@@ -118,6 +144,7 @@ function frame(now: number) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+openSetup(false);
 
 // Handy for poking at the sim from the browser console.
 (window as unknown as { game: Game }).game = game;

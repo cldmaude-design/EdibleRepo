@@ -101,25 +101,60 @@ export interface NodeTypeDef {
   /** Depleting nodes lose amount as their extractor produces. */
   depletes: boolean;
   amount: [number, number];
+  /** Extra clusters scattered anywhere, per 64x64 tiles of map (scaled by size and abundance). */
   clusters: number;
   clusterSize: [number, number];
-  /** How many of the clusters are guaranteed to spawn near the core... */
+  /** Clusters guaranteed near EVERY core (fair starts)... */
   nearCore: number;
   /** ...at a distance within this range (tiles). */
   nearCoreRadius: [number, number];
 }
 
-export interface MapConfig {
-  width: number;
-  height: number;
+/** Multipliers applied to node generation by the "resources" map option. */
+export interface AbundanceDef {
+  clusters: number;
+  clusterSize: number;
+  amount: number;
+}
+
+/** Player-chosen settings for a new game (the setup screen). Serializable. */
+export interface MapOptions {
   seed: number;
+  /** Key into MapConfig.sizes. */
+  size: string;
+  /** Number of city-states, player included. */
+  cores: number;
+  /** 0..100: interpolates MapConfig.waterLevel. */
+  water: number;
+  /** 0..100: interpolates MapConfig.mountainLevel. */
+  highlands: number;
+  /** Key into MapConfig.abundance. */
+  resources: string;
+}
+
+export interface MapConfig {
+  defaults: MapOptions;
+  /** Square map edge length per size key. */
+  sizes: Record<string, number>;
+  /** Allowed [min, max] number of cores. */
+  coreCount: [number, number];
+  /** Cores sit on a ring around the map center; radius as a fraction of map size. */
+  coreRingRadius: number;
+  /** Noise thresholds at water/highlands = 0 and 100. */
+  waterLevel: [number, number];
+  mountainLevel: [number, number];
+  abundance: Record<string, AbundanceDef>;
   coreBuilding: string;
   noiseScale: number;
-  waterLevel: number;
-  mountainLevel: number;
   clearRadiusAroundCore: number;
   terrains: TerrainDef[];
   nodeTypes: NodeTypeDef[];
+}
+
+/** A city-state's identity. Index 0 is the player; the rest are rivals. */
+export interface FactionDef {
+  name: string;
+  color: string;
 }
 
 export interface Rules {

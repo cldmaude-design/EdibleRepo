@@ -2,32 +2,32 @@
  * Population eats food, grows toward housing capacity while fed, starves
  * when food runs out, and emigrates if housing is lost.
  */
-import type { GameState } from '../core/GameState';
+import type { FactionState } from '../core/GameState';
 import type { SimContext } from '../core/SimContext';
 
-export function populationSystem(state: GameState, ctx: SimContext, dt: number): void {
+export function populationSystem(f: FactionState, ctx: SimContext, dt: number): void {
   const r = ctx.config.rules;
   const food = r.foodResource;
-  const need = state.population * r.foodPerPopPerSec * dt;
-  const capacity = state.derived.housing;
-  const wasStarving = state.derived.starving;
+  const need = f.population * r.foodPerPopPerSec * dt;
+  const capacity = f.derived.housing;
+  const wasStarving = f.derived.starving;
 
-  if ((state.resources[food] ?? 0) >= need) {
-    state.resources[food] -= need;
-    state.derived.starving = false;
-    if (state.population < capacity) state.population = Math.min(capacity, state.population + r.growthPerSec * dt);
+  if ((f.resources[food] ?? 0) >= need) {
+    f.resources[food] -= need;
+    f.derived.starving = false;
+    if (f.population < capacity) f.population = Math.min(capacity, f.population + r.growthPerSec * dt);
   } else {
-    state.resources[food] = 0;
-    state.derived.starving = true;
-    state.population -= r.starvationPerSec * dt;
+    f.resources[food] = 0;
+    f.derived.starving = true;
+    f.population -= r.starvationPerSec * dt;
   }
 
-  if (state.population > capacity) {
-    state.population = Math.max(capacity, state.population - r.emigrationPerSec * dt);
+  if (f.population > capacity) {
+    f.population = Math.max(capacity, f.population - r.emigrationPerSec * dt);
   }
-  state.population = Math.max(0, state.population);
+  f.population = Math.max(0, f.population);
 
-  if (state.derived.starving && !wasStarving) {
-    ctx.events.emit('notice', { level: 'warn', message: 'Food has run out. The population is shrinking!' });
+  if (f.derived.starving && !wasStarving) {
+    ctx.events.emit('notice', { factionId: f.id, level: 'warn', message: 'Food has run out. The population is shrinking!' });
   }
 }

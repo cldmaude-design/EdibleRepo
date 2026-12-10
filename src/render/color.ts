@@ -26,6 +26,13 @@ export function efficiencyColor(t: number): string {
   return `#${hex(0)}${hex(1)}${hex(2)}`;
 }
 
+/** Linear blend of two hex colors (t = 0 -> a, 1 -> b), returned as hex. */
+export function mixHex(a: string, b: string, t: number): string {
+  const ca = parseHex(a), cb = parseHex(b);
+  const hex = (i: number) => Math.round(ca[i] + (cb[i] - ca[i]) * t).toString(16).padStart(2, '0');
+  return `#${hex(0)}${hex(1)}${hex(2)}`;
+}
+
 /** Deterministic 0..1 hash for per-tile texture variation. */
 export function hash2(x: number, y: number): number {
   let h = Math.imul(x, 374761393) + Math.imul(y, 668265263);

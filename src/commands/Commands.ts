@@ -1,7 +1,7 @@
 /**
- * Player intents. All player-driven state changes go through executeCommand,
- * which validates first and then applies. This keeps the UI dumb and leaves
- * room for replays, networking and AI players later.
+ * Faction intents. All player-driven (and later AI-driven) state changes go
+ * through executeCommand, which validates first and then applies. Commands
+ * always act on behalf of one faction and can only touch its own buildings.
  */
 import { getBuildingDef } from '../config/ConfigRegistry';
 import type { Building, GameState } from '../core/GameState';
@@ -28,49 +28,62 @@ export type CommandResult = { ok: true; buildingId?: number } | { ok: false; rea
 
 const fail = (reason: string): CommandResult => ({ ok: false, reason });
 
-export function checkUpgrade(state: GameState, ctx: SimContext, b: Building): Check {
+export function checkUpgrade(state: GameState, ctx: SimContext, factionId: number, b: Building): Check {
   const { config } = ctx;
+  const faction = state.factions[factionId];
+  if (b.owner !== factionId) return { ok: false, reason: 'Not your building' };
   const def = getBuildingDef(config, b.defId);
   if (!def.upgradesTo) return { ok: false, reason: 'No upgrade available' };
   if (b.phase !== 'active') return { ok: false, reason: 'Building is busy' };
   const target = getBuildingDef(config, def.upgradesTo);
-  if (target.tier > state.tier) return { ok: false, reason: `Requires ${config.tiers[target.tier].name}` };
-  const missing = missingFor(state, target.cost);
+  if (target.tier > faction.tier) return { ok: false, reason: `Requires ${config.tiers[target.tier].name}` };
+  const missing = missingFor(faction.resources, target.cost);
   if (missing.length) return { ok: false, reason: `Not enough ${resourceNames(config, missing)}` };
   return { ok: true };
 }
 
-export function checkResearch(state: GameState, ctx: SimContext): Check {
-  const next = ctx.config.tiers[state.tier + 1];
+export function checkResearch(state: GameState, ctx: SimContext, factionId: number): Check {
+  const faction = state.factions[factionId];
+  const next = ctx.config.tiers[faction.tier + 1];
   if (!next) return { ok: false, reason: 'Final tier reached' };
-  if (state.research) return { ok: false, reason: 'Research already in progress' };
-  const missing = missingFor(state, next.cost);
+  if (faction.research) return { ok: false, reason: 'Research already in progress' };
+  const missing = missingFor(faction.resources, next.cost);
   if (missing.length) return { ok: false, reason: `Not enough ${resourceNames(ctx.config, missing)}` };
   return { ok: true };
 }
 
-export function executeCommand(state: GameState, ctx: SimContext, cmd: Command): CommandResult {
+export function executeCommand(state: GameState, ctx: SimContext, factionId: number, cmd: Command): CommandResult {
   const { config, events } = ctx;
+  const faction = state.factions[factionId];
+  if (!faction) return fail('Unknown faction');
+
+  /** Look up a building this faction owns. */
+  const own = (id: number): Building | string => {
+    const b = state.buildings[id];
+    if (!b) return 'No such building';
+    if (b.owner !== factionId) return 'Not your building';
+    return b;
+  };
 
   switch (cmd.type) {
     case 'placeBuilding': {
-      const check = checkPlacement(state, config, cmd.defId, cmd.x, cmd.y);
+      const check = checkPlacement(state, config, factionId, cmd.defId, cmd.x, cmd.y);
       if (!check.ok) return fail(check.reason);
       const def = getBuildingDef(config, cmd.defId);
-      pay(state, def.cost);
-      const b = createBuilding(state, def, cmd.x, cmd.y, 'constructing');
+      pay(faction.resources, def.cost);
+      const b = createBuilding(state, factionId, def, cmd.x, cmd.y, 'constructing');
       events.emit('buildingPlaced', { building: b });
       if (state.debug.instantBuild) completeConstruction(ctx, b);
       return { ok: true, buildingId: b.id };
     }
 
     case 'upgradeBuilding': {
-      const b = state.buildings[cmd.buildingId];
-      if (!b) return fail('No such building');
-      const check = checkUpgrade(state, ctx, b);
+      const b = own(cmd.buildingId);
+      if (typeof b === 'string') return fail(b);
+      const check = checkUpgrade(state, ctx, factionId, b);
       if (!check.ok) return fail(check.reason);
       const target = getBuildingDef(config, getBuildingDef(config, b.defId).upgradesTo!);
-      pay(state, target.cost);
+      pay(faction.resources, target.cost);
       b.phase = 'upgrading';
       b.upgradeTarget = target.id;
       b.progress = 0;
@@ -79,51 +92,51 @@ export function executeCommand(state: GameState, ctx: SimContext, cmd: Command):
     }
 
     case 'demolishBuilding': {
-      const b = state.buildings[cmd.buildingId];
-      if (!b) return fail('No such building');
+      const b = own(cmd.buildingId);
+      if (typeof b === 'string') return fail(b);
       const def = getBuildingDef(config, b.defId);
       if (def.category === 'core') return fail('The City-State Core cannot be demolished');
       // Refund a share of what was actually spent on this building (incl. a pending upgrade).
-      grant(state, def.cost, config.rules.demolishRefund);
-      if (b.upgradeTarget) grant(state, getBuildingDef(config, b.upgradeTarget).cost, config.rules.demolishRefund);
+      grant(faction.resources, def.cost, config.rules.demolishRefund);
+      if (b.upgradeTarget) grant(faction.resources, getBuildingDef(config, b.upgradeTarget).cost, config.rules.demolishRefund);
       removeBuilding(state, def, b);
-      events.emit('buildingDemolished', { buildingId: b.id, defId: def.id });
+      events.emit('buildingDemolished', { factionId, buildingId: b.id, defId: def.id });
       return { ok: true };
     }
 
     case 'toggleBuilding': {
-      const b = state.buildings[cmd.buildingId];
-      if (!b) return fail('No such building');
+      const b = own(cmd.buildingId);
+      if (typeof b === 'string') return fail(b);
       if (isSite(b)) return fail('Cannot pause a construction site');
       b.enabled = !b.enabled;
       return { ok: true, buildingId: b.id };
     }
 
     case 'startResearch': {
-      const check = checkResearch(state, ctx);
+      const check = checkResearch(state, ctx, factionId);
       if (!check.ok) return fail(check.reason);
-      const next = config.tiers[state.tier + 1];
-      pay(state, next.cost);
-      state.research = { targetTier: next.index, progress: 0, duration: next.researchTime };
-      events.emit('researchStarted', { tier: next.index });
-      if (next.researchTime <= 0 || state.debug.instantBuild) advanceTier(state, ctx, next.index);
+      const next = config.tiers[faction.tier + 1];
+      pay(faction.resources, next.cost);
+      faction.research = { targetTier: next.index, progress: 0, duration: next.researchTime };
+      events.emit('researchStarted', { factionId, tier: next.index });
+      if (next.researchTime <= 0 || state.debug.instantBuild) advanceTier(faction, ctx, next.index);
       return { ok: true };
     }
 
     case 'debugAddResources': {
-      for (const r of config.resources) state.resources[r.id] = (state.resources[r.id] ?? 0) + cmd.amount;
+      for (const r of config.resources) faction.resources[r.id] = (faction.resources[r.id] ?? 0) + cmd.amount;
       return { ok: true };
     }
 
     case 'debugCompleteConstruction': {
-      for (const b of Object.values(state.buildings)) if (isSite(b)) completeConstruction(ctx, b);
+      for (const b of Object.values(state.buildings)) if (b.owner === factionId && isSite(b)) completeConstruction(ctx, b);
       return { ok: true };
     }
 
     case 'debugUnlockNextTier': {
-      const next = config.tiers[state.tier + 1];
+      const next = config.tiers[faction.tier + 1];
       if (!next) return fail('Final tier reached');
-      advanceTier(state, ctx, next.index);
+      advanceTier(faction, ctx, next.index);
       return { ok: true };
     }
 

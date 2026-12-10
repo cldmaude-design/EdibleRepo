@@ -3,6 +3,7 @@ import type { GameConfig } from '../config/ConfigRegistry';
 import { getBuildingDef } from '../config/ConfigRegistry';
 import type { BuildingDef } from '../config/schema';
 import type { Building, GameState, NodeInstance } from '../core/GameState';
+import type { Stockpile } from '../core/Resources';
 import { footprintTiles, tileAt } from '../world/Grid';
 
 export function defOf(config: GameConfig, b: Building): BuildingDef {
@@ -34,11 +35,11 @@ export function staffing(def: BuildingDef, b: Building): number {
 }
 
 /** 0..1: how much of this tick's input demand the stockpile can cover. */
-export function inputFactor(state: GameState, def: BuildingDef, dt: number): number {
+export function inputFactor(stock: Stockpile, def: BuildingDef, dt: number): number {
   let f = 1;
   for (const [id, rate] of Object.entries(def.consumes ?? {})) {
     if (rate <= 0) continue;
-    f = Math.min(f, (state.resources[id] ?? 0) / (rate * dt));
+    f = Math.min(f, (stock[id] ?? 0) / (rate * dt));
   }
   return Math.max(0, Math.min(1, f));
 }

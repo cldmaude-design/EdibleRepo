@@ -91,3 +91,30 @@ button.danger:hover:not(:disabled) { background: rgba(255, 107, 107, 0.25); }
   padding: 8px 10px; max-width: 260px; font-size: 12px;
 }
 #cursorHint { padding: 3px 7px; color: var(--bad); }
+
+/* ---------------- new-game setup */
+#setup {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(4, 8, 12, 0.72); backdrop-filter: blur(3px);
+}
+.setup-card { width: min(760px, calc(100vw - 32px)); padding: 20px 22px; }
+.setup-card h1 { margin: 0 0 14px; font-size: 20px; letter-spacing: 0.02em; }
+.setup-body { display: flex; gap: 22px; flex-wrap: wrap; }
+.setup-form { flex: 1 1 300px; display: flex; flex-direction: column; gap: 6px; }
+.setup-form label { margin-top: 8px; color: var(--accent); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.setup-form .row { display: flex; gap: 6px; }
+.setup-form input[name="seed"] {
+  flex: 1; font: inherit; color: var(--text); background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px;
+}
+.setup-form input[type="range"] { width: 100%; accent-color: var(--accent); }
+.seg { display: flex; gap: 4px; flex-wrap: wrap; }
+.seg button { flex: 1; }
+.setup-preview { flex: 0 0 300px; }
+.setup-preview canvas { width: 300px; height: 300px; border-radius: 6px; border: 1px solid var(--border); image-rendering: pixelated; display: block; }
+.setup-preview ul { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 3px; }
+.setup-preview .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.setup-actions { justify-content: flex-end; margin-top: 16px; }
+button.primary { background: rgba(110, 231, 245, 0.3); border-color: var(--accent); font-weight: 600; padding: 7px 14px; }
+.setup-card .hint { margin-top: 10px; font-size: 11px; }

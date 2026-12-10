@@ -14,8 +14,9 @@ export class TechPanel {
 
   update(): void {
     const { config, state, ctx } = this.game;
-    const tier = config.tiers[state.tier];
-    const next = config.tiers[state.tier + 1];
+    const me = this.game.player;
+    const tier = config.tiers[me.tier];
+    const next = config.tiers[me.tier + 1];
     const unlocks = next ? config.buildings.filter((b) => b.tier === next.index).map((b) => b.name) : [];
 
     let body = `<h2>Tech tier</h2><h3>${escapeHtml(tier.name)}</h3>
@@ -24,15 +25,15 @@ export class TechPanel {
 
     if (!next) {
       body += `<div class="good">Final tier reached.</div>`;
-    } else if (state.research) {
-      const r = state.research;
+    } else if (me.research) {
+      const r = me.research;
       body += `<div>Researching <b>${escapeHtml(next.name)}</b></div>
         <div class="bar"><div style="width:${Math.min(100, (r.progress / r.duration) * 100).toFixed(1)}%"></div></div>
         <div class="muted">${fmtTime(Math.max(0, r.duration - r.progress))} remaining</div>`;
     } else {
-      const check = checkResearch(state, ctx);
+      const check = checkResearch(state, ctx, me.id);
       body += `<div style="margin-top:8px">Next: <b>${escapeHtml(next.name)}</b> <span class="muted">(${next.researchTime}s)</span></div>
-        <div class="cost-list">${costHtml(config, next.cost, state)}</div>
+        <div class="cost-list">${costHtml(config, next.cost, me.resources)}</div>
         <div class="muted" style="font-size:11px;margin-top:4px">Unlocks: ${escapeHtml(unlocks.join(', ') || 'upgrades')}</div>
         <div class="actions"><button data-action="research" ${check.ok ? '' : `disabled title="${escapeHtml(check.reason)}"`}>Research</button></div>`;
     }

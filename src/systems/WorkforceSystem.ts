@@ -6,20 +6,20 @@
  * ties broken by build order. Shortages are visible: low-priority buildings
  * stay understaffed until the population grows.
  */
-import type { Building, GameState } from '../core/GameState';
+import { type Building, buildingsOf, type FactionState, type GameState } from '../core/GameState';
 import type { SimContext } from '../core/SimContext';
 import { defOf, isSite, jobDemand } from './helpers';
 
 const CONSTRUCTION_PRIORITY = 1000;
 
-export function workforceSystem(state: GameState, ctx: SimContext): void {
+export function workforceSystem(state: GameState, f: FactionState, ctx: SimContext): void {
   const { config } = ctx;
-  const total = Math.floor(state.population);
+  const total = Math.floor(f.population);
   let remaining = total;
   let demand = 0;
 
   const jobs: { b: Building; need: number; priority: number }[] = [];
-  for (const b of Object.values(state.buildings)) {
+  for (const b of buildingsOf(state, f.id)) {
     const need = jobDemand(config, b);
     b.assignedWorkers = 0;
     if (need <= 0) continue;
@@ -38,5 +38,5 @@ export function workforceSystem(state: GameState, ctx: SimContext): void {
     demand += job.need;
   }
 
-  state.derived.workforce = { total, employed: total - remaining, demand };
+  f.derived.workforce = { total, employed: total - remaining, demand };
 }

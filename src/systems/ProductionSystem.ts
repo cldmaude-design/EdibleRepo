@@ -6,17 +6,18 @@
  * Outputs and inputs scale with efficiency; upkeep is always paid.
  * Extractors deplete the nodes beneath them 1:1 with output.
  */
-import type { BuildingStatus, GameState } from '../core/GameState';
+import { type BuildingStatus, buildingsOf, type FactionState, type GameState } from '../core/GameState';
 import type { SimContext } from '../core/SimContext';
 import { grant } from '../core/Resources';
 import { footprintTiles, tileAt } from '../world/Grid';
 import { activeNodes, defOf, inputFactor, staffing } from './helpers';
 
-export function productionSystem(state: GameState, ctx: SimContext, dt: number): void {
+export function productionSystem(state: GameState, f: FactionState, ctx: SimContext, dt: number): void {
   const { config } = ctx;
-  const powerSat = state.derived.power.satisfaction;
+  const powerSat = f.derived.power.satisfaction;
+  const stock = f.resources;
 
-  for (const b of Object.values(state.buildings)) {
+  for (const b of buildingsOf(state, f.id)) {
     if (b.phase !== 'active') continue;
     const def = defOf(config, b);
     const status: BuildingStatus[] = [];
@@ -24,7 +25,7 @@ export function productionSystem(state: GameState, ctx: SimContext, dt: number):
     // Upkeep is due even for idle or disabled buildings (mothballing still costs money).
     if (def.upkeep) {
       for (const [id, rate] of Object.entries(def.upkeep)) {
-        state.resources[id] = Math.max(0, (state.resources[id] ?? 0) - rate * dt);
+        stock[id] = Math.max(0, (stock[id] ?? 0) - rate * dt);
       }
     }
 
@@ -45,7 +46,7 @@ export function productionSystem(state: GameState, ctx: SimContext, dt: number):
     const nodeFactor = !def.requiresNode || nodes.length > 0 ? 1 : 0;
     if (nodeFactor === 0) status.push('depleted');
 
-    const input = inputFactor(state, def, dt);
+    const input = inputFactor(stock, def, dt);
     if (input < 1) status.push('noInput');
 
     const eff = staff * powerFactor * nodeFactor * input;
@@ -53,26 +54,26 @@ export function productionSystem(state: GameState, ctx: SimContext, dt: number):
     b.status = status;
     if (eff <= 0) continue;
 
-    if (def.consumes) grant(state, def.consumes, -eff * dt);
+    if (def.consumes) grant(stock, def.consumes, -eff * dt);
     if (def.produces) {
-      grant(state, def.produces, eff * dt);
+      grant(stock, def.produces, eff * dt);
       if (nodes.length && config.nodeTypeById.get(def.requiresNode!)?.depletes) {
         const produced = Object.values(def.produces).reduce((s, r) => s + r, 0) * eff * dt;
-        depleteNodes(state, ctx, b.x, b.y, def.footprint, def.requiresNode!, produced / nodes.length);
+        depleteNodes(state, ctx, f.id, b.x, b.y, def.footprint, def.requiresNode!, produced / nodes.length);
       }
     }
   }
 
   // Clamp capped resources to storage; never let anything go negative.
   for (const res of config.resources) {
-    let v = Math.max(0, state.resources[res.id] ?? 0);
-    if (res.capped) v = Math.min(v, state.derived.storageCap);
-    state.resources[res.id] = v;
+    let v = Math.max(0, stock[res.id] ?? 0);
+    if (res.capped) v = Math.min(v, f.derived.storageCap);
+    stock[res.id] = v;
   }
 }
 
 function depleteNodes(
-  state: GameState, ctx: SimContext, x: number, y: number, fp: [number, number], type: string, perNode: number,
+  state: GameState, ctx: SimContext, factionId: number, x: number, y: number, fp: [number, number], type: string, perNode: number,
 ) {
   for (const p of footprintTiles(x, y, fp[0], fp[1])) {
     const node = tileAt(state.map, p.x, p.y)?.node;
@@ -80,7 +81,7 @@ function depleteNodes(
     node.amount -= perNode;
     if (node.amount <= 0) {
       node.amount = 0;
-      ctx.events.emit('nodeDepleted', { x: p.x, y: p.y, type });
+      ctx.events.emit('nodeDepleted', { factionId, x: p.x, y: p.y, type });
     }
   }
 }

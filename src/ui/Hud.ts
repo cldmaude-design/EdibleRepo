@@ -11,7 +11,7 @@ export class Hud {
   private readonly controlsEl: HTMLElement;
   private readonly clockEl: HTMLElement;
 
-  constructor(private readonly game: Game) {
+  constructor(private readonly game: Game, private readonly onNewGame: () => void) {
     // Buttons and clock live in separate nodes so the ticking clock never rebuilds the buttons.
     this.timeEl.innerHTML = '<span data-part="controls"></span><span class="clock"></span>';
     this.controlsEl = this.timeEl.querySelector('[data-part="controls"]')!;
@@ -22,6 +22,7 @@ export class Hud {
       const { loop } = this.game;
       if (btn.dataset.action === 'pause') loop.paused = !loop.paused;
       if (btn.dataset.action === 'step') loop.step();
+      if (btn.dataset.action === 'newgame') this.onNewGame();
       if (btn.dataset.speed) {
         loop.speed = Number(btn.dataset.speed);
         loop.paused = false;
@@ -31,10 +32,11 @@ export class Hud {
 
   update(): void {
     const { state, config, loop } = this.game;
-    const d = state.derived;
+    const me = this.game.player;
+    const d = me.derived;
 
     setHtml(this.resEl, config.resources.map((r) => {
-      const amt = state.resources[r.id] ?? 0;
+      const amt = me.resources[r.id] ?? 0;
       const rate = d.rates[r.id] ?? 0;
       const full = r.capped && amt >= d.storageCap - 0.5;
       return `<div class="res" title="${r.name}${r.capped ? ` (cap ${d.storageCap})` : ''}">
@@ -49,7 +51,7 @@ export class Hud {
     const jobsCls = w.demand > w.total ? 'warn' : 'good';
     setHtml(this.vitalsEl, `
       <div class="res" title="Population / housing capacity">
-        <span class="amt">👥 ${Math.floor(state.population)}<span class="muted">/${d.housing}</span></span>
+        <span class="amt">👥 ${Math.floor(me.population)}<span class="muted">/${d.housing}</span></span>
         <span class="rate ${d.starving ? 'bad' : 'muted'}">${d.starving ? 'starving!' : 'population'}</span>
       </div>
       <div class="res" title="Employed / workforce (jobs demanded)">
@@ -61,14 +63,15 @@ export class Hud {
         <span class="rate ${powerCls}">${p.satisfaction < 1 ? `brownout ${Math.round(p.satisfaction * 100)}%` : 'grid ok'}</span>
       </div>
       <div class="res" title="Current tech tier">
-        <span class="amt">⌬ ${config.tiers[state.tier].name}</span>
-        <span class="rate muted">tier ${state.tier + 1}/${config.tiers.length}</span>
+        <span class="amt" style="color:${me.color}">⌬ ${config.tiers[me.tier].name}</span>
+        <span class="rate muted">tier ${me.tier + 1}/${config.tiers.length} · ${state.factions.length - 1} rival${state.factions.length === 2 ? '' : 's'}</span>
       </div>`);
 
     setHtml(this.controlsEl, `
       <button data-action="pause" class="${loop.paused ? 'active' : ''}" title="Pause (Space)">${loop.paused ? '▶' : '⏸'}</button>
       ${SPEEDS.map((s, i) => `<button data-speed="${s}" class="${!loop.paused && loop.speed === s ? 'active' : ''}" title="Speed ${s}x (${i + 1})">${s}×</button>`).join('')}
-      <button data-action="step" title="Advance one tick">⏭</button>`);
+      <button data-action="step" title="Advance one tick">⏭</button>
+      <button data-action="newgame" title="New game (N)">New game</button>`);
     this.clockEl.textContent = fmtTime(state.time);
   }
 }
