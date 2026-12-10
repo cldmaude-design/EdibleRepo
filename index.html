@@ -804,7 +804,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       {
         id: "water",
         name: "Lake",
-        color: "#3f86a8",
+        color: "#1f6fd6",
         buildable: false
       },
       {
@@ -1985,9 +1985,9 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       }
     });
     const water = canvas(128, (g, s) => {
-      g.fillStyle = "#3a7fa3";
+      g.fillStyle = "#1f6fd6";
       g.fillRect(0, 0, s, s);
-      speckle(g, s, 300, ["#3577a0", "#4288ad", "#2f6f96"], 3, 9);
+      speckle(g, s, 300, ["#1a64c6", "#2b7de6", "#175bb5"], 3, 9);
       g.strokeStyle = "rgba(210,240,255,.45)";
       g.lineWidth = 1.5;
       for (let i = 0; i < 26; i++) {
