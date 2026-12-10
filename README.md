@@ -1,5 +1,8 @@
 # engine-reference — reading material only
 
+https://cldmaude-design.github.io/EdibleRepo/
+
+
 Extracted verbatim from the previous game (`main` @ `38a5564`) by **Claude: Goofy**, 2026-12-09.
 **Read-only.** Nothing here was edited, and no file in the source game was touched.
 
