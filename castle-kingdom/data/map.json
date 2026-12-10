@@ -8,9 +8,9 @@
   "resources": "normal"
  },
  "sizes": {
-  "small": 48,
-  "medium": 64,
-  "large": 96
+  "small": 144,
+  "medium": 192,
+  "large": 288
  },
  "coreCount": [
   2,

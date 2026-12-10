@@ -257,9 +257,12 @@ export function buildModel(kit: Kit, defId: string, w: number, h: number, tint?:
   }
   return { group: g, anim };
 
-  // -------- castle (7x7): built at the old 3D level's scale, then shrunk to fit.
+  // -------- castle: modelled for a 7x7 footprint at the old 3D level's scale, then shrunk to fit.
   function castle() {
     const outer = g;
+    // The whole model was designed for 7x7 tiles; scale it uniformly to the castle's actual footprint.
+    const fit = Math.min(w, h) / 7;
+    outer.scale.set(fit, fit, fit);
     const inner = new THREE.Group(); inner.scale.set(0.22, 0.3, 0.22); outer.add(inner);
     const keep = add; // reuse helpers by retargeting the group
     const into = (mesh: any) => { outer.remove(mesh); inner.add(mesh); return mesh; };

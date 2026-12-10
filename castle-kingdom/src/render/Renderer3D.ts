@@ -248,17 +248,27 @@ export class Renderer3D {
     for (let i = 0; i < tiles.length; i++) { const n = tiles[i].node; if (n) key += n.max ? Math.ceil((n.amount / n.max) * 5) : 0; }
     if (key === this.nodesKey) return;
     this.nodesKey = key;
+    // Free the previous batch's GPU buffers (geometries are made per rebuild; materials are shared).
+    for (const c of this.nodes.children) { c.geometry?.dispose(); c.dispose?.(); }
     this.nodes.clear();
     const m = this.kit.mat;
     const rockG = new THREE.DodecahedronGeometry(0.22, 0), gemG = new THREE.OctahedronGeometry(0.09, 0), poolG = new THREE.CircleGeometry(0.36, 12);
+    // Every rock/gem/pool is collected as a transform and drawn as one InstancedMesh per
+    // geometry+material, so large maps with thousands of deposits stay a few draw calls.
+    const batches = new Map<string, { geo: any; mt: any; items: any[] }>();
     tiles.forEach((t, i) => {
       if (!t.node || t.buildingId !== null) return;
       const x = i % W, y = Math.floor(i / W), cx = this.wx(x) + 0.5, cz = this.wz(y) + 0.5;
       const f = t.node.max ? t.node.amount / t.node.max : 0;
       const dim = territoryOwner(state, this.config, x, y) !== null ? 1 : 0.7;
       const put = (geo: any, mt: any, px: number, py: number, pz: number, s: number) => {
-        const mesh = new THREE.Mesh(geo, mt); mesh.position.set(px, py, pz); mesh.scale.setScalar(s * dim);
-        mesh.rotation.set(hash2(x, y) * 6, hash2(y, x) * 6, 0); mesh.castShadow = true; mesh.receiveShadow = true; this.nodes.add(mesh); return mesh;
+        const o = new THREE.Object3D(); o.position.set(px, py, pz); o.scale.setScalar(s * dim);
+        o.rotation.set(hash2(x, y) * 6, hash2(y, x) * 6, 0);
+        const bk = geo.uuid + mt.uuid;
+        let b = batches.get(bk);
+        if (!b) batches.set(bk, (b = { geo, mt, items: [] }));
+        b.items.push(o);
+        return o;
       };
       if (t.node.type === 'geothermal') {
         const p = put(poolG, m.water, cx, 0.03, cz, 1); p.rotation.set(-Math.PI / 2, 0, 0);
@@ -269,6 +279,12 @@ export class Renderer3D {
       for (let k = 0; k < 3; k++) put(rockG, m.rock, cx + (hash2(x + k, y) - 0.5) * 0.5, 0.1 * s, cz + (hash2(x, y + k) - 0.5) * 0.5, s * (1 - k * 0.2));
       if (t.node.type === 'rareEarth' && f > 0) for (let k = 0; k < 3; k++) { const g = put(gemG, m.silver, cx + (k - 1) * 0.14, 0.25 * s, cz + 0.05, 1); g.scale.y *= 2; }
     });
+    for (const { geo, mt, items } of batches.values()) {
+      const im = new THREE.InstancedMesh(geo, mt, items.length);
+      items.forEach((o, n) => { o.updateMatrix(); im.setMatrixAt(n, o.matrix); });
+      im.castShadow = true; im.receiveShadow = true;
+      this.nodes.add(im);
+    }
   }
 
   // ----------------------------------------------------------- buildings

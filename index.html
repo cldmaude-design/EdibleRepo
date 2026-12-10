@@ -254,8 +254,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       buildable: false,
       maxCount: 1,
       footprint: [
-        7,
-        7
+        5,
+        5
       ],
       cost: {},
       buildTime: 0,
@@ -757,9 +757,9 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       resources: "normal"
     },
     sizes: {
-      small: 48,
-      medium: 64,
-      large: 96
+      small: 144,
+      medium: 192,
+      large: 288
     },
     coreCount: [
       2,
@@ -2335,6 +2335,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     return { group: g, anim };
     function castle() {
       const outer = g;
+      const fit = Math.min(w, h) / 7;
+      outer.scale.set(fit, fit, fit);
       const inner = new THREE.Group();
       inner.scale.set(0.22, 0.3, 0.22);
       outer.add(inner);
@@ -2714,23 +2716,29 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       }
       if (key === this.nodesKey) return;
       this.nodesKey = key;
+      for (const c of this.nodes.children) {
+        c.geometry?.dispose();
+        c.dispose?.();
+      }
       this.nodes.clear();
       const m = this.kit.mat;
       const rockG = new THREE.DodecahedronGeometry(0.22, 0), gemG = new THREE.OctahedronGeometry(0.09, 0), poolG = new THREE.CircleGeometry(0.36, 12);
+      const batches = /* @__PURE__ */ new Map();
       tiles.forEach((t, i) => {
         if (!t.node || t.buildingId !== null) return;
         const x = i % W, y = Math.floor(i / W), cx = this.wx(x) + 0.5, cz = this.wz(y) + 0.5;
         const f = t.node.max ? t.node.amount / t.node.max : 0;
         const dim = territoryOwner(state, this.config, x, y) !== null ? 1 : 0.7;
         const put = (geo, mt, px, py, pz, s2) => {
-          const mesh = new THREE.Mesh(geo, mt);
-          mesh.position.set(px, py, pz);
-          mesh.scale.setScalar(s2 * dim);
-          mesh.rotation.set(hash2(x, y) * 6, hash2(y, x) * 6, 0);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-          this.nodes.add(mesh);
-          return mesh;
+          const o = new THREE.Object3D();
+          o.position.set(px, py, pz);
+          o.scale.setScalar(s2 * dim);
+          o.rotation.set(hash2(x, y) * 6, hash2(y, x) * 6, 0);
+          const bk = geo.uuid + mt.uuid;
+          let b = batches.get(bk);
+          if (!b) batches.set(bk, b = { geo, mt, items: [] });
+          b.items.push(o);
+          return o;
         };
         if (t.node.type === "geothermal") {
           const p = put(poolG, m.water, cx, 0.03, cz, 1);
@@ -2748,6 +2756,16 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
           g.scale.y *= 2;
         }
       });
+      for (const { geo, mt, items } of batches.values()) {
+        const im = new THREE.InstancedMesh(geo, mt, items.length);
+        items.forEach((o, n) => {
+          o.updateMatrix();
+          im.setMatrixAt(n, o.matrix);
+        });
+        im.castShadow = true;
+        im.receiveShadow = true;
+        this.nodes.add(im);
+      }
     }
     // ----------------------------------------------------------- buildings
     entryFor(b, state) {
