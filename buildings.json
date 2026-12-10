@@ -1,0 +1,796 @@
+[
+ {
+  "id": "cityCore",
+  "name": "Castle",
+  "category": "core",
+  "description": "Seat of the realm. Houses the first villagers, draws water and collects taxes.",
+  "tier": 0,
+  "buildable": false,
+  "maxCount": 1,
+  "footprint": [
+   5,
+   5
+  ],
+  "cost": {},
+  "buildTime": 0,
+  "workers": 0,
+  "housing": 30,
+  "power": 15,
+  "produces": {
+   "credits": 3
+  },
+  "visual": {
+   "color": "#bdb5a6",
+   "height": 46
+  }
+ },
+ {
+  "id": "habBlock",
+  "name": "Cottage",
+  "category": "residential",
+  "description": "Thatched family home. Upgradeable.",
+  "tier": 0,
+  "buildable": true,
+  "footprint": [
+   2,
+   2
+  ],
+  "cost": {
+   "credits": 60,
+   "materials": 40
+  },
+  "buildTime": 8,
+  "workers": 0,
+  "housing": 20,
+  "power": -2,
+  "upkeep": {
+   "credits": 0.1
+  },
+  "upgradesTo": "habTower",
+  "visual": {
+   "color": "#c9a95e",
+   "height": 18
+  }
+ },
+ {
+  "id": "habTower",
+  "name": "Townhouse",
+  "category": "residential",
+  "description": "Two-storey timber-framed home.",
+  "tier": 1,
+  "buildable": false,
+  "footprint": [
+   2,
+   2
+  ],
+  "cost": {
+   "credits": 200,
+   "materials": 120,
+   "alloys": 20
+  },
+  "buildTime": 15,
+  "workers": 0,
+  "housing": 50,
+  "power": -5,
+  "upkeep": {
+   "credits": 0.3
+  },
+  "upgradesTo": "arcology",
+  "visual": {
+   "color": "#e8dfca",
+   "height": 34
+  }
+ },
+ {
+  "id": "arcology",
+  "name": "Manor Hall",
+  "category": "residential",
+  "description": "A great hall for the gentry and their household.",
+  "tier": 2,
+  "buildable": false,
+  "footprint": [
+   2,
+   2
+  ],
+  "cost": {
+   "credits": 600,
+   "alloys": 120
+  },
+  "buildTime": 30,
+  "workers": 0,
+  "housing": 120,
+  "power": -12,
+  "upkeep": {
+   "credits": 0.8
+  },
+  "visual": {
+   "color": "#a8432f",
+   "height": 60
+  }
+ },
+ {
+  "id": "hydroFarm",
+  "name": "Wheat Farm",
+  "category": "food",
+  "description": "Fields of grain with a small barn. Upgradeable.",
+  "tier": 0,
+  "buildable": true,
+  "footprint": [
+   2,
+   2
+  ],
+  "cost": {
+   "credits": 40,
+   "materials": 30
+  },
+  "buildTime": 6,
+  "workers": 4,
+  "power": -1,
+  "produces": {
+   "food": 2.5
+  },
+  "upgradesTo": "verticalFarm",
+  "visual": {
+   "color": "#d9b84f",
+   "height": 8
+  }
+ },
+ {
+  "id": "verticalFarm",
+  "name": "Estate Farm",
+  "category": "food",
+  "description": "Orchards and a great barn feed the town.",
+  "tier": 1,
+  "buildable": false,
+  "footprint": [
+   2,
+   2
+  ],
+  "cost": {
+   "credits": 150,
+   "materials": 80,
+   "alloys": 10
+  },
+  "buildTime": 12,
+  "workers": 5,
+  "power": -6,
+  "produces": {
+   "food": 7
+  },
+  "visual": {
+   "color": "#c8402e",
+   "height": 30
+  }
+ },
+ {
+  "id": "stripMine",
+  "name": "Quarry",
+  "category": "extraction",
+  "description": "Cuts stone from a rocky outcrop.",
+  "tier": 0,
+  "buildable": true,
+  "footprint": [
+   2,
+   2
+  ],
+  "requiresNode": "ore",
+  "cost": {
+   "credits": 50,
+   "materials": 20
+  },
+  "buildTime": 6,
+  "workers": 5,
+  "power": -1,
+  "produces": {
+   "materials": 3
+  },
+  "visual": {
+   "color": "#8b8476",
+   "height": 6
+  }
+ },
+ {
+  "id": "combustionPlant",
+  "name": "Well",
+  "category": "power",
+  "description": "A deep stone well. Supplies water to nearby homes and workshops.",
+  "tier": 0,
+  "buildable": true,
+  "footprint": [
+   2,
+   2
+  ],
+  "cost": {
+   "credits": 80,
+   "materials": 60
+  },
+  "buildTime": 10,
+  "workers": 3,
+  "power": 25,
+  "upkeep": {
+   "credits": 0.2
+  },
+  "visual": {
+   "color": "#3f86a8",
+   "height": 22
+  }
+ },
+ {
+  "id": "commerceHub",
+  "name": "Market",
+  "category": "commerce",
+  "description": "Stalls and traders bring in gold.",
+  "tier": 0,
+  "buildable": true,
+  "footprint": [
+   2,
+   2
+  ],
+  "cost": {
+   "credits": 100,
+   "materials": 50
+  },
+  "buildTime": 10,
+  "workers": 5,
+  "power": -3,
+  "produces": {
+   "credits": 3
+  },
+  "visual": {
+   "color": "#e0b43c",
+   "height": 20
+  }
+ },
+ {
+  "id": "depot",
+  "name": "Storehouse",
+  "category": "logistics",
+  "description": "Raises storage for food, stone and iron.",
+  "tier": 0,
+  "buildable": true,
+  "footprint": [
+   2,
+   2
+  ],
+  "cost": {
+   "credits": 60,
+   "materials": 60
+  },
+  "buildTime": 8,
+  "workers": 1,
+  "storage": 400,
+  "visual": {
+   "color": "#7a5433",
+   "height": 12
+  }
+ },
+ {
+  "id": "researchLab",
+  "name": "Scriptorium",
+  "category": "research",
+  "description": "Monks copy books and gather knowledge.",
+  "tier": 0,
+  "buildable": true,
+  "footprint": [
+   2,
+   2
+  ],
+  "cost": {
+   "credits": 120,
+   "materials": 60
+  },
+  "buildTime": 12,
+  "workers": 4,
+  "power": -4,
+  "produces": {
+   "research": 1
+  },
+  "visual": {
+   "color": "#9c8fb8",
+   "height": 16
+  }
+ },
+ {
+  "id": "foundry",
+  "name": "Smithy",
+  "category": "industry",
+  "description": "Smelts stone ore into iron.",
+  "tier": 1,
+  "buildable": true,
+  "footprint": [
+   3,
+   2
+  ],
+  "cost": {
+   "credits": 200,
+   "materials": 150
+  },
+  "buildTime": 15,
+  "workers": 6,
+  "power": -8,
+  "consumes": {
+   "materials": 2
+  },
+  "produces": {
+   "alloys": 1
+  },
+  "visual": {
+   "color": "#5d6670",
+   "height": 24
+  }
+ },
+ {
+  "id": "geothermalPlant",
+  "name": "Watermill",
+  "category": "power",
+  "description": "A great wheel turned by a spring.",
+  "tier": 1,
+  "buildable": true,
+  "footprint": [
+   2,
+   2
+  ],
+  "requiresNode": "geothermal",
+  "cost": {
+   "credits": 250,
+   "materials": 120
+  },
+  "buildTime": 15,
+  "workers": 2,
+  "power": 70,
+  "visual": {
+   "color": "#5cc2e6",
+   "height": 20
+  }
+ },
+ {
+  "id": "rareEarthExtractor",
+  "name": "Silver Mine",
+  "category": "extraction",
+  "description": "Digs silver from a vein in the hills.",
+  "tier": 1,
+  "buildable": true,
+  "footprint": [
+   2,
+   2
+  ],
+  "requiresNode": "rareEarth",
+  "cost": {
+   "credits": 200,
+   "materials": 100
+  },
+  "buildTime": 12,
+  "workers": 4,
+  "power": -5,
+  "produces": {
+   "rareEarths": 0.8
+  },
+  "visual": {
+   "color": "#e6edf5",
+   "height": 14
+  }
+ },
+ {
+  "id": "dataCenter",
+  "name": "Library",
+  "category": "research",
+  "description": "A great library. Uses silver for ink and bindings.",
+  "tier": 1,
+  "buildable": true,
+  "footprint": [
+   2,
+   2
+  ],
+  "cost": {
+   "credits": 300,
+   "materials": 100,
+   "alloys": 30
+  },
+  "buildTime": 18,
+  "workers": 4,
+  "power": -15,
+  "consumes": {
+   "rareEarths": 0.2
+  },
+  "produces": {
+   "research": 4
+  },
+  "visual": {
+   "color": "#b07a4a",
+   "height": 26
+  }
+ },
+ {
+  "id": "fusionReactor",
+  "name": "Aqueduct",
+  "category": "power",
+  "description": "Stone arches carrying water across the kingdom.",
+  "tier": 2,
+  "buildable": true,
+  "maxCount": 2,
+  "footprint": [
+   3,
+   3
+  ],
+  "cost": {
+   "credits": 1500,
+   "alloys": 300,
+   "rareEarths": 100
+  },
+  "buildTime": 40,
+  "workers": 8,
+  "power": 300,
+  "consumes": {
+   "rareEarths": 0.3
+  },
+  "visual": {
+   "color": "#c9bba3",
+   "height": 40
+  }
+ },
+ {
+  "id": "autoFactory",
+  "name": "Guild Workshop",
+  "category": "industry",
+  "description": "Master craftsmen turn stone into iron goods.",
+  "tier": 2,
+  "buildable": true,
+  "footprint": [
+   3,
+   3
+  ],
+  "cost": {
+   "credits": 800,
+   "alloys": 150
+  },
+  "buildTime": 25,
+  "workers": 3,
+  "power": -40,
+  "consumes": {
+   "materials": 4
+  },
+  "produces": {
+   "alloys": 4
+  },
+  "visual": {
+   "color": "#c27a3a",
+   "height": 30
+  }
+ },
+ {
+  "buildable": true,
+  "workers": 3,
+  "buildTime": 12,
+  "tier": 0,
+  "footprint": [
+   2,
+   2
+  ],
+  "visual": {
+   "color": "#d9b84f",
+   "height": 14
+  },
+  "id": "greatGranary",
+  "name": "Great Granary",
+  "house": "aldmere",
+  "category": "food",
+  "description": "House Aldmere only. Huge barns that grow and store grain.",
+  "cost": {
+   "credits": 120,
+   "materials": 60
+  },
+  "produces": {
+   "food": 3
+  },
+  "storage": 300
+ },
+ {
+  "buildable": true,
+  "workers": 2,
+  "buildTime": 10,
+  "tier": 0,
+  "footprint": [
+   2,
+   2
+  ],
+  "visual": {
+   "color": "#c23a2e",
+   "height": 12
+  },
+  "id": "warCamp",
+  "name": "War Camp",
+  "house": "crowmont",
+  "category": "military",
+  "description": "House Crowmont only. Drills soldiers and guards the land.",
+  "cost": {
+   "credits": 100,
+   "materials": 60
+  },
+  "defense": 20,
+  "troopCap": 15
+ },
+ {
+  "buildable": true,
+  "workers": 4,
+  "buildTime": 10,
+  "tier": 0,
+  "footprint": [
+   2,
+   2
+  ],
+  "visual": {
+   "color": "#8b8476",
+   "height": 12
+  },
+  "id": "masonsLodge",
+  "name": "Mason's Lodge",
+  "house": "greywood",
+  "category": "extraction",
+  "description": "House Greywood only. Cuts stone without needing an outcrop.",
+  "cost": {
+   "credits": 90,
+   "materials": 30
+  },
+  "produces": {
+   "materials": 2
+  }
+ },
+ {
+  "buildable": true,
+  "workers": 4,
+  "buildTime": 12,
+  "tier": 0,
+  "footprint": [
+   2,
+   2
+  ],
+  "visual": {
+   "color": "#e0b43c",
+   "height": 14
+  },
+  "id": "countingHouse",
+  "name": "Counting House",
+  "house": "goldhaven",
+  "category": "commerce",
+  "description": "House Goldhaven only. Bankers bring gold and a little knowledge.",
+  "cost": {
+   "credits": 150,
+   "materials": 60
+  },
+  "produces": {
+   "credits": 4,
+   "research": 0.3
+  }
+ },
+ {
+  "buildable": true,
+  "workers": 4,
+  "buildTime": 14,
+  "tier": 0,
+  "footprint": [
+   2,
+   2
+  ],
+  "visual": {
+   "color": "#8e5cc2",
+   "height": 16
+  },
+  "id": "abbey",
+  "name": "Abbey",
+  "house": "valerin",
+  "category": "research",
+  "description": "House Valerin only. Monks study and live here.",
+  "cost": {
+   "credits": 130,
+   "materials": 70
+  },
+  "produces": {
+   "research": 1.5
+  },
+  "housing": 10
+ },
+ {
+  "buildable": true,
+  "workers": 2,
+  "buildTime": 12,
+  "tier": 0,
+  "footprint": [
+   2,
+   2
+  ],
+  "visual": {
+   "color": "#7a3324",
+   "height": 12
+  },
+  "id": "barracks",
+  "name": "Barracks",
+  "category": "military",
+  "description": "Lets you train soldiers. Each one holds 15 troops.",
+  "cost": {
+   "credits": 120,
+   "materials": 80
+  },
+  "troopCap": 15,
+  "upkeep": {
+   "credits": 0.2
+  }
+ },
+ {
+  "buildable": true,
+  "workers": 1,
+  "buildTime": 6,
+  "tier": 0,
+  "footprint": [
+   1,
+   1
+  ],
+  "visual": {
+   "color": "#8b8476",
+   "height": 20
+  },
+  "id": "watchtower",
+  "name": "Watchtower",
+  "category": "military",
+  "description": "Archers on watch. Adds defense against raids and sieges.",
+  "cost": {
+   "credits": 40,
+   "materials": 40
+  },
+  "defense": 12
+ },
+ {
+  "buildable": true,
+  "workers": 0,
+  "buildTime": 2,
+  "tier": 1,
+  "footprint": [
+   1,
+   1
+  ],
+  "visual": {
+   "color": "#bdb5a6",
+   "height": 8
+  },
+  "id": "stoneWall",
+  "name": "Stone Wall",
+  "category": "military",
+  "description": "A wall section. Each one adds a little defense. Joins up with its neighbours.",
+  "cost": {
+   "materials": 15
+  },
+  "defense": 3,
+  "builders": 1
+ },
+ {
+  "buildable": true,
+  "workers": 3,
+  "buildTime": 40,
+  "tier": 0,
+  "footprint": [
+   3,
+   3
+  ],
+  "visual": {
+   "color": "#d8d0c0",
+   "height": 30
+  },
+  "id": "cathedral",
+  "name": "Stone Cathedral",
+  "category": "landmark",
+  "landmark": 1,
+  "maxCount": 1,
+  "description": "Landmark: finish it to become a Town. Houses 30, brings knowledge and faster growth.",
+  "cost": {
+   "research": 150,
+   "credits": 1000,
+   "materials": 250
+  },
+  "housing": 30,
+  "produces": {
+   "research": 1
+  },
+  "bonus": {
+   "growth": 0.5
+  },
+  "builders": 6
+ },
+ {
+  "buildable": true,
+  "workers": 3,
+  "buildTime": 40,
+  "tier": 0,
+  "footprint": [
+   3,
+   3
+  ],
+  "visual": {
+   "color": "#9c9384",
+   "height": 30
+  },
+  "id": "greatKeep",
+  "name": "Great Keep",
+  "category": "landmark",
+  "landmark": 1,
+  "maxCount": 1,
+  "description": "Landmark: finish it to become a Town. Strong defense, more troops, tougher soldiers.",
+  "cost": {
+   "research": 150,
+   "credits": 1000,
+   "materials": 250
+  },
+  "defense": 40,
+  "troopCap": 20,
+  "bonus": {
+   "strength": 0.15
+  },
+  "builders": 6
+ },
+ {
+  "buildable": true,
+  "workers": 4,
+  "buildTime": 60,
+  "tier": 1,
+  "footprint": [
+   3,
+   3
+  ],
+  "visual": {
+   "color": "#e0b43c",
+   "height": 30
+  },
+  "id": "royalExchange",
+  "name": "Royal Exchange",
+  "category": "landmark",
+  "landmark": 2,
+  "maxCount": 1,
+  "description": "Landmark: finish it to become a Kingdom. Gold income +30%.",
+  "cost": {
+   "research": 600,
+   "credits": 3500,
+   "alloys": 150
+  },
+  "produces": {
+   "credits": 4
+  },
+  "bonus": {
+   "prod": {
+    "credits": 0.3
+   }
+  },
+  "builders": 8
+ },
+ {
+  "buildable": true,
+  "workers": 4,
+  "buildTime": 60,
+  "tier": 1,
+  "footprint": [
+   3,
+   3
+  ],
+  "visual": {
+   "color": "#9c8fb8",
+   "height": 30
+  },
+  "id": "university",
+  "name": "University",
+  "category": "landmark",
+  "landmark": 2,
+  "maxCount": 1,
+  "description": "Landmark: finish it to become a Kingdom. Knowledge +50%.",
+  "cost": {
+   "research": 600,
+   "credits": 3500,
+   "alloys": 150
+  },
+  "produces": {
+   "research": 4
+  },
+  "bonus": {
+   "prod": {
+    "research": 0.5
+   }
+  },
+  "builders": 8
+ }
+]

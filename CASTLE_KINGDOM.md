@@ -1,46 +1,66 @@
-# Castle Kingdom — build castle-kingdom-2026-12-09-2315
+# Castle Kingdom — build castle-kingdom-2026-12-09-2350
 
-A medieval 3D reskin of this repo's City-State game, played around low-poly castles.
-**Based on City-State commit `eabf5bf`** ("Add 2-5 city-states and a new-game setup screen").
-Recall it from here: everything needed to rebuild or change it is in this folder.
+A medieval 3D strategy game grown from this repo's City-State, played around low-poly castles.
+**Based on City-State commit `eabf5bf`**, plus the post-upload changes merged at `6e5ad4f` (bigger maps, 5x5 castle, instanced deposits, blue water).
+Recall it from here: everything needed to rebuild or change it is in `castle-kingdom/`.
 
 ## Where things are
 | Path | What |
 |---|---|
 | `public/castle-kingdom/index.html` | The playable game, one self-contained page. Vite copies `public/` into the Pages site, so it is live at `<pages-url>/castle-kingdom/` |
-| `castle-kingdom/src/` | Source. Sim, systems, commands, config and the setup screen are copies of `src/` at `eabf5bf`, with wording changes only |
-| `castle-kingdom/data/` | Medieval data in the same schema as `data/` (buildings, resources, ages, map, houses) |
-| `castle-kingdom/build.sh` | Rebuilds the page from source (esbuild + python3) |
+| `index.html` (repo root) | Same page; the site root currently serves Castle Kingdom. `build.sh` writes both |
+| `castle-kingdom/src/` | Source (see below) |
+| `castle-kingdom/data/` | Medieval data in City-State's schema, extended (houses, landmarks, military buildings) |
+| `castle-kingdom/build.sh` | Rebuilds both pages from source (esbuild + python3) |
 
 ## Features
-- 2-5 castles: you plus rival houses (Aldmere, Crowmont, Greywood, Goldhaven, Valerin), each with its own resources, age and lands. Rivals idle until AI lands, same as City-State.
-- New-game setup screen with minimap (castles, seed, map size 144/192/288, water, hills, resource abundance). Opens at start, via New game, the N key or the debug panel.
-- Lands tinted and bordered in each house's colour (yours in gold); rival castles fly their house banners and show their name; rival buildings get a coloured ground ring.
-- Village -> Town -> Kingdom ages; 17 buildings, each with its own 3D model.
+**Town life (stage 1)**
+- Villagers walk auto-generated dirt paths between each building's door and its castle gate (A* on the grid); carriers haul goods home.
+- Day/night every 30 s of game time (sunset colours, stars, lit windows, gate torches); fewer people out at night.
+- Seasons every 2 min: farm output Spring 1.0 / Summer 1.2 / Autumn 1.4 / Winter 0.35, winter eating x1.3; grass, leaves and fields change colour, snowy winters.
+- Chimney smoke, forge glow, turning watermill wheels.
 
-## What's new versus City-State
-- `src/render/Renderer3D.ts`: three.js renderer (same read-only contract as the 2D `Renderer`), orbit camera, ground picking, faction territories/borders/labels
-- `src/render/Models.ts`: one low-poly model per building id; the castle is the old 3D castle level, modelled for 7x7 and scaled to the castle's footprint (now 5x5), banners in the owner's colour
-- `src/render/Textures.ts`: procedural canvas textures (grass, stone, roof tiles, thatch, plaster, wood, water, fields); no image files
-- `src/ui/Input3D.ts`: drag pan, right-drag/twist rotate, wheel/pinch zoom, Q/E/WASD
-- `src/main.ts`, UI wording and `styles.css`: rewired to the 3D view and retitled (power -> Water, tiers -> ages, credits -> Gold, city-states -> houses)
-- The 2D `Renderer.ts`, `Camera.ts`, `Input.ts` are kept but unused (only `ViewModel` is imported from `Renderer.ts`)
+**Houses and landmarks (stage 2)**
+- Pick your house in the setup screen. Each house has a trait, a unique building (★) and an AI temper: Aldmere (food +20%, Great Granary), Crowmont (soldiers +15%, War Camp, warlike), Greywood (stone +25%, build +20%, Mason's Lodge), Goldhaven (gold +25%, better trade, Counting House), Valerin (knowledge +30%, Abbey).
+- Age up by building one of two landmarks (AoE IV style): Town = Stone Cathedral or Great Keep; Kingdom = Royal Exchange or University. Each has its own bonus.
+- Architecture changes with the age: thatch -> clay tiles -> slate and stone; castles gain banners and a taller keep.
+- Pixel crests (shield + pattern + symbol) and 24x24 lord portraits (dithered 3-tone light, rim light, like `portrait.js`), drawn in code in `render/Heraldry.ts`.
 
-## Keeping it in step with City-State
-When City-State's sim changes: copy the new `src/` over this folder's `src/` except the four new files above and `main.ts`,
-re-apply the wording changes (search for Power/Tech tier/Research/City-State), port any `main.ts` wiring, then run `build.sh`.
+**AI rivals and diplomacy (stage 3)**
+- Rival houses are AI (`realm/AI.ts`): they build to their needs, raise landmarks, upgrade, train troops, march, clear bandits. Same rules and costs as the player.
+- Relations -100..100 with remembered reasons (gifts, trade, refusals, wars), drifting toward each house's temper, border friction, envy of crown holders, trade (+) and shared enemies (+).
+- Actions: gift 100 gold, trade routes (both need a market; +1.2 gold/s each), alliances (need +30), war, peace (the other side accepts after 3 min of war or when losing), 2-min truce after peace.
+- AI houses send offers (trade, alliance, peace, tribute demands) that the player answers in the Realm window.
 
-## Changes after the upload (2026-12-09)
-- The web upload had flattened every file into the repo root. They were moved (unchanged) back into the layout above: `castle-kingdom/src/...`, `castle-kingdom/data/`, `castle-kingdom/index.html`, `castle-kingdom/build.sh`.
-- Map sizes tripled: small 144, medium 192, large 288 (`data/map.json`).
-- Castle footprint 7x7 -> 5x5 (`data/buildings.json`); the castle model scales to the footprint (`Models.ts`).
-- Resource deposits are drawn as instanced meshes (`Renderer3D.ts buildNodes`) so big maps with thousands of deposits stay fast.
-- `build.sh` also writes the repo-root `index.html`, because the site root currently serves Castle Kingdom; it keeps the search meta tag and the "could not load the 3D library" fallback the published page had.
+**War (stage 4)**
+- Barracks / War Camp / Great Keep let you train soldiers (each is one of your people; they eat food and draw pay). Watchtowers and connecting Stone Walls add defense.
+- Armies march across the map with the house crest banner, besiege castles (arrows, blasts), and either break or storm them. A stormed castle's lands, buildings, half its stores and people pass to the conqueror.
+- Bandit camps appear in the wilds and raid the nearest house; raids set buildings on fire (no output for 40 s, 10% gold/food stolen) unless guards and towers drive them off. Clearing a camp pays 150 gold.
+
+**Crowns, legacy and victory (stage 5)**
+- Crowns (Empire Earth II style): Gold (gold earned), Sword (army + battles won), Faith (knowledge + landmarks). The leader takes the crown and its bonus.
+- Legacy paths per age (Civ VII style): Economic, Military, Science, Culture, two milestones each; milestones give legacy points to spend on 8 permanent bonuses.
+- Crises at 8, 18 and 30 min hit every house (plague, blight, peasant revolt, long winter) with 3 policy choices; the game pauses for the player's choice.
+- Victory: Conquest (all other castles), Crowns (hold all three for 5 min), Golden Age (Kingdom + all 4 paths complete + 10 min as a Kingdom). Defeat if your castle falls. End screen shows the chronicle.
+
+## Source map
+- `src/realm/`: `RealmState.ts` (types, calendar, deterministic rolls), `Realm.ts` (modifiers, landmarks -> ages, legacy, crowns, crises, victory), `AI.ts`, `Diplomacy.ts`, `War.ts`.
+- `src/core/Simulation.ts`: `realmPre` (modifiers) runs before the faction systems and `realmPost` after; `ProductionSystem`, `PopulationSystem`, `ConstructionSystem` read `f.mods` and the season.
+- `src/commands/Commands.ts`: new commands `trainTroops`, `march`, `attackCamp`, `recallArmies`, `diplomacy`, `chooseLegacy`, `crisisChoice` (the AI uses the same path).
+- `src/render/`: `Renderer3D.ts`, `Models.ts` (29 models, age-aware), `Textures.ts`, `Life.ts` (paths, walkers, armies, camps, fires, smoke, sky, seasons), `Heraldry.ts`.
+- `src/ui/`: `RealmPanel.ts` (Houses / Army / Crowns tabs, H key), `Modals.ts` (crisis, legacy, end), `TechPanel.ts` (Age panel with landmarks and legacy paths), house picker in `SetupScreen.ts`.
+- Save version is 3 (older saves are refused).
+
+## Balance notes (all-AI headless runs, 4-5 houses, 60 min)
+- Every house reaches Town by ~6-13 min; Kingdom by ~12-45 min.
+- Crowmont is the only warlike AI and wins most often (conquest around 20-40 min). Its strength bonus was cut from +25% to +15%.
+- Outcomes vary by map: conquest, crown victory, golden age, or no winner within an hour.
+- Open: other AIs rarely start wars, so they seldom fill the military legacy path; consider a second warlike temper or AI counter-attacks.
 
 ## Rules kept
-- Does not touch `src/`, `tests/`, `data/`, the root `index.html`, `package.json` or the Pages workflow.
-- `castle-kingdom/` is outside the tsconfig `include`, so CI does not typecheck it.
+- Does not touch City-State's `src/`, `tests/`, `data/`, `package.json` or the Pages workflow. (The root `index.html` is written by `build.sh` because the site root serves Castle Kingdom, as set up after the upload.)
+- `castle-kingdom/` is outside the tsconfig `include`, so CI does not typecheck it. It typechecks cleanly with its own `tsc --noEmit` (strict) against `src` and `data`.
 - three.js r128 loads from cdnjs at runtime (global `THREE`).
 
 ## Not yet verified
-Tested in headless Chrome with a three.js stand-in (setup screen, 5 houses on a large map, all buildings, rival-land rule, new game, phone layout: no errors). Real 3D rendering not yet seen by Claude.
+Tested headlessly: the full simulation with all-AI houses on several seeds and sizes, and the interface in headless Chrome with a three.js stand-in (setup + house picker, building, house-only rule, training, diplomacy, war, march, landmark age-up, crisis, legacy and end pop-ups, phone layout): no errors. The real 3D rendering (villagers, armies, day/night, seasons) has not been seen by Claude yet.

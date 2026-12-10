@@ -1,0 +1,36 @@
+[
+ {
+  "id": "industrial",
+  "index": 0,
+  "name": "Village",
+  "description": "Farms, quarries and wells. Lay the foundations of the realm.",
+  "cost": {},
+  "researchTime": 0,
+  "territoryRadius": 12
+ },
+ {
+  "id": "information",
+  "index": 1,
+  "name": "Town",
+  "description": "Smithies, watermills, silver mines and libraries. The realm grows.",
+  "cost": {
+   "research": 150,
+   "credits": 1200
+  },
+  "researchTime": 30,
+  "territoryRadius": 16
+ },
+ {
+  "id": "fusion",
+  "index": 2,
+  "name": "Kingdom",
+  "description": "Aqueducts, guild workshops and manor halls. A true kingdom.",
+  "cost": {
+   "research": 600,
+   "credits": 4000,
+   "alloys": 200
+  },
+  "researchTime": 60,
+  "territoryRadius": 21
+ }
+]

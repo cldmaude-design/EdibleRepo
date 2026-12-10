@@ -1,0 +1,131 @@
+{
+ "defaults": {
+  "seed": 1337,
+  "size": "medium",
+  "cores": 2,
+  "water": 50,
+  "highlands": 50,
+  "resources": "normal",
+  "house": 0
+ },
+ "sizes": {
+  "small": 144,
+  "medium": 192,
+  "large": 288
+ },
+ "coreCount": [
+  2,
+  5
+ ],
+ "coreRingRadius": 0.3,
+ "waterLevel": [
+  0.12,
+  0.45
+ ],
+ "mountainLevel": [
+  0.92,
+  0.62
+ ],
+ "abundance": {
+  "scarce": {
+   "clusters": 0.6,
+   "clusterSize": 0.75,
+   "amount": 0.75
+  },
+  "normal": {
+   "clusters": 1.0,
+   "clusterSize": 1.0,
+   "amount": 1.0
+  },
+  "rich": {
+   "clusters": 1.6,
+   "clusterSize": 1.3,
+   "amount": 1.4
+  }
+ },
+ "coreBuilding": "cityCore",
+ "noiseScale": 8,
+ "clearRadiusAroundCore": 5,
+ "terrains": [
+  {
+   "id": "ground",
+   "name": "Meadow",
+   "color": "#6f9a48",
+   "buildable": true
+  },
+  {
+   "id": "water",
+   "name": "Lake",
+   "color": "#1f6fd6",
+   "buildable": false
+  },
+  {
+   "id": "mountain",
+   "name": "Hills",
+   "color": "#8a8272",
+   "buildable": false
+  }
+ ],
+ "nodeTypes": [
+  {
+   "id": "ore",
+   "name": "Stone Outcrop",
+   "color": "#b5ab98",
+   "depletes": true,
+   "amount": [
+    1500,
+    3000
+   ],
+   "clusters": 6,
+   "clusterSize": [
+    4,
+    7
+   ],
+   "nearCore": 2,
+   "nearCoreRadius": [
+    7,
+    10
+   ]
+  },
+  {
+   "id": "geothermal",
+   "name": "Spring",
+   "color": "#5cc2e6",
+   "depletes": false,
+   "amount": [
+    1,
+    1
+   ],
+   "clusters": 3,
+   "clusterSize": [
+    2,
+    4
+   ],
+   "nearCore": 1,
+   "nearCoreRadius": [
+    11,
+    14
+   ]
+  },
+  {
+   "id": "rareEarth",
+   "name": "Silver Vein",
+   "color": "#e3e9f0",
+   "depletes": true,
+   "amount": [
+    800,
+    1600
+   ],
+   "clusters": 3,
+   "clusterSize": [
+    3,
+    5
+   ],
+   "nearCore": 1,
+   "nearCoreRadius": [
+    11,
+    15
+   ]
+  }
+ ]
+}

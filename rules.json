@@ -1,0 +1,26 @@
+{
+ "tickRate": 5,
+ "maxTicksPerFrame": 40,
+ "startPopulation": 20,
+ "foodResource": "food",
+ "foodPerPopPerSec": 0.04,
+ "growthPerSec": 0.4,
+ "starvationPerSec": 0.5,
+ "emigrationPerSec": 1.0,
+ "baseStorage": 500,
+ "defaultBuilders": 3,
+ "demolishRefund": 0.5,
+ "categoryPriority": {
+  "power": 90,
+  "food": 80,
+  "extraction": 60,
+  "industry": 50,
+  "commerce": 40,
+  "research": 40,
+  "logistics": 30,
+  "residential": 0,
+  "core": 0,
+  "military": 55,
+  "landmark": 20
+ }
+}
