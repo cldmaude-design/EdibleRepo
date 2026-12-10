@@ -14,7 +14,7 @@ export function constructionSystem(state: GameState, f: FactionState, ctx: SimCo
     const rate = builders > 0 ? b.assignedWorkers / builders : 1;
     b.efficiency = rate;
     b.status = b.assignedWorkers === 0 && builders > 0 ? ['noWorkers'] : [];
-    b.progress += dt * rate;
+    b.progress += dt * rate * (1 + (f.mods?.build ?? 0));
     if (b.progress >= def.buildTime) completeConstruction(ctx, b);
   }
 }

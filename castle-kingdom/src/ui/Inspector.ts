@@ -12,7 +12,7 @@ import { costHtml, defSummaryRows, escapeHtml, fmt, kvHtml, ratesHtml, setHtml }
 import type { UiState } from './UiState';
 
 const STATUS_TEXT: Record<string, string> = {
-  noWorkers: 'No workers', understaffed: 'Understaffed', lowPower: 'Low water',
+  noWorkers: 'No workers', understaffed: 'Understaffed', lowPower: 'Low water', burning: 'On fire!',
   noInput: 'Missing inputs', depleted: 'Deposit depleted', disabled: 'Paused',
 };
 
@@ -67,7 +67,11 @@ export class Inspector {
       rows.push(['Age', config.tiers[owner.tier].name]);
       rows.push(['Population', `${Math.floor(owner.population)}`]);
       rows.push(['Buildings', `${Object.values(state.buildings).filter((x) => x.owner === owner.id).length}`]);
-      rows.push(['Status', owner.controller === 'idle' ? '<span class="muted">idle (AI in Phase 2)</span>' : owner.controller]);
+      const rel = Math.round(state.realm.relations[owner.id][state.playerId]);
+      const st = state.realm.stance[state.playerId][owner.id];
+      rows.push(['Status', owner.controller === 'conquered' ? '<span class="bad">conquered</span>' : st === 'war' ? '<span class="bad">at war with you</span>' : st === 'alliance' ? '<span class="good">your ally</span>' : 'at peace']);
+      rows.push(['Feeling toward you', `${rel > 0 ? '+' : ''}${rel}`]);
+      rows.push(['Troops', `${Math.floor(owner.troops)}`]);
     } else if (b.phase !== 'active') {
       const target = config.buildingById.get(b.upgradeTarget ?? b.defId)!;
       const builders = target.builders ?? config.rules.defaultBuilders;
@@ -125,7 +129,7 @@ export class Inspector {
     const t = h && tileAt(state.map, h.x, h.y);
     if (!h || !t) {
       setHtml(this.statsEl, `<h2>Inspector</h2><div class="muted">Pick a building on the left, then click the map to place it.
-        Click a building to inspect it. Drag to pan, right-drag (or Q/E) to rotate, scroll or pinch to zoom.
+        Click a building to inspect it. Drag to pan, right-drag (or Q/E) to rotate, scroll or pinch to zoom. Press H or the Realm button for houses, armies and crowns.
         Press \` to open the debug panel.</div>`);
       return;
     }

@@ -5,7 +5,7 @@
 import type { GameConfig } from '../config/ConfigRegistry';
 import type { GeneratedMap } from '../world/MapGenerator';
 
-export function drawMinimap(canvas: HTMLCanvasElement, config: GameConfig, gen: GeneratedMap): void {
+export function drawMinimap(canvas: HTMLCanvasElement, config: GameConfig, gen: GeneratedMap, order?: number[]): void {
   const ctx = canvas.getContext('2d')!;
   const { map, cores } = gen;
   const scale = canvas.width / map.width;
@@ -24,7 +24,7 @@ export function drawMinimap(canvas: HTMLCanvasElement, config: GameConfig, gen: 
   // Starting territory and core marker per city-state.
   const radius = config.tiers[0].territoryRadius * scale;
   cores.forEach((c, i) => {
-    const { color, name } = config.factions[i];
+    const { color, name } = config.factions[order ? order[i] : i];
     const cx = (c.x + 0.5) * scale, cy = (c.y + 0.5) * scale;
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);

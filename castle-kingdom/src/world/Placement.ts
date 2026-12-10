@@ -29,6 +29,8 @@ export function territoryOwner(state: GameState, config: GameConfig, x: number, 
       bestDist = d;
     }
   }
+  // Conquered castles' lands belong to their conqueror.
+  for (let i = 0; best !== null && i < 8 && state.factions[best].conqueredBy != null; i++) best = state.factions[best].conqueredBy;
   return best;
 }
 
@@ -63,6 +65,15 @@ export function checkPlacement(
   if (def.tier > faction.tier) return { ok: false, reason: `Requires ${config.tiers[def.tier].name}` };
   if (def.maxCount !== undefined && buildingCount(state, factionId, defId) >= def.maxCount) {
     return { ok: false, reason: `Limit of ${def.maxCount} reached` };
+  }
+
+  if (def.house && def.house !== faction.house) return { ok: false, reason: `Only ${config.factions.find((h) => h.id === def.house)?.name ?? def.house} can build this` };
+  if (def.landmark !== undefined) {
+    if (def.landmark <= faction.tier) return { ok: false, reason: 'You have already reached this age' };
+    if (def.landmark > faction.tier + 1) return { ok: false, reason: `Reach the ${config.tiers[def.landmark - 1].name} first` };
+    if (Object.values(state.buildings).some((b) => b.owner === factionId && config.buildingById.get(b.defId)?.landmark === def.landmark)) {
+      return { ok: false, reason: 'Only one landmark per age' };
+    }
   }
 
   const [w, h] = def.footprint;

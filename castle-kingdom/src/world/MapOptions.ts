@@ -17,6 +17,7 @@ export function normalizeMapOptions(config: GameConfig, partial: Partial<MapOpti
     water: clamp(num(o.water, d.water), 0, 100),
     highlands: clamp(num(o.highlands, d.highlands), 0, 100),
     resources: o.resources in m.abundance ? o.resources : d.resources,
+    house: clamp(Math.round(num(o.house, 0)), 0, config.factions.length - 1),
   };
 }
 

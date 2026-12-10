@@ -64,3 +64,7 @@ Recall it from here: everything needed to rebuild or change it is in `castle-kin
 
 ## Not yet verified
 Tested headlessly: the full simulation with all-AI houses on several seeds and sizes, and the interface in headless Chrome with a three.js stand-in (setup + house picker, building, house-only rule, training, diplomacy, war, march, landmark age-up, crisis, legacy and end pop-ups, phone layout): no errors. The real 3D rendering (villagers, armies, day/night, seasons) has not been seen by Claude yet.
+
+## Changes after the stage 1-5 upload (2026-12-10)
+- The upload had flattened the files into the repo root again; they were moved back into `castle-kingdom/` (unchanged). `src/core/Simulation.ts` was missing from the upload and was restored from the published page's code.
+- Bigger UI: `--ui` in `src/ui/styles.css` (default 1.25) multiplies every panel, button and text size. Phones (760px wide or less) keep 1.

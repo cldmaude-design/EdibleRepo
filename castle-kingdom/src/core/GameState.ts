@@ -6,9 +6,10 @@
  *  - Renderer and UI only read it.
  *  - No class instances, functions or Maps, so save/load is JSON.stringify/parse.
  */
-import type { MapOptions } from '../config/schema';
+import type { Bonus, MapOptions } from '../config/schema';
+import type { RealmState } from '../realm/RealmState';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export type BuildingPhase = 'constructing' | 'upgrading' | 'active';
 
@@ -18,7 +19,8 @@ export type BuildingStatus =
   | 'lowPower'
   | 'noInput'
   | 'depleted'
-  | 'disabled';
+  | 'disabled'
+  | 'burning';
 
 export interface Building {
   id: number;
@@ -40,6 +42,8 @@ export interface Building {
   /** 0..1 output multiplier from the last tick (for UI/overlays). */
   efficiency: number;
   status: BuildingStatus[];
+  /** Set by bandit raids: game time the fire burns out. */
+  fireUntil?: number;
 }
 
 export interface NodeInstance {
@@ -83,7 +87,7 @@ export interface DerivedStats {
  * Who drives a faction. 'idle' factions keep their state but are not
  * simulated; Phase 2 adds 'ai'.
  */
-export type FactionController = 'player' | 'idle';
+export type FactionController = 'player' | 'idle' | 'ai' | 'conquered';
 
 /** One city-state: its own economy, tech tier and territory. */
 export interface FactionState {
@@ -99,6 +103,42 @@ export interface FactionState {
   tier: number;
   research: ResearchState | null;
   derived: DerivedStats;
+  /** House id from factions.json (drives bonus, unique building, crest, portrait). */
+  house: string;
+  /** Recomputed every tick: house + landmarks + legacies + crowns + crisis effects. */
+  mods: Required<Omit<Bonus, 'prod'>> & { prod: Record<string, number> };
+  /** Soldiers at home (garrison). */
+  troops: number;
+  /** Faction that captured this castle, if any. */
+  conqueredBy: number | null;
+  stats: FactionStats;
+  legacy: LegacyState;
+  /** Game time the current age began. */
+  ageStart: number;
+}
+
+export interface FactionStats {
+  /** Total produced, all game, per resource. */
+  earned: Record<string, number>;
+  /** Produced this age (legacy paths). */
+  ageEarned: Record<string, number>;
+  battlesWon: number;
+  ageBattlesWon: number;
+  battlesLost: number;
+  peakPopulation: number;
+}
+
+export type LegacyPath = 'economic' | 'military' | 'science' | 'culture';
+
+export interface LegacyState {
+  /** Milestones reached this age, per path (0..2). */
+  progress: Record<LegacyPath, number>;
+  /** Total milestones reached across all ages. */
+  total: number;
+  /** Unspent legacy points. */
+  points: number;
+  /** Legacy bonus ids chosen. */
+  chosen: string[];
 }
 
 export interface GameState {
@@ -116,6 +156,7 @@ export interface GameState {
   /** Faction the local human controls. */
   playerId: number;
   debug: { instantBuild: boolean };
+  realm: RealmState;
 }
 
 export function emptyDerived(): DerivedStats {

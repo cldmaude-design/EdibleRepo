@@ -193,7 +193,7 @@
   "id": "combustionPlant",
   "name": "Well",
   "category": "power",
-  "description": "A deep stone well. Needs a little stone to keep its walls sound.",
+  "description": "A deep stone well. Supplies water to nearby homes and workshops.",
   "tier": 0,
   "buildable": true,
   "footprint": [
@@ -207,9 +207,6 @@
   "buildTime": 10,
   "workers": 3,
   "power": 25,
-  "consumes": {
-   "materials": 0.3
-  },
   "upkeep": {
    "credits": 0.2
   },
@@ -459,5 +456,341 @@
    "color": "#c27a3a",
    "height": 30
   }
+ },
+ {
+  "buildable": true,
+  "workers": 3,
+  "buildTime": 12,
+  "tier": 0,
+  "footprint": [
+   2,
+   2
+  ],
+  "visual": {
+   "color": "#d9b84f",
+   "height": 14
+  },
+  "id": "greatGranary",
+  "name": "Great Granary",
+  "house": "aldmere",
+  "category": "food",
+  "description": "House Aldmere only. Huge barns that grow and store grain.",
+  "cost": {
+   "credits": 120,
+   "materials": 60
+  },
+  "produces": {
+   "food": 3
+  },
+  "storage": 300
+ },
+ {
+  "buildable": true,
+  "workers": 2,
+  "buildTime": 10,
+  "tier": 0,
+  "footprint": [
+   2,
+   2
+  ],
+  "visual": {
+   "color": "#c23a2e",
+   "height": 12
+  },
+  "id": "warCamp",
+  "name": "War Camp",
+  "house": "crowmont",
+  "category": "military",
+  "description": "House Crowmont only. Drills soldiers and guards the land.",
+  "cost": {
+   "credits": 100,
+   "materials": 60
+  },
+  "defense": 20,
+  "troopCap": 15
+ },
+ {
+  "buildable": true,
+  "workers": 4,
+  "buildTime": 10,
+  "tier": 0,
+  "footprint": [
+   2,
+   2
+  ],
+  "visual": {
+   "color": "#8b8476",
+   "height": 12
+  },
+  "id": "masonsLodge",
+  "name": "Mason's Lodge",
+  "house": "greywood",
+  "category": "extraction",
+  "description": "House Greywood only. Cuts stone without needing an outcrop.",
+  "cost": {
+   "credits": 90,
+   "materials": 30
+  },
+  "produces": {
+   "materials": 2
+  }
+ },
+ {
+  "buildable": true,
+  "workers": 4,
+  "buildTime": 12,
+  "tier": 0,
+  "footprint": [
+   2,
+   2
+  ],
+  "visual": {
+   "color": "#e0b43c",
+   "height": 14
+  },
+  "id": "countingHouse",
+  "name": "Counting House",
+  "house": "goldhaven",
+  "category": "commerce",
+  "description": "House Goldhaven only. Bankers bring gold and a little knowledge.",
+  "cost": {
+   "credits": 150,
+   "materials": 60
+  },
+  "produces": {
+   "credits": 4,
+   "research": 0.3
+  }
+ },
+ {
+  "buildable": true,
+  "workers": 4,
+  "buildTime": 14,
+  "tier": 0,
+  "footprint": [
+   2,
+   2
+  ],
+  "visual": {
+   "color": "#8e5cc2",
+   "height": 16
+  },
+  "id": "abbey",
+  "name": "Abbey",
+  "house": "valerin",
+  "category": "research",
+  "description": "House Valerin only. Monks study and live here.",
+  "cost": {
+   "credits": 130,
+   "materials": 70
+  },
+  "produces": {
+   "research": 1.5
+  },
+  "housing": 10
+ },
+ {
+  "buildable": true,
+  "workers": 2,
+  "buildTime": 12,
+  "tier": 0,
+  "footprint": [
+   2,
+   2
+  ],
+  "visual": {
+   "color": "#7a3324",
+   "height": 12
+  },
+  "id": "barracks",
+  "name": "Barracks",
+  "category": "military",
+  "description": "Lets you train soldiers. Each one holds 15 troops.",
+  "cost": {
+   "credits": 120,
+   "materials": 80
+  },
+  "troopCap": 15,
+  "upkeep": {
+   "credits": 0.2
+  }
+ },
+ {
+  "buildable": true,
+  "workers": 1,
+  "buildTime": 6,
+  "tier": 0,
+  "footprint": [
+   1,
+   1
+  ],
+  "visual": {
+   "color": "#8b8476",
+   "height": 20
+  },
+  "id": "watchtower",
+  "name": "Watchtower",
+  "category": "military",
+  "description": "Archers on watch. Adds defense against raids and sieges.",
+  "cost": {
+   "credits": 40,
+   "materials": 40
+  },
+  "defense": 12
+ },
+ {
+  "buildable": true,
+  "workers": 0,
+  "buildTime": 2,
+  "tier": 1,
+  "footprint": [
+   1,
+   1
+  ],
+  "visual": {
+   "color": "#bdb5a6",
+   "height": 8
+  },
+  "id": "stoneWall",
+  "name": "Stone Wall",
+  "category": "military",
+  "description": "A wall section. Each one adds a little defense. Joins up with its neighbours.",
+  "cost": {
+   "materials": 15
+  },
+  "defense": 3,
+  "builders": 1
+ },
+ {
+  "buildable": true,
+  "workers": 3,
+  "buildTime": 40,
+  "tier": 0,
+  "footprint": [
+   3,
+   3
+  ],
+  "visual": {
+   "color": "#d8d0c0",
+   "height": 30
+  },
+  "id": "cathedral",
+  "name": "Stone Cathedral",
+  "category": "landmark",
+  "landmark": 1,
+  "maxCount": 1,
+  "description": "Landmark: finish it to become a Town. Houses 30, brings knowledge and faster growth.",
+  "cost": {
+   "research": 150,
+   "credits": 1000,
+   "materials": 250
+  },
+  "housing": 30,
+  "produces": {
+   "research": 1
+  },
+  "bonus": {
+   "growth": 0.5
+  },
+  "builders": 6
+ },
+ {
+  "buildable": true,
+  "workers": 3,
+  "buildTime": 40,
+  "tier": 0,
+  "footprint": [
+   3,
+   3
+  ],
+  "visual": {
+   "color": "#9c9384",
+   "height": 30
+  },
+  "id": "greatKeep",
+  "name": "Great Keep",
+  "category": "landmark",
+  "landmark": 1,
+  "maxCount": 1,
+  "description": "Landmark: finish it to become a Town. Strong defense, more troops, tougher soldiers.",
+  "cost": {
+   "research": 150,
+   "credits": 1000,
+   "materials": 250
+  },
+  "defense": 40,
+  "troopCap": 20,
+  "bonus": {
+   "strength": 0.15
+  },
+  "builders": 6
+ },
+ {
+  "buildable": true,
+  "workers": 4,
+  "buildTime": 60,
+  "tier": 1,
+  "footprint": [
+   3,
+   3
+  ],
+  "visual": {
+   "color": "#e0b43c",
+   "height": 30
+  },
+  "id": "royalExchange",
+  "name": "Royal Exchange",
+  "category": "landmark",
+  "landmark": 2,
+  "maxCount": 1,
+  "description": "Landmark: finish it to become a Kingdom. Gold income +30%.",
+  "cost": {
+   "research": 600,
+   "credits": 3500,
+   "alloys": 150
+  },
+  "produces": {
+   "credits": 4
+  },
+  "bonus": {
+   "prod": {
+    "credits": 0.3
+   }
+  },
+  "builders": 8
+ },
+ {
+  "buildable": true,
+  "workers": 4,
+  "buildTime": 60,
+  "tier": 1,
+  "footprint": [
+   3,
+   3
+  ],
+  "visual": {
+   "color": "#9c8fb8",
+   "height": 30
+  },
+  "id": "university",
+  "name": "University",
+  "category": "landmark",
+  "landmark": 2,
+  "maxCount": 1,
+  "description": "Landmark: finish it to become a Kingdom. Knowledge +50%.",
+  "cost": {
+   "research": 600,
+   "credits": 3500,
+   "alloys": 150
+  },
+  "produces": {
+   "research": 4
+  },
+  "bonus": {
+   "prod": {
+    "research": 0.5
+   }
+  },
+  "builders": 8
  }
 ]

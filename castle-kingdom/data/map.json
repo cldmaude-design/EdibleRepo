@@ -5,7 +5,8 @@
   "cores": 2,
   "water": 50,
   "highlands": 50,
-  "resources": "normal"
+  "resources": "normal",
+  "house": 0
  },
  "sizes": {
   "small": 144,

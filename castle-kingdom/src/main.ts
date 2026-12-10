@@ -16,6 +16,8 @@ import { Input3D } from './ui/Input3D';
 import { SetupScreen } from './ui/SetupScreen';
 import { Inspector } from './ui/Inspector';
 import { TechPanel } from './ui/TechPanel';
+import { RealmPanel } from './ui/RealmPanel';
+import { Modals } from './ui/Modals';
 import { createUiState } from './ui/UiState';
 
 const UI_REFRESH_MS = 100;
@@ -45,6 +47,8 @@ let pausedBeforeSetup = false;
 const setup = new SetupScreen(game.config, {
   onStart(options) {
     game.newGame(options);
+    modals.reset();
+    realm.close();
     resetView();
     game.loop.paused = false;
   },
@@ -61,7 +65,10 @@ function openSetup(canCancel: boolean) {
 
 const hud = new Hud(game, () => openSetup(true));
 const palette = new BuildPalette(game, ui);
-const tech = new TechPanel(game);
+const realm = new RealmPanel(game);
+const modals = new Modals(game, () => openSetup(true));
+const tech = new TechPanel(game, ui, () => modals.openLegacy());
+document.getElementById('realmBtn')!.addEventListener('click', () => realm.toggle());
 const inspector = new Inspector(game, ui);
 const debug = new DebugPanel(game, ui, () => openSetup(true), resetView);
 new EventLog(game);
@@ -98,6 +105,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === '`') ui.debugOpen = !ui.debugOpen;
   else if (e.key === 'Home') centerCamera();
   else if (e.key.toLowerCase() === 'n') openSetup(true);
+  else if (e.key.toLowerCase() === 'h') realm.toggle();
   else if (ui.selectedBuildingId !== null && e.key === 'Delete') inspector.run('demolish', ui.selectedBuildingId);
   else if (ui.selectedBuildingId !== null && e.key.toLowerCase() === 'u') inspector.run('upgrade', ui.selectedBuildingId);
 });
@@ -135,6 +143,8 @@ window.addEventListener('pointermove', (e) => {
   hint.style.top = `${e.clientY + 18}px`;
 });
 
+let pausedByModal = false;
+let wasPausedBeforeModal = false;
 let last = performance.now();
 let lastUi = 0;
 function frame(now: number) {
@@ -147,6 +157,11 @@ function frame(now: number) {
   if (now - lastUi >= UI_REFRESH_MS) {
     lastUi = now;
     hud.update();
+    document.documentElement.style.setProperty('--top', `${(document.getElementById('topbar')!.getBoundingClientRect().bottom | 0) + 8}px`);
+    realm.update();
+    const blocking = !setup.isOpen && modals.update();
+    if (blocking && !pausedByModal) { pausedByModal = true; wasPausedBeforeModal = game.loop.paused; game.loop.paused = true; }
+    if (!blocking && pausedByModal) { pausedByModal = false; game.loop.paused = wasPausedBeforeModal; }
     palette.update();
     tech.update();
     inspector.update();

@@ -11,11 +11,14 @@ import type { SimContext } from '../core/SimContext';
 import { grant } from '../core/Resources';
 import { footprintTiles, tileAt } from '../world/Grid';
 import { activeNodes, defOf, inputFactor, staffing } from './helpers';
+import { SEASON_FOOD, seasonOf } from '../realm/RealmState';
 
 export function productionSystem(state: GameState, f: FactionState, ctx: SimContext, dt: number): void {
   const { config } = ctx;
   const powerSat = f.derived.power.satisfaction;
   const stock = f.resources;
+  const harvest = SEASON_FOOD[seasonOf(state.time).index];
+  const earned = (f.stats ??= { earned: {}, ageEarned: {}, battlesWon: 0, ageBattlesWon: 0, battlesLost: 0, peakPopulation: 0 });
 
   for (const b of buildingsOf(state, f.id)) {
     if (b.phase !== 'active') continue;
@@ -27,6 +30,12 @@ export function productionSystem(state: GameState, f: FactionState, ctx: SimCont
       for (const [id, rate] of Object.entries(def.upkeep)) {
         stock[id] = Math.max(0, (stock[id] ?? 0) - rate * dt);
       }
+    }
+
+    if (b.fireUntil) {
+      b.efficiency = 0;
+      b.status = ['burning'];
+      continue;
     }
 
     if (!b.enabled) {
@@ -56,7 +65,13 @@ export function productionSystem(state: GameState, f: FactionState, ctx: SimCont
 
     if (def.consumes) grant(stock, def.consumes, -eff * dt);
     if (def.produces) {
-      grant(stock, def.produces, eff * dt);
+      for (const [id, rate] of Object.entries(def.produces)) {
+        const mult = Math.max(0, 1 + (f.mods?.prod[id] ?? 0)) * (id === 'food' && def.category === 'food' ? harvest : 1);
+        const amt = rate * eff * dt * mult;
+        stock[id] = (stock[id] ?? 0) + amt;
+        earned.earned[id] = (earned.earned[id] ?? 0) + amt;
+        earned.ageEarned[id] = (earned.ageEarned[id] ?? 0) + amt;
+      }
       if (nodes.length && config.nodeTypeById.get(def.requiresNode!)?.depletes) {
         const produced = Object.values(def.produces).reduce((s, r) => s + r, 0) * eff * dt;
         depleteNodes(state, ctx, f.id, b.x, b.y, def.footprint, def.requiresNode!, produced / nodes.length);
