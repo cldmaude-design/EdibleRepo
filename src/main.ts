@@ -1,0 +1,123 @@
+/**
+ * Composition root: wires config -> Game (sim) -> Renderer + UI.
+ * This is the only file that knows about every layer.
+ */
+import { defaultConfig } from './config/defaultConfig';
+import { Game } from './core/Game';
+import { Camera } from './render/Camera';
+import { Renderer, type ViewModel } from './render/Renderer';
+import { checkPlacement } from './world/Placement';
+import { tileAt } from './world/Grid';
+import { BuildPalette } from './ui/BuildPalette';
+import { DebugPanel } from './ui/DebugPanel';
+import { EventLog } from './ui/EventLog';
+import { Hud, SPEEDS } from './ui/Hud';
+import { InputController } from './ui/Input';
+import { Inspector } from './ui/Inspector';
+import { TechPanel } from './ui/TechPanel';
+import { createUiState } from './ui/UiState';
+
+const UI_REFRESH_MS = 100;
+/** Ignore huge frame gaps (tab in background) instead of fast-forwarding. */
+const MAX_FRAME_MS = 250;
+
+const game = new Game(defaultConfig);
+const ui = createUiState();
+const canvas = document.getElementById('view') as HTMLCanvasElement;
+const camera = new Camera();
+const renderer = new Renderer(canvas, game.config, camera);
+
+const centerCamera = () => {
+  camera.centerOnTile(game.state.map.core.x, game.state.map.core.y);
+  ui.selectedBuildingId = null;
+};
+centerCamera();
+
+const hud = new Hud(game);
+const palette = new BuildPalette(game, ui);
+const tech = new TechPanel(game);
+const inspector = new Inspector(game, ui);
+const debug = new DebugPanel(game, ui, centerCamera);
+new EventLog(game);
+const hint = document.getElementById('cursorHint')!;
+
+/** Top-left tile for a footprint so the cursor sits near its center. */
+function ghostOrigin(defId: string, hx: number, hy: number) {
+  const [w, h] = game.config.buildingById.get(defId)!.footprint;
+  return { x: hx - Math.floor((w - 1) / 2), y: hy - Math.floor((h - 1) / 2) };
+}
+
+const input = new InputController(canvas, camera, ui, {
+  onTileClick(x, y) {
+    if (ui.tool.kind === 'build') {
+      const o = ghostOrigin(ui.tool.defId, x, y);
+      game.dispatch({ type: 'placeBuilding', defId: ui.tool.defId, ...o });
+      return; // keep the tool active for repeated placement
+    }
+    ui.selectedBuildingId = tileAt(game.state.map, x, y)?.buildingId ?? null;
+  },
+  onCancel() {
+    ui.tool = { kind: 'select' };
+    ui.selectedBuildingId = null;
+  },
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  const { loop } = game;
+  const idx = ['1', '2', '3', '4'].indexOf(e.key);
+  if (e.key === ' ') { loop.paused = !loop.paused; e.preventDefault(); }
+  else if (idx >= 0) { loop.speed = SPEEDS[idx]; loop.paused = false; }
+  else if (e.key === 'Escape') { ui.tool = { kind: 'select' }; ui.selectedBuildingId = null; }
+  else if (e.key === '`') ui.debugOpen = !ui.debugOpen;
+  else if (e.key === 'Home') centerCamera();
+  else if (ui.selectedBuildingId !== null && e.key === 'Delete') inspector.run('demolish', ui.selectedBuildingId);
+  else if (ui.selectedBuildingId !== null && e.key.toLowerCase() === 'u') inspector.run('upgrade', ui.selectedBuildingId);
+});
+window.addEventListener('resize', () => renderer.resize());
+// Drop focus after clicking HUD buttons so Space toggles pause instead of re-pressing the button.
+document.addEventListener('click', (e) => (e.target as HTMLElement).closest('button')?.blur());
+
+function buildViewModel(): ViewModel {
+  let ghost: ViewModel['ghost'] = null;
+  hint.classList.add('hidden');
+  if (ui.tool.kind === 'build' && ui.hoverTile) {
+    const o = ghostOrigin(ui.tool.defId, ui.hoverTile.x, ui.hoverTile.y);
+    const check = checkPlacement(game.state, game.config, ui.tool.defId, o.x, o.y);
+    ghost = { defId: ui.tool.defId, ...o, valid: check.ok };
+    if (!check.ok) {
+      hint.textContent = check.reason;
+      hint.classList.remove('hidden');
+    }
+  }
+  return { hoverTile: ui.hoverTile, ghost, selectedBuildingId: ui.selectedBuildingId, overlay: ui.overlay, showGrid: ui.showGrid };
+}
+
+window.addEventListener('pointermove', (e) => {
+  hint.style.left = `${e.clientX + 14}px`;
+  hint.style.top = `${e.clientY + 18}px`;
+});
+
+let last = performance.now();
+let lastUi = 0;
+function frame(now: number) {
+  const dt = Math.min(MAX_FRAME_MS, now - last);
+  last = now;
+  input.update(dt);
+  game.loop.advance(dt);
+  renderer.render(game.state, buildViewModel());
+  debug.frame();
+  if (now - lastUi >= UI_REFRESH_MS) {
+    lastUi = now;
+    hud.update();
+    palette.update();
+    tech.update();
+    inspector.update();
+    debug.update();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// Handy for poking at the sim from the browser console.
+(window as unknown as { game: Game }).game = game;

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "industrial",
+    "index": 0,
+    "name": "Industrial Age",
+    "description": "Mines, farms and combustion power. Build the foundations of the city-state.",
+    "cost": {},
+    "researchTime": 0,
+    "territoryRadius": 11
+  },
+  {
+    "id": "information",
+    "index": 1,
+    "name": "Information Age",
+    "description": "Alloy foundries, geothermal energy, rare-earth extraction and data centers. Territory expands.",
+    "cost": { "research": 150, "credits": 1200 },
+    "researchTime": 30,
+    "territoryRadius": 16
+  },
+  {
+    "id": "fusion",
+    "index": 2,
+    "name": "Fusion Era",
+    "description": "Fusion reactors, automated factories and arcologies. The city-state becomes a megacity.",
+    "cost": { "research": 600, "credits": 4000, "alloys": 200 },
+    "researchTime": 60,
+    "territoryRadius": 23
+  }
+]

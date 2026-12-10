@@ -1,0 +1,146 @@
+[
+  {
+    "id": "cityCore", "name": "City-State Core", "category": "core",
+    "description": "Seat of government. Houses the first citizens, generates power and taxes.",
+    "tier": 0, "buildable": false, "maxCount": 1, "footprint": [3, 3],
+    "cost": {}, "buildTime": 0, "workers": 0,
+    "housing": 30, "power": 15, "produces": { "credits": 3 },
+    "visual": { "color": "#e4e6f0", "height": 46 }
+  },
+
+  {
+    "id": "habBlock", "name": "Residential Block", "category": "residential",
+    "description": "Mid-density housing. Upgradeable.",
+    "tier": 0, "buildable": true, "footprint": [2, 2],
+    "cost": { "credits": 60, "materials": 40 }, "buildTime": 8, "workers": 0,
+    "housing": 20, "power": -2, "upkeep": { "credits": 0.1 },
+    "upgradesTo": "habTower",
+    "visual": { "color": "#c9a26b", "height": 18 }
+  },
+  {
+    "id": "habTower", "name": "Residential Tower", "category": "residential",
+    "description": "High-rise housing.",
+    "tier": 1, "buildable": false, "footprint": [2, 2],
+    "cost": { "credits": 200, "materials": 120, "alloys": 20 }, "buildTime": 15, "workers": 0,
+    "housing": 50, "power": -5, "upkeep": { "credits": 0.3 },
+    "upgradesTo": "arcology",
+    "visual": { "color": "#d8b886", "height": 34 }
+  },
+  {
+    "id": "arcology", "name": "Arcology", "category": "residential",
+    "description": "A self-contained vertical city.",
+    "tier": 2, "buildable": false, "footprint": [2, 2],
+    "cost": { "credits": 600, "alloys": 120 }, "buildTime": 30, "workers": 0,
+    "housing": 120, "power": -12, "upkeep": { "credits": 0.8 },
+    "visual": { "color": "#eed9ac", "height": 60 }
+  },
+
+  {
+    "id": "hydroFarm", "name": "Hydroponic Farm", "category": "food",
+    "description": "Feeds the population.",
+    "tier": 0, "buildable": true, "footprint": [2, 2],
+    "cost": { "credits": 40, "materials": 30 }, "buildTime": 6, "workers": 4,
+    "power": -1, "produces": { "food": 2.5 },
+    "upgradesTo": "verticalFarm",
+    "visual": { "color": "#5fae6b", "height": 8 }
+  },
+  {
+    "id": "verticalFarm", "name": "Vertical Farm", "category": "food",
+    "description": "Stacked, power-hungry agriculture.",
+    "tier": 1, "buildable": false, "footprint": [2, 2],
+    "cost": { "credits": 150, "materials": 80, "alloys": 10 }, "buildTime": 12, "workers": 5,
+    "power": -6, "produces": { "food": 7 },
+    "visual": { "color": "#4fc479", "height": 30 }
+  },
+
+  {
+    "id": "stripMine", "name": "Strip Mine", "category": "extraction",
+    "description": "Extracts materials. Must cover an Ore Deposit; depletes it over time.",
+    "tier": 0, "buildable": true, "footprint": [2, 2], "requiresNode": "ore",
+    "cost": { "credits": 50, "materials": 20 }, "buildTime": 6, "workers": 5,
+    "power": -1, "produces": { "materials": 3 },
+    "visual": { "color": "#8a7a6a", "height": 6 }
+  },
+  {
+    "id": "combustionPlant", "name": "Combustion Plant", "category": "power",
+    "description": "Burns materials for power.",
+    "tier": 0, "buildable": true, "footprint": [2, 2],
+    "cost": { "credits": 80, "materials": 60 }, "buildTime": 10, "workers": 3,
+    "power": 25, "consumes": { "materials": 0.3 }, "upkeep": { "credits": 0.2 },
+    "visual": { "color": "#6b6b73", "height": 22 }
+  },
+  {
+    "id": "commerceHub", "name": "Commerce Hub", "category": "commerce",
+    "description": "Generates credits from trade and services.",
+    "tier": 0, "buildable": true, "footprint": [2, 2],
+    "cost": { "credits": 100, "materials": 50 }, "buildTime": 10, "workers": 5,
+    "power": -3, "produces": { "credits": 3 },
+    "visual": { "color": "#e0c050", "height": 20 }
+  },
+  {
+    "id": "depot", "name": "Logistics Depot", "category": "logistics",
+    "description": "Raises storage capacity for all capped resources.",
+    "tier": 0, "buildable": true, "footprint": [2, 2],
+    "cost": { "credits": 60, "materials": 60 }, "buildTime": 8, "workers": 1,
+    "storage": 400,
+    "visual": { "color": "#a08060", "height": 12 }
+  },
+  {
+    "id": "researchLab", "name": "Research Lab", "category": "research",
+    "description": "Produces research toward the next tech tier.",
+    "tier": 0, "buildable": true, "footprint": [2, 2],
+    "cost": { "credits": 120, "materials": 60 }, "buildTime": 12, "workers": 4,
+    "power": -4, "produces": { "research": 1 },
+    "visual": { "color": "#5fb0d0", "height": 16 }
+  },
+
+  {
+    "id": "foundry", "name": "Alloy Foundry", "category": "industry",
+    "description": "Refines materials into alloys.",
+    "tier": 1, "buildable": true, "footprint": [3, 2],
+    "cost": { "credits": 200, "materials": 150 }, "buildTime": 15, "workers": 6,
+    "power": -8, "consumes": { "materials": 2 }, "produces": { "alloys": 1 },
+    "visual": { "color": "#9aa8b8", "height": 24 }
+  },
+  {
+    "id": "geothermalPlant", "name": "Geothermal Plant", "category": "power",
+    "description": "Clean, abundant power. Must cover a Geothermal Vent.",
+    "tier": 1, "buildable": true, "footprint": [2, 2], "requiresNode": "geothermal",
+    "cost": { "credits": 250, "materials": 120 }, "buildTime": 15, "workers": 2,
+    "power": 70,
+    "visual": { "color": "#d0704a", "height": 20 }
+  },
+  {
+    "id": "rareEarthExtractor", "name": "Rare Earth Extractor", "category": "extraction",
+    "description": "Must cover a Rare Earth Seam.",
+    "tier": 1, "buildable": true, "footprint": [2, 2], "requiresNode": "rareEarth",
+    "cost": { "credits": 200, "materials": 100 }, "buildTime": 12, "workers": 4,
+    "power": -5, "produces": { "rareEarths": 0.8 },
+    "visual": { "color": "#b070c0", "height": 14 }
+  },
+  {
+    "id": "dataCenter", "name": "Data Center", "category": "research",
+    "description": "High-throughput research. Consumes rare earths.",
+    "tier": 1, "buildable": true, "footprint": [2, 2],
+    "cost": { "credits": 300, "materials": 100, "alloys": 30 }, "buildTime": 18, "workers": 4,
+    "power": -15, "consumes": { "rareEarths": 0.2 }, "produces": { "research": 4 },
+    "visual": { "color": "#40d0e0", "height": 26 }
+  },
+
+  {
+    "id": "fusionReactor", "name": "Fusion Reactor", "category": "power",
+    "description": "Enormous power output. Consumes rare earths.",
+    "tier": 2, "buildable": true, "maxCount": 2, "footprint": [3, 3],
+    "cost": { "credits": 1500, "alloys": 300, "rareEarths": 100 }, "buildTime": 40, "workers": 8,
+    "power": 300, "consumes": { "rareEarths": 0.3 },
+    "visual": { "color": "#80f0ff", "height": 40 }
+  },
+  {
+    "id": "autoFactory", "name": "Automated Factory", "category": "industry",
+    "description": "Few workers, lots of power, lots of alloys.",
+    "tier": 2, "buildable": true, "footprint": [3, 3],
+    "cost": { "credits": 800, "alloys": 150 }, "buildTime": 25, "workers": 3,
+    "power": -40, "consumes": { "materials": 4 }, "produces": { "alloys": 4 },
+    "visual": { "color": "#c0c8d8", "height": 30 }
+  }
+]

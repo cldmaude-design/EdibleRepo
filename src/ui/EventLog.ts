@@ -1,0 +1,34 @@
+/** Bottom-right message feed driven by simulation events. */
+import type { Game } from '../core/Game';
+
+const MAX_ENTRIES = 6;
+const LIFETIME_MS = 6000;
+
+export class EventLog {
+  private readonly el = document.getElementById('log')!;
+
+  constructor(game: Game) {
+    const { events, config } = game;
+    const name = (id: string) => config.buildingById.get(id)?.name ?? id;
+    events.on('constructionCompleted', ({ building }) => this.push(`${name(building.defId)} completed`));
+    events.on('upgradeCompleted', ({ building }) => this.push(`Upgraded to ${name(building.defId)}`));
+    events.on('researchStarted', ({ tier }) => this.push(`Researching ${config.tiers[tier].name}…`));
+    events.on('tierAdvanced', ({ tier }) => this.push(`🎉 Entered the ${config.tiers[tier].name}! Territory expanded.`));
+    events.on('nodeDepleted', ({ type }) => this.push(`A ${config.nodeTypeById.get(type)?.name ?? type} tile was exhausted`, 'warn'));
+    events.on('notice', ({ level, message }) => this.push(message, level));
+  }
+
+  push(message: string, level: 'info' | 'warn' = 'info'): void {
+    // Collapse repeats (e.g. spamming an invalid click).
+    const last = this.el.lastElementChild as HTMLElement | null;
+    if (last?.dataset.msg === message) last.remove();
+    const div = document.createElement('div');
+    div.className = `entry ${level}`;
+    div.dataset.msg = message;
+    div.textContent = message;
+    this.el.appendChild(div);
+    while (this.el.children.length > MAX_ENTRIES) this.el.firstElementChild!.remove();
+    setTimeout(() => { div.style.opacity = '0'; }, LIFETIME_MS);
+    setTimeout(() => div.remove(), LIFETIME_MS + 700);
+  }
+}

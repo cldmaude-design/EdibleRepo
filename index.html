@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>City-State: Phase 1 Prototype</title>
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <header id="topbar">
+      <div id="resources"></div>
+      <div id="vitals"></div>
+      <div id="time"></div>
+    </header>
+    <aside id="left" class="panel">
+      <h2>Build</h2>
+      <div id="palette"></div>
+    </aside>
+    <aside id="right">
+      <section id="tech" class="panel"></section>
+      <section id="inspector" class="panel"></section>
+    </aside>
+    <section id="debug" class="panel hidden"></section>
+    <div id="log"></div>
+    <div id="tooltip" class="hidden"></div>
+    <div id="cursorHint" class="hidden"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

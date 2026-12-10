@@ -1,0 +1,8 @@
+[
+  { "id": "credits",    "name": "Credits",     "icon": "¤", "color": "#f5d76e", "capped": false, "start": 1000 },
+  { "id": "materials",  "name": "Materials",   "icon": "▣", "color": "#c4b29c", "capped": true,  "start": 300 },
+  { "id": "food",       "name": "Food",        "icon": "✿", "color": "#7bd389", "capped": true,  "start": 200 },
+  { "id": "alloys",     "name": "Alloys",      "icon": "◆", "color": "#8fb8de", "capped": true,  "start": 0 },
+  { "id": "rareEarths", "name": "Rare Earths", "icon": "✦", "color": "#d68fde", "capped": true,  "start": 0 },
+  { "id": "research",   "name": "Research",    "icon": "⌬", "color": "#6ee7f5", "capped": false, "start": 0 }
+]

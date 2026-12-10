@@ -1,0 +1,32 @@
+{
+  "width": 64,
+  "height": 64,
+  "seed": 1337,
+  "coreBuilding": "cityCore",
+  "noiseScale": 9,
+  "waterLevel": 0.3,
+  "mountainLevel": 0.74,
+  "clearRadiusAroundCore": 5,
+  "terrains": [
+    { "id": "ground",   "name": "Plains",    "color": "#56794a", "buildable": true },
+    { "id": "water",    "name": "Water",     "color": "#2c5a86", "buildable": false },
+    { "id": "mountain", "name": "Highlands", "color": "#77705f", "buildable": false }
+  ],
+  "nodeTypes": [
+    {
+      "id": "ore", "name": "Ore Deposit", "color": "#d08a4a", "depletes": true,
+      "amount": [1500, 3000], "clusters": 9, "clusterSize": [4, 7],
+      "nearCore": 2, "nearCoreRadius": [5, 9]
+    },
+    {
+      "id": "geothermal", "name": "Geothermal Vent", "color": "#ff5a36", "depletes": false,
+      "amount": [1, 1], "clusters": 5, "clusterSize": [2, 4],
+      "nearCore": 1, "nearCoreRadius": [10, 14]
+    },
+    {
+      "id": "rareEarth", "name": "Rare Earth Seam", "color": "#c070f0", "depletes": true,
+      "amount": [800, 1600], "clusters": 5, "clusterSize": [3, 5],
+      "nearCore": 1, "nearCoreRadius": [10, 15]
+    }
+  ]
+}
