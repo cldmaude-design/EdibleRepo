@@ -31,7 +31,20 @@ export type BuildingCategory =
   | 'industry'
   | 'commerce'
   | 'research'
-  | 'logistics';
+  | 'logistics'
+  | 'military'
+  | 'landmark';
+
+/** Lasting modifiers from houses, landmarks, legacies, crowns and crises. */
+export interface Bonus {
+  /** Output multipliers per resource, e.g. { food: 0.2 } = +20%. */
+  prod?: ResourceAmounts;
+  strength?: number;
+  growth?: number;
+  build?: number;
+  trade?: number;
+  defense?: number;
+}
 
 export interface BuildingDef {
   id: string;
@@ -70,6 +83,13 @@ export interface BuildingDef {
   /** Footprint must cover at least one tile with this node type. */
   requiresNode?: string;
   upgradesTo?: string;
+  /** Only this house may build it. */
+  house?: string;
+  /** Landmark: completing it advances the owner to this age. */
+  landmark?: number;
+  defense?: number;
+  troopCap?: number;
+  bonus?: Bonus;
 
   /** Rendering hints only; the simulation ignores these. */
   visual: { color: string; height: number };
@@ -130,6 +150,8 @@ export interface MapOptions {
   highlands: number;
   /** Key into MapConfig.abundance. */
   resources: string;
+  /** Index into factions.json: the house the player leads. */
+  house: number;
 }
 
 export interface MapConfig {
@@ -153,8 +175,17 @@ export interface MapConfig {
 
 /** A city-state's identity. Index 0 is the player; the rest are rivals. */
 export interface FactionDef {
+  id: string;
   name: string;
   color: string;
+  motto: string;
+  trait: string;
+  bonus: Bonus;
+  unique: string;
+  /** Starting attitude toward others: + friendly, - hostile. */
+  temper: number;
+  crest: { field: string; charge: string; pattern: string; symbol: string };
+  lord: { skin: string; hair: string; beard: boolean };
 }
 
 export interface Rules {

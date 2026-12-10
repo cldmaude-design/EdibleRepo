@@ -1,6 +1,8 @@
 /** Top bar: resources, population/workforce/power vitals, and time controls. */
 import type { Game } from '../core/Game';
-import { fmt, fmtRate, fmtTime, setHtml } from './format';
+import { fmt, fmtRate, setHtml } from './format';
+import { CROWN_INFO } from '../realm/Realm';
+import { CROWNS, dayFraction, seasonOf } from '../realm/RealmState';
 
 export const SPEEDS = [1, 2, 4, 8];
 
@@ -64,7 +66,11 @@ export class Hud {
       </div>
       <div class="res" title="Current age">
         <span class="amt" style="color:${me.color}">🏰 ${config.tiers[me.tier].name}</span>
-        <span class="rate muted">age ${me.tier + 1}/${config.tiers.length} · ${state.factions.length - 1} rival${state.factions.length === 2 ? '' : 's'}</span>
+        <span class="rate muted">age ${me.tier + 1}/${config.tiers.length} · ⚔ ${fmt(me.troops)} troops</span>
+      </div>
+      <div class="res crowns" title="Crowns: who holds Gold, Sword and Faith">
+        <span class="amt">${CROWNS.map((c) => { const h = state.realm.crowns[c]; return `<span style="color:${h >= 0 ? state.factions[h].color : '#6b5a44'}">${CROWN_INFO[c].icon}</span>`; }).join(' ')}</span>
+        <span class="rate muted">${CROWNS.filter((c) => state.realm.crowns[c] === me.id).length}/3 yours</span>
       </div>`);
 
     setHtml(this.controlsEl, `
@@ -72,6 +78,8 @@ export class Hud {
       ${SPEEDS.map((s, i) => `<button data-speed="${s}" class="${!loop.paused && loop.speed === s ? 'active' : ''}" title="Speed ${s}x (${i + 1})">${s}×</button>`).join('')}
       <button data-action="step" title="Advance one tick">⏭</button>
       <button data-action="newgame" title="New game (N)">New game</button>`);
-    this.clockEl.textContent = fmtTime(state.time);
+    const s = seasonOf(state.time), dayF = dayFraction(state.time);
+    const sky = dayF > 0.27 && dayF < 0.73 ? '☀' : '☾';
+    this.clockEl.textContent = `${sky} ${s.name}, year ${s.year}`;
   }
 }

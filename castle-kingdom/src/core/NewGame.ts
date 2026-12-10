@@ -13,26 +13,37 @@ import { normalizeMapOptions } from '../world/MapOptions';
 import { createBuilding } from '../world/Placement';
 import { EventBus } from './EventBus';
 import { emptyDerived, type FactionState, type GameState, SAVE_VERSION } from './GameState';
+import { emptyMods } from '../realm/Realm';
+import { createRealm } from '../realm/RealmState';
 
 export function createNewGame(config: GameConfig, partialOptions: Partial<MapOptions> = {}): GameState {
   const options = normalizeMapOptions(config, partialOptions);
   const { map, cores } = generateMap(config, options);
 
+  // The player's chosen house first, then the others in order.
+  const houseOrder = [options.house, ...config.factions.map((_, i) => i).filter((i) => i !== options.house)];
   const factions: FactionState[] = cores.map((core, id) => {
     const resources: Record<string, number> = {};
     for (const r of config.resources) resources[r.id] = r.start ?? 0;
-    const def = config.factions[id];
+    const def = config.factions[houseOrder[id]];
     return {
       id,
       name: def.name,
       color: def.color,
-      controller: id === 0 ? 'player' : 'idle',
+      controller: id === 0 ? 'player' : 'ai',
       core,
       resources,
       population: config.rules.startPopulation,
       tier: 0,
       research: null,
       derived: emptyDerived(),
+      house: def.id,
+      mods: emptyMods(),
+      troops: 4,
+      conqueredBy: null,
+      stats: { earned: {}, ageEarned: {}, battlesWon: 0, ageBattlesWon: 0, battlesLost: 0, peakPopulation: 0 },
+      legacy: { progress: { economic: 0, military: 0, science: 0, culture: 0 }, total: 0, points: 0, chosen: [] },
+      ageStart: 0,
     };
   });
 
@@ -47,6 +58,7 @@ export function createNewGame(config: GameConfig, partialOptions: Partial<MapOpt
     factions,
     playerId: 0,
     debug: { instantBuild: false },
+    realm: createRealm(factions.length, factions.map((f) => config.factions.find((h) => h.id === f.house)!.temper)),
   };
 
   const coreDef = getBuildingDef(config, config.map.coreBuilding);

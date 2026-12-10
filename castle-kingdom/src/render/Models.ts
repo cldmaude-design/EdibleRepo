@@ -23,14 +23,24 @@ export function makeKit() {
     yellow: M({ color: '#e0b43c', side: THREE.DoubleSide }), green: M({ color: '#4c8a4a', side: THREE.DoubleSide }),
     hay: M({ color: '#d8b65a' }), glow: M({ color: '#ffb347', emissive: '#ff7a1a', emissiveIntensity: 1.2 }),
     window: M({ color: '#2e2a26', emissive: '#ffb050', emissiveIntensity: 0.15 }),
+    slate: M({ map: tx.roof, color: '#7f93a8' }),
+    gold: M({ color: '#e0b43c', metalness: 0.6, roughness: 0.35 }),
+    tent: M({ color: '#8a7a5c', side: THREE.DoubleSide }),
+    glass: M({ color: '#3a5a9a', emissive: '#6a8ad0', emissiveIntensity: 0.4 }),
   };
   return { tx, mat };
 }
 
 const TEX = 1.3; // texture repeats per world unit
 
-export function buildModel(kit: Kit, defId: string, w: number, h: number, tint?: string) {
-  const m = kit.mat;
+export interface ModelOpts { tint?: string; age?: number; walls?: boolean[] }
+
+export function buildModel(kit: Kit, defId: string, w: number, h: number, opts: ModelOpts = {}) {
+  const tint = opts.tint, age = opts.age ?? 0;
+  // Architecture matures with the age: thatch -> clay tiles -> slate and stone.
+  const m = { ...kit.mat };
+  if (age >= 1) { m.thatch = kit.mat.roof; }
+  if (age >= 2) { m.roof = kit.mat.slate; m.thatch = kit.mat.slate; m.plaster = kit.mat.stone; }
   const banner = tint ? new THREE.MeshStandardMaterial({ color: tint, roughness: 0.8, side: THREE.DoubleSide }) : m.red;
   const g = new THREE.Group();
   const anim: { spin: any[]; flags: any[]; glow: any[] } = { spin: [], flags: [], glow: [] };
@@ -253,6 +263,118 @@ export function buildModel(kit: Kit, defId: string, w: number, h: number, tint?:
       flag(1.2, 0.0, 0.9, m.yellow, 0.4);
       break;
     }
+    case 'greatGranary': {
+      box(1.85, 0.08, 0.7, m.field, 0, 0, 0.55).castShadow = false;
+      box(1.3, 1.0, 0.9, m.wood, -0.25, 0, -0.35);
+      gable(1.45, 0.6, 1.1, m.thatch, -0.25, 1.0, -0.35);
+      for (const x of [0.6, 0.85]) { cyl(0.16, 0.18, 1.2, m.stone, x, 0, -0.5, 10); cone(0.22, 0.3, m.roof, x, 1.2, -0.5, 10); }
+      for (let i = 0; i < 3; i++) cyl(0.12, 0.12, 0.2, m.hay, -0.6 + i * 0.3, 0.08, 0.55, 8).rotation.z = Math.PI / 2;
+      break;
+    }
+    case 'warCamp': case 'barracks': {
+      pad(m.dirt, 0.02);
+      box(1.4, 0.75, 0.7, defId === 'warCamp' ? m.woodDark : m.stone, -0.2, 0, -0.5);
+      gable(1.5, 0.45, 0.9, m.roof, -0.2, 0.75, -0.5);
+      for (let i = 0; i < 3; i++) { const t = cone(0.22, 0.45, m.tent, -0.6 + i * 0.45, 0, 0.45, 4); t.rotation.y = Math.PI / 4; }
+      box(0.06, 0.9, 0.06, m.wood, 0.75, 0, 0.2); box(0.5, 0.05, 0.05, m.wood, 0.75, 0.75, 0.2);
+      box(0.05, 0.3, 0.12, m.hay, 0.75, 0.4, 0.2);
+      for (let i = 0; i < 3; i++) box(0.04, 0.5, 0.04, m.iron, 0.4 + i * 0.12, 0, 0.75);
+      flag(0.85, 0.3, -0.7, tint ? new THREE.MeshStandardMaterial({ color: tint, side: THREE.DoubleSide }) : m.red, 0.4);
+      break;
+    }
+    case 'masonsLodge': {
+      pad(m.dirt, 0.02);
+      box(1.2, 0.8, 0.8, m.stone, -0.25, 0, -0.35);
+      gable(1.3, 0.5, 1.0, m.roof, -0.25, 0.8, -0.35);
+      for (let i = 0; i < 6; i++) box(0.3, 0.2, 0.2, m.stone, 0.45 + (i % 2) * 0.32, Math.floor(i / 2) * 0.2, 0.55, 0);
+      box(0.6, 0.35, 0.4, m.stoneDark, -0.5, 0, 0.55);
+      break;
+    }
+    case 'countingHouse': {
+      pad(m.path);
+      box(1.4, 1.3, 1.0, m.stone, 0, 0, -0.1);
+      gable(1.5, 0.6, 1.2, m.slate, 0, 1.3, -0.1);
+      for (const x of [-0.45, 0, 0.45]) { win(x, 0.35, 0.41, 0, 0.18, 0.35); win(x, 0.9, 0.41, 0, 0.16, 0.25); }
+      add(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 12), m.gold), 0, 1.55, 0.52).rotation.x = Math.PI / 2;
+      for (let i = 0; i < 3; i++) cyl(0.1, 0.1, 0.12 + i * 0.06, m.gold, -0.6 + i * 0.12, 0, 0.75, 8);
+      break;
+    }
+    case 'abbey': {
+      pad(m.path);
+      box(1.5, 0.9, 0.8, m.stone, -0.15, 0, 0.2);
+      gable(1.6, 0.6, 1.0, m.slate, -0.15, 0.9, 0.2);
+      box(0.45, 1.9, 0.45, m.stone, 0.65, 0, -0.55);
+      cone(0.38, 0.7, m.slate, 0.65, 1.9, -0.55, 4).rotation.y = Math.PI / 4;
+      for (const x of [-0.6, -0.15, 0.3]) win(x, 0.35, 0.61, 0, 0.14, 0.32);
+      box(0.6, 0.06, 0.5, m.field, -0.5, 0, -0.55).castShadow = false;
+      break;
+    }
+    case 'watchtower': {
+      box(0.55, 1.8, 0.55, m.stone, 0, 0, 0);
+      box(0.7, 0.12, 0.7, m.stoneDark, 0, 1.8, 0);
+      for (const [x, z] of [[-0.28, -0.28], [0.28, -0.28], [-0.28, 0.28], [0.28, 0.28]]) box(0.14, 0.22, 0.14, m.stone, x, 1.92, z);
+      cone(0.45, 0.5, m.roof, 0, 2.15, 0, 4).rotation.y = Math.PI / 4;
+      win(0, 1.2, 0.28, 0, 0.12, 0.2);
+      break;
+    }
+    case 'stoneWall': {
+      const wl = opts.walls ?? [false, false, false, false];
+      cyl(0.22, 0.24, 1.05, m.stone, 0, 0, 0, 8);
+      // [north, east, south, west] neighbours: run a wall section toward each.
+      const dirs: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+      dirs.forEach(([dx, dz], i) => {
+        if (!wl[i]) return;
+        box(dx ? 0.5 : 0.3, 0.9, dz ? 0.5 : 0.3, m.stone, dx * 0.25, 0, dz * 0.25);
+        box(dx ? 0.14 : 0.3, 0.16, dz ? 0.14 : 0.3, m.stone, dx * 0.38, 0.9, dz * 0.38);
+      });
+      if (!wl.some(Boolean)) box(0.5, 0.9, 0.3, m.stone, 0, 0, 0);
+      break;
+    }
+    case 'cathedral': {
+      pad(m.path);
+      box(1.3, 1.6, 2.4, m.stone, 0, 0, 0.1);
+      gable(2.4, 0.9, 1.5, m.slate, 0, 1.6, 0.1, Math.PI / 2);
+      box(2.4, 1.1, 0.8, m.stone, 0, 0, -0.3);
+      gable(2.5, 0.7, 1.0, m.slate, 0, 1.1, -0.3);
+      for (const s of [-1, 1]) { box(0.5, 2.6, 0.5, m.stone, s * 0.45, 0, 1.15); cone(0.36, 1.0, m.slate, s * 0.45, 2.6, 1.15, 4).rotation.y = Math.PI / 4; }
+      const rose = add(new THREE.Mesh(new THREE.CircleGeometry(0.28, 12), m.glass), 0, 1.3, 1.31);
+      rose.castShadow = false;
+      win(0, 0.3, 1.31, 0, 0.35, 0.6);
+      for (const z of [-0.6, 0.1, 0.8]) for (const s of [-1, 1]) win(s * 0.66, 0.6, z, Math.PI / 2, 0.14, 0.5);
+      break;
+    }
+    case 'greatKeep': {
+      pad(m.dirt);
+      box(1.8, 2.6, 1.8, m.stone, 0, 0, 0);
+      box(2.0, 0.2, 2.0, m.stoneDark, 0, 2.6, 0);
+      for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { box(0.22, 0.3, 0.22, m.stone, -0.8 + i * 0.4, 2.8, s * 0.9); box(0.22, 0.3, 0.22, m.stone, s * 0.9, 2.8, -0.8 + i * 0.4); }
+      for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { cyl(0.32, 0.34, 3.1, m.stone, x * 0.95, 0, z * 0.95, 10); cone(0.42, 0.7, m.roof, x * 0.95, 3.1, z * 0.95, 10); }
+      box(0.45, 0.7, 0.06, m.wood, 0, 0, 0.92);
+      for (const y of [1.0, 1.8]) for (const x of [-0.45, 0.45]) win(x, y, 0.92, 0, 0.14, 0.3);
+      flag(0, 3.0, 0, tint ? new THREE.MeshStandardMaterial({ color: tint, side: THREE.DoubleSide }) : m.red, 0.7);
+      break;
+    }
+    case 'royalExchange': {
+      pad(m.path);
+      box(2.4, 1.4, 1.6, m.stone, 0, 0, -0.3);
+      gable(2.5, 0.6, 1.8, m.slate, 0, 1.4, -0.3);
+      for (let i = 0; i < 6; i++) cyl(0.08, 0.08, 1.2, m.stone, -1.0 + i * 0.4, 0, 0.7, 8);
+      box(2.4, 0.2, 0.5, m.stone, 0, 1.2, 0.7);
+      add(new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), m.gold), 0, 2.0, -0.3);
+      for (let i = 0; i < 4; i++) cyl(0.12, 0.12, 0.15 + (i % 2) * 0.1, m.gold, -1.1 + i * 0.25, 0, 1.2, 8);
+      break;
+    }
+    case 'university': {
+      pad(m.path);
+      box(2.6, 1.3, 0.9, m.stone, 0, 0, -0.8);
+      gable(2.7, 0.6, 1.1, m.slate, 0, 1.3, -0.8);
+      for (const s of [-1, 1]) { box(0.8, 1.3, 1.6, m.stone, s * 0.9, 0, 0.35); gable(1.8, 0.55, 1.0, m.slate, s * 0.9, 1.3, 0.35, Math.PI / 2); }
+      box(0.5, 2.4, 0.5, m.stone, 0, 0, -0.8); cone(0.42, 0.9, m.slate, 0, 2.4, -0.8, 8);
+      add(new THREE.Mesh(new THREE.CircleGeometry(0.15, 12), m.gold), 0, 1.9, -0.54);
+      box(0.9, 0.04, 0.9, m.field, 0, 0, 0.6).castShadow = false;
+      for (const x of [-1.0, -0.6, 0.6, 1.0]) win(x, 0.5, -0.34, 0, 0.14, 0.35);
+      break;
+    }
     default: box(w * 0.8, 0.8, h * 0.8, m.stone, 0, 0, 0);
   }
   return { group: g, anim };
@@ -305,7 +427,8 @@ export function buildModel(kit: Kit, defId: string, w: number, h: number, tint?:
     for (let i = 0; i < 5; i++) { const z = -7 + i * 1.25; mer(-4.1, 9.15, z, Math.PI / 2); mer(4.1, 9.15, z, Math.PI / 2); }
     B(1.8, 2.6, 0.3, m.wood, 0, 0, -1.4);
     for (const x of [-2.6, 2.6]) for (const y of [4, 6.5]) into(win(x, y, -1.42, 0, 0.6, 1));
-    tower(3.3, -6.6, 1.6, 14, banner);
+    tower(3.3, -6.6, 1.6, age >= 2 ? 18 : 14, banner);
+    if (age >= 1) for (const [x, z] of [[-H, H], [H, H]]) { const before = g.children.length; flag(x, 8 + 2.1 * 1.9 + 0.2, z, banner, 1.6); for (const c of g.children.slice(before)) into(c); }
     // courtyard
     into(cyl(1, 1, 1, m.stoneDark, -5, 0, 4, 12));
     for (let i = 0; i < 3; i++) into(cyl(0.5, 0.5, 0.9, m.hay, 6.5 + i * 1.1, 0, -1, 10)).rotation.z = Math.PI / 2;

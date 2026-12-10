@@ -7,7 +7,7 @@ import type { UiState } from './UiState';
 
 const CATEGORY_LABEL: Partial<Record<BuildingCategory, string>> = {
   residential: 'Housing', food: 'Food', extraction: 'Mining', power: 'Water',
-  industry: 'Crafts', commerce: 'Trade', research: 'Learning', logistics: 'Storage',
+  industry: 'Crafts', commerce: 'Trade', research: 'Learning', logistics: 'Storage', military: 'Military', landmark: 'Landmarks (age up)',
 };
 
 export class BuildPalette {
@@ -52,11 +52,13 @@ export class BuildPalette {
     const groups = new Map<string, string[]>();
     for (const def of config.buildings) {
       if (!def.buildable) continue;
+      if (def.house && def.house !== this.game.player.house) continue;
+      if (def.landmark !== undefined && def.landmark !== this.game.player.tier + 1) continue;
       const locked = def.tier > me.tier;
       const active = this.ui.tool.kind === 'build' && this.ui.tool.defId === def.id;
       const cls = ['build-btn', active ? 'active' : '', !locked && !canAfford(me.resources, def.cost) ? 'unaffordable' : ''].join(' ');
       const html = `<button class="${cls}" data-def="${def.id}" ${locked ? 'disabled' : ''}>
-          <span><span class="swatch" style="background:${def.visual.color}"></span>${escapeHtml(def.name)}</span>
+          <span><span class="swatch" style="background:${def.visual.color}"></span>${escapeHtml(def.name)}${def.house ? ' <span class="star" title="Your house only">★</span>' : ''}</span>
           ${locked ? `<span class="lock">T${def.tier + 1}</span>` : ''}
         </button>`;
       const label = CATEGORY_LABEL[def.category] ?? def.category;

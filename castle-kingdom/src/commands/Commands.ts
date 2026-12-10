@@ -10,6 +10,9 @@ import type { SimContext } from '../core/SimContext';
 import { completeConstruction } from '../systems/ConstructionSystem';
 import { isSite } from '../systems/helpers';
 import { advanceTier } from '../systems/TechSystem';
+import { diplomacyAction } from '../realm/Diplomacy';
+import { LEGACIES, resolveCrisis } from '../realm/Realm';
+import { march, recall, trainTroops } from '../realm/War';
 import { type Check, checkPlacement, createBuilding, removeBuilding, resourceNames } from '../world/Placement';
 
 export type Command =
@@ -18,6 +21,13 @@ export type Command =
   | { type: 'demolishBuilding'; buildingId: number }
   | { type: 'toggleBuilding'; buildingId: number }
   | { type: 'startResearch' }
+  | { type: 'trainTroops'; count: number }
+  | { type: 'march'; target: number; count: number }
+  | { type: 'attackCamp'; camp: number; count: number }
+  | { type: 'recallArmies' }
+  | { type: 'diplomacy'; to: number; action: string; offerId?: number; accept?: boolean }
+  | { type: 'chooseLegacy'; id: string }
+  | { type: 'crisisChoice'; option: string }
   // Debug-only commands (kept here so they also go through the validated path).
   | { type: 'debugAddResources'; amount: number }
   | { type: 'debugCompleteConstruction' }
@@ -121,6 +131,38 @@ export function executeCommand(state: GameState, ctx: SimContext, factionId: num
       events.emit('researchStarted', { factionId, tier: next.index });
       if (next.researchTime <= 0 || state.debug.instantBuild) advanceTier(faction, ctx, next.index);
       return { ok: true };
+    }
+
+    case 'trainTroops': {
+      const why = trainTroops(state, ctx, faction, cmd.count);
+      return why ? fail(why) : { ok: true };
+    }
+    case 'march': {
+      const why = march(state, faction, { kind: 'castle', faction: cmd.target }, cmd.count);
+      return why ? fail(why) : { ok: true };
+    }
+    case 'attackCamp': {
+      const why = march(state, faction, { kind: 'camp', camp: cmd.camp }, cmd.count);
+      return why ? fail(why) : { ok: true };
+    }
+    case 'recallArmies':
+      recall(state, factionId);
+      return { ok: true };
+    case 'diplomacy': {
+      const why = diplomacyAction(state, ctx, factionId, cmd.to, cmd.action, cmd.offerId, cmd.accept);
+      return why ? fail(why) : { ok: true };
+    }
+    case 'chooseLegacy': {
+      if (faction.legacy.points < 1) return fail('No legacy points to spend');
+      if (!LEGACIES.some((l) => l.id === cmd.id) || faction.legacy.chosen.includes(cmd.id)) return fail('Not available');
+      faction.legacy.chosen.push(cmd.id);
+      faction.legacy.points--;
+      if (faction.legacy.points < 1 || faction.legacy.chosen.length >= LEGACIES.length) state.realm.pendingLegacy = false;
+      return { ok: true };
+    }
+    case 'crisisChoice': {
+      const why = resolveCrisis(state, ctx, factionId, cmd.option);
+      return why ? fail(why) : { ok: true };
     }
 
     case 'debugAddResources': {

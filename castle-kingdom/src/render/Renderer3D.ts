@@ -8,6 +8,8 @@ import { territoryOwner } from '../world/Placement';
 import { efficiencyColor, hash2 } from './color';
 import { buildModel, makeKit, type Kit } from './Models';
 import { boxUV } from './Textures';
+import { crest } from './Heraldry';
+import { Life } from './Life';
 import type { ViewModel } from './Renderer';
 declare const THREE: any;
 
@@ -55,6 +57,8 @@ export class Renderer3D {
   private readonly select: any;
   private readonly overlayDiscs = new THREE.Group();
   private readonly sun: any;
+  private readonly hemi: any;
+  private readonly life: Life;
   private readonly water: any;
   private readonly ghostOk: any;
   private readonly ghostBad: any;
@@ -72,7 +76,8 @@ export class Renderer3D {
     const S = this.scene;
     S.background = new THREE.Color('#a9cfe8');
     S.fog = new THREE.Fog('#a9cfe8', 90, 220);
-    S.add(new THREE.HemisphereLight('#d6ecff', '#5a6b3a', 0.6));
+    this.hemi = new THREE.HemisphereLight('#d6ecff', '#5a6b3a', 0.6);
+    S.add(this.hemi);
     const sun = new THREE.DirectionalLight('#fff1d6', 2.1);
     sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
     Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 260 });
@@ -90,6 +95,7 @@ export class Renderer3D {
     this.select.visible = false; S.add(this.select);
     this.ghostOk = new THREE.MeshStandardMaterial({ color: '#7dffa0', transparent: true, opacity: 0.55, emissive: '#1a6b30', depthWrite: false });
     this.ghostBad = new THREE.MeshStandardMaterial({ color: '#ff6060', transparent: true, opacity: 0.55, emissive: '#6b1a1a', depthWrite: false });
+    this.life = new Life(S, this.kit, config, (x) => this.wx(x), (y) => this.wz(y));
     this.resize();
   }
 
@@ -290,7 +296,9 @@ export class Renderer3D {
   // ----------------------------------------------------------- buildings
   private entryFor(b: Building, state: GameState): Entry {
     const showDef = b.phase === 'upgrading' ? b.defId : b.defId;
-    const key = `${showDef}:${b.x},${b.y}:${state.map.seed}:${state.map.width}:${b.owner}:${state.playerId}`;
+    const faction = state.factions[b.owner];
+    const walls = b.defId === 'stoneWall' ? this.wallSides(state, b) : undefined;
+    const key = `${showDef}:${b.x},${b.y}:${state.map.seed}:${state.map.width}:${b.owner}:${state.playerId}:${faction?.tier}:${walls?.join('')}`;
     let e = this.entries.get(b.id);
     if (e && e.key === key) return e;
     if (e) this.scene.remove(e.root);
@@ -298,12 +306,11 @@ export class Renderer3D {
     const [w, h] = def.footprint;
     const root = new THREE.Group();
     root.position.set(this.wx(b.x + w / 2), 0, this.wz(b.y + h / 2));
-    const faction = state.factions[b.owner];
-    const { group, anim } = buildModel(this.kit, showDef, w, h, faction?.color);
+    const { group, anim } = buildModel(this.kit, showDef, w, h, { tint: faction?.color, age: faction?.tier ?? 0, walls });
     root.add(group);
     if (faction && b.owner !== state.playerId) root.add(this.ring(w, h, faction.color));
     if (faction && def.category === 'core') {
-      const lbl = this.label(b.owner === state.playerId ? `${faction.name} (you)` : faction.name, faction.color);
+      const lbl = this.label(b.owner === state.playerId ? `${faction.name} (you)` : faction.name, faction.color, crest(this.config.factions.find((x) => x.id === faction.house)!, 4));
       lbl.position.y = 4.4; root.add(lbl);
     }
     this.scene.add(root);
@@ -345,16 +352,29 @@ export class Renderer3D {
   }
 
   /** House name floating above a castle. */
-  private label(text: string, color: string) {
+  private label(text: string, color: string, shield?: HTMLCanvasElement) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 96;
     const g = c.getContext('2d')!;
-    g.font = '700 46px Cinzel, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const tw = Math.min(500, g.measureText(text).width + 40);
+    g.font = '700 42px Cinzel, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const tw = Math.min(500, g.measureText(text).width + 40 + (shield ? 64 : 0));
     g.fillStyle = 'rgba(36,25,16,.82)'; g.beginPath(); g.roundRect ? g.roundRect(256 - tw / 2, 10, tw, 76, 18) : g.rect(256 - tw / 2, 10, tw, 76); g.fill();
     g.strokeStyle = color; g.lineWidth = 5; g.stroke();
-    g.fillStyle = '#f3e7cf'; g.fillText(text, 256, 50);
+    g.fillStyle = '#f3e7cf'; g.fillText(text, 256 + (shield ? 30 : 0), 50);
+    if (shield) { g.imageSmoothingEnabled = false; g.drawImage(shield, 256 - tw / 2 + 14, 16, 56, 63); }
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
     s.scale.set(4.2, 0.79, 1); s.renderOrder = 12; return s;
+  }
+
+  /** Which of the 4 neighbours (N, E, S, W) are also walls of the same owner. */
+  private wallSides(state: GameState, b: Building) {
+    const W = state.map.width;
+    return [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => {
+      const x = b.x + dx, y = b.y + dy;
+      if (x < 0 || y < 0 || x >= W || y >= state.map.height) return false;
+      const id = state.map.tiles[y * W + x].buildingId;
+      const o = id !== null ? state.buildings[id] : null;
+      return !!o && o.defId === 'stoneWall' && o.owner === b.owner;
+    });
   }
 
   private bar() {
@@ -454,6 +474,7 @@ export class Renderer3D {
     this.hover.visible = !!hv && !view.ghost;
     if (hv) this.hover.position.set(this.wx(hv.x) + 0.5, 0.03, this.wz(hv.y) + 0.5);
     this.water.material.map.offset.set(this.t * 0.01, this.t * 0.006);
+    this.life.update(state, dtMs, this.sun, this.hemi, this.ground);
     this.orbit.apply();
     this.gl.render(this.scene, this.camera);
   }

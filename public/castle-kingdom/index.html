@@ -7,6 +7,7 @@
     <meta name="claude:search" content="A medieval city-builder played around 3D low-poly castles, against 1 to 4 rival houses. Place cottages, farms, quarries, wells, markets, smithies and watermills on a grid, manage gold, stone, food, iron, silver and knowledge, and advance from Village to Town to Kingdom as your lands grow. Blender-style 3D scene you can pan, rotate and zoom, similar to a colony or settlement builder." />
     <style>
 :root {
+  --ui: 1.25; /* UI scale: every panel, button and text size is multiplied by this */
   --bg: rgba(42, 30, 20, 0.9);
   --border: rgba(242, 201, 76, 0.35);
   --text: #f3e7cf;
@@ -16,7 +17,7 @@
   --bad: #ff6b6b;
   --warn: #ffc857;
   font-family: 'Alegreya Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 14px;
+  font-size: calc(14px * var(--ui));
   color: var(--text);
 }
 * { box-sizing: border-box; }
@@ -27,12 +28,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #a9cfe8; use
 .panel {
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
-  backdrop-filter: blur(6px);
+  border-radius: calc(8px * var(--ui));
+  padding: calc(10px * var(--ui)) calc(12px * var(--ui));
+  backdrop-filter: blur(calc(6px * var(--ui)));
 }
-.panel h2 { margin: 0 0 8px; font: 700 16px 'Cinzel', Georgia, serif; color: var(--accent); }
-.panel h3 { margin: 0 0 4px; font-size: 15px; }
+.panel h2 { margin: 0 0 calc(8px * var(--ui)); font: 700 calc(16px * var(--ui)) 'Cinzel', Georgia, serif; color: var(--accent); }
+.panel h3 { margin: 0 0 calc(4px * var(--ui)); font-size: calc(15px * var(--ui)); }
 .hidden { display: none !important; }
 .muted { color: var(--muted); }
 .good { color: var(--good); }
@@ -44,8 +45,8 @@ button {
   color: var(--text);
   background: rgba(242, 201, 76, 0.08);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 5px 9px;
+  border-radius: calc(6px * var(--ui));
+  padding: calc(5px * var(--ui)) calc(9px * var(--ui));
   cursor: pointer;
 }
 button:hover:not(:disabled) { background: rgba(242, 201, 76, 0.22); }
@@ -55,105 +56,172 @@ button.danger:hover:not(:disabled) { background: rgba(255, 107, 107, 0.25); }
 
 /* ---------------- top bar */
 #topbar {
-  position: fixed; top: 8px; left: 8px; right: 8px;
-  display: flex; gap: 12px; align-items: center; justify-content: space-between;
+  position: fixed; top: calc(8px * var(--ui)); left: calc(8px * var(--ui)); right: calc(8px * var(--ui));
+  display: flex; gap: calc(12px * var(--ui)); align-items: center; justify-content: space-between;
   pointer-events: none;
 }
-#topbar > div { pointer-events: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; display: flex; gap: 14px; align-items: center; }
-.res { display: flex; flex-direction: column; min-width: 74px; }
+#topbar > div { pointer-events: auto; background: var(--bg); border: 1px solid var(--border); border-radius: calc(8px * var(--ui)); padding: calc(6px * var(--ui)) calc(10px * var(--ui)); display: flex; gap: calc(14px * var(--ui)); align-items: center; }
+.res { display: flex; flex-direction: column; min-width: calc(74px * var(--ui)); }
 .res .amt { font-variant-numeric: tabular-nums; font-weight: 600; }
-.res .rate { font-size: 11px; font-variant-numeric: tabular-nums; }
-.res .icon { margin-right: 4px; }
-#time button { padding: 3px 8px; }
-#time .clock { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 70px; text-align: right; }
+.res .rate { font-size: calc(11px * var(--ui)); font-variant-numeric: tabular-nums; }
+.res .icon { margin-right: calc(4px * var(--ui)); }
+#time button { padding: calc(3px * var(--ui)) calc(8px * var(--ui)); }
+#time .clock { font-variant-numeric: tabular-nums; color: var(--muted); min-width: calc(70px * var(--ui)); text-align: right; }
 
 /* ---------------- build palette */
-#left { position: fixed; top: 74px; left: 8px; width: 210px; max-height: calc(100vh - 90px); overflow: auto; }
-.cat { margin: 8px 0 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
-.build-btn { display: flex; justify-content: space-between; width: 100%; margin-bottom: 4px; text-align: left; }
-.build-btn .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+#left { position: fixed; top: calc(74px * var(--ui)); left: calc(8px * var(--ui)); width: calc(210px * var(--ui)); max-height: calc(100vh - calc(90px * var(--ui))); overflow: auto; }
+.cat { margin: calc(8px * var(--ui)) 0 calc(4px * var(--ui)); font-size: calc(12px * var(--ui)); font-weight: 700; color: var(--muted); }
+.build-btn { display: flex; justify-content: space-between; width: 100%; margin-bottom: calc(4px * var(--ui)); text-align: left; }
+.build-btn .swatch { display: inline-block; width: calc(10px * var(--ui)); height: calc(10px * var(--ui)); border-radius: calc(2px * var(--ui)); margin-right: calc(6px * var(--ui)); }
 .build-btn.unaffordable { color: var(--muted); }
-.build-btn .lock { font-size: 10px; color: var(--warn); }
+.build-btn .lock { font-size: calc(10px * var(--ui)); color: var(--warn); }
 
 /* ---------------- right column */
-#right { position: fixed; top: 74px; right: 8px; width: 270px; display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 90px); overflow: auto; }
-.bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; margin: 6px 0; }
+#right { position: fixed; top: calc(74px * var(--ui)); right: calc(8px * var(--ui)); width: calc(270px * var(--ui)); display: flex; flex-direction: column; gap: calc(8px * var(--ui)); max-height: calc(100vh - calc(90px * var(--ui))); overflow: auto; }
+.bar { height: calc(6px * var(--ui)); background: rgba(255,255,255,0.08); border-radius: calc(3px * var(--ui)); overflow: hidden; margin: calc(6px * var(--ui)) 0; }
 .bar > div { height: 100%; background: var(--accent); }
-.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: calc(2px * var(--ui)) calc(10px * var(--ui)); margin: calc(6px * var(--ui)) 0; }
 .kv > :nth-child(odd) { color: var(--muted); }
 .kv > :nth-child(even) { text-align: right; font-variant-numeric: tabular-nums; }
-.chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
-.chip { font-size: 11px; padding: 1px 6px; border-radius: 10px; background: rgba(255, 107, 107, 0.18); color: #ffb3b3; }
-.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.cost-list { font-size: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: calc(4px * var(--ui)); margin: calc(4px * var(--ui)) 0; }
+.chip { font-size: calc(11px * var(--ui)); padding: 1px calc(6px * var(--ui)); border-radius: calc(10px * var(--ui)); background: rgba(255, 107, 107, 0.18); color: #ffb3b3; }
+.actions { display: flex; flex-wrap: wrap; gap: calc(6px * var(--ui)); margin-top: calc(8px * var(--ui)); }
+.cost-list { font-size: calc(12px * var(--ui)); }
 
 /* ---------------- debug + log */
-#debug { position: fixed; bottom: 8px; left: 226px; width: 300px; }
-#debug .actions button { font-size: 12px; }
-#log { position: fixed; bottom: 8px; right: 8px; width: 270px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
-#log .entry { background: var(--bg); border-left: 3px solid var(--accent); padding: 4px 8px; border-radius: 4px; font-size: 12px; transition: opacity 0.6s; }
+#debug { position: fixed; bottom: calc(8px * var(--ui)); left: calc(226px * var(--ui)); width: calc(300px * var(--ui)); }
+#debug .actions button { font-size: calc(12px * var(--ui)); }
+#log { position: fixed; bottom: calc(8px * var(--ui)); right: calc(8px * var(--ui)); width: calc(270px * var(--ui)); display: flex; flex-direction: column; gap: calc(4px * var(--ui)); pointer-events: none; }
+#log .entry { background: var(--bg); border-left: calc(3px * var(--ui)) solid var(--accent); padding: calc(4px * var(--ui)) calc(8px * var(--ui)); border-radius: calc(4px * var(--ui)); font-size: calc(12px * var(--ui)); transition: opacity 0.6s; }
 #log .entry.warn { border-left-color: var(--warn); }
 
 #tooltip, #cursorHint {
   position: fixed; pointer-events: none; z-index: 10;
-  background: rgba(36, 25, 16, 0.97); border: 1px solid var(--border); border-radius: 6px;
-  padding: 8px 10px; max-width: 260px; font-size: 12px;
+  background: rgba(36, 25, 16, 0.97); border: 1px solid var(--border); border-radius: calc(6px * var(--ui));
+  padding: calc(8px * var(--ui)) calc(10px * var(--ui)); max-width: calc(260px * var(--ui)); font-size: calc(12px * var(--ui));
 }
-#cursorHint { padding: 3px 7px; color: var(--bad); }
+#cursorHint { padding: calc(3px * var(--ui)) calc(7px * var(--ui)); color: var(--bad); }
 
 /* ---------------- new-game setup */
 #setup {
   position: fixed; inset: 0; z-index: 20;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(30, 20, 10, 0.55); backdrop-filter: blur(3px);
+  background: rgba(30, 20, 10, 0.55); backdrop-filter: blur(calc(3px * var(--ui)));
 }
-.setup-card { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; padding: 20px 22px; }
-.setup-card h1 { margin: 0 0 14px; font: 700 26px 'Cinzel', Georgia, serif; color: var(--accent); }
-.setup-body { display: flex; gap: 22px; flex-wrap: wrap; }
-.setup-form { flex: 1 1 300px; display: flex; flex-direction: column; gap: 6px; }
-.setup-form label { margin-top: 8px; color: var(--accent); font-size: 13px; font-weight: 700; }
-.setup-form .row { display: flex; gap: 6px; }
+.setup-card { width: min(calc(760px * var(--ui)), calc(100vw - calc(24px * var(--ui)))); max-height: calc(100vh - calc(24px * var(--ui))); overflow: auto; padding: calc(20px * var(--ui)) calc(22px * var(--ui)); }
+.setup-card h1 { margin: 0 0 calc(14px * var(--ui)); font: 700 calc(26px * var(--ui)) 'Cinzel', Georgia, serif; color: var(--accent); }
+.setup-body { display: flex; gap: calc(22px * var(--ui)); flex-wrap: wrap; }
+.setup-form { flex: 1 1 calc(300px * var(--ui)); display: flex; flex-direction: column; gap: calc(6px * var(--ui)); }
+.setup-form label { margin-top: calc(8px * var(--ui)); color: var(--accent); font-size: calc(13px * var(--ui)); font-weight: 700; }
+.setup-form .row { display: flex; gap: calc(6px * var(--ui)); }
 .setup-form input[name="seed"] {
   flex: 1; font: inherit; color: var(--text); background: rgba(255,255,255,0.05);
-  border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px;
+  border: 1px solid var(--border); border-radius: calc(6px * var(--ui)); padding: calc(5px * var(--ui)) calc(8px * var(--ui));
 }
 .setup-form input[type="range"] { width: 100%; accent-color: var(--accent); }
-.seg { display: flex; gap: 4px; flex-wrap: wrap; }
+.seg { display: flex; gap: calc(4px * var(--ui)); flex-wrap: wrap; }
 .seg button { flex: 1; }
-.setup-preview { flex: 1 1 240px; max-width: 300px; }
-.setup-preview canvas { width: 100%; height: auto; aspect-ratio: 1; border-radius: 6px; border: 1px solid var(--border); image-rendering: pixelated; display: block; }
-.setup-preview ul { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 3px; }
-.setup-preview .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
-.setup-actions { justify-content: flex-end; margin-top: 16px; }
-button.primary { background: rgba(242, 201, 76, 0.35); border-color: var(--accent); font-weight: 600; padding: 7px 14px; }
-.setup-card .hint { margin-top: 10px; font-size: 11px; }
+.setup-preview { flex: 1 1 calc(240px * var(--ui)); max-width: calc(300px * var(--ui)); }
+.setup-preview canvas { width: 100%; height: auto; aspect-ratio: 1; border-radius: calc(6px * var(--ui)); border: 1px solid var(--border); image-rendering: pixelated; display: block; }
+.setup-preview ul { list-style: none; padding: 0; margin: calc(10px * var(--ui)) 0 0; display: flex; flex-direction: column; gap: calc(3px * var(--ui)); }
+.setup-preview .dot { display: inline-block; width: calc(10px * var(--ui)); height: calc(10px * var(--ui)); border-radius: 50%; margin-right: calc(6px * var(--ui)); }
+.setup-actions { justify-content: flex-end; margin-top: calc(16px * var(--ui)); }
+button.primary { background: rgba(242, 201, 76, 0.35); border-color: var(--accent); font-weight: 600; padding: calc(7px * var(--ui)) calc(14px * var(--ui)); }
+.setup-card .hint { margin-top: calc(10px * var(--ui)); font-size: calc(11px * var(--ui)); }
 
-.panel, #topbar > div { box-shadow: 0 6px 18px rgba(30, 18, 8, 0.35); background-image: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.08)); }
-button { min-height: 32px; }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-#camctl { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; }
-#camctl button { min-width: 40px; min-height: 40px; font-size: 16px; }
+.panel, #topbar > div { box-shadow: 0 calc(6px * var(--ui)) calc(18px * var(--ui)) rgba(30, 18, 8, 0.35); background-image: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.08)); }
+button { min-height: calc(32px * var(--ui)); }
+button:focus-visible { outline: calc(2px * var(--ui)) solid var(--accent); outline-offset: 1px; }
+#camctl { position: fixed; bottom: calc(8px * var(--ui)); left: 50%; transform: translateX(-50%); display: flex; gap: calc(4px * var(--ui)); padding: calc(5px * var(--ui)); }
+#camctl button { min-width: calc(40px * var(--ui)); min-height: calc(40px * var(--ui)); font-size: calc(16px * var(--ui)); }
 #camctl .m { display: none; }
-#brand { font: 700 18px 'Cinzel', Georgia, serif; color: var(--accent); white-space: nowrap; }
+#brand { font: 700 calc(18px * var(--ui)) 'Cinzel', Georgia, serif; color: var(--accent); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 760px) {
-  #topbar { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 6px; }
-  #topbar > div { flex: none; gap: 10px; }
+  #topbar { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: calc(6px * var(--ui)); }
+  #topbar > div { flex: none; gap: calc(10px * var(--ui)); }
   #brand-wrap { display: none !important; }
   #camctl .m { display: inline-block; }
   #camctl { flex-wrap: nowrap; }
-  #camctl button { min-width: 38px; padding: 0 6px; }
+  #camctl button { min-width: calc(38px * var(--ui)); padding: 0 calc(6px * var(--ui)); }
   body.no-build #left { display: none; }
   body:not(.info-open) #right { display: none; }
-  .res { min-width: 60px; }
-  #left { top: auto; bottom: 62px; left: 8px; right: 8px; width: auto; max-height: 30vh; }
-  #palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px; }
-  #palette .cat { grid-column: 1 / -1; margin: 4px 0 0; }
-  .build-btn { margin: 0; min-height: 40px; }
-  #right { top: 78px; left: 8px; right: 8px; width: auto; max-height: calc(66vh - 150px); font-size: 13px; }
-  #log { bottom: calc(30vh + 74px); width: 220px; }
-  #debug { left: 8px; bottom: 8px; }
+  .res { min-width: calc(60px * var(--ui)); }
+  #left { top: auto; bottom: calc(62px * var(--ui)); left: calc(8px * var(--ui)); right: calc(8px * var(--ui)); width: auto; max-height: 30vh; }
+  #palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(140px * var(--ui)), 1fr)); gap: calc(4px * var(--ui)); }
+  #palette .cat { grid-column: 1 / -1; margin: calc(4px * var(--ui)) 0 0; }
+  .build-btn { margin: 0; min-height: calc(40px * var(--ui)); }
+  #right { top: calc(78px * var(--ui)); left: calc(8px * var(--ui)); right: calc(8px * var(--ui)); width: auto; max-height: calc(66vh - calc(150px * var(--ui))); font-size: calc(13px * var(--ui)); }
+  #log { bottom: calc(30vh + calc(74px * var(--ui))); width: calc(220px * var(--ui)); }
+  #debug { left: calc(8px * var(--ui)); bottom: calc(8px * var(--ui)); }
 }
+
+/* ---------------- realm, houses, army, crowns */
+#realm-wrap { padding: calc(4px * var(--ui)) !important; }
+#realmBtn { font: 700 calc(15px * var(--ui)) 'Cinzel', Georgia, serif; color: var(--accent); min-height: calc(40px * var(--ui)); padding: 0 calc(14px * var(--ui)); }
+#realm, #modal { position: fixed; inset: 0; z-index: 15; display: flex; align-items: center; justify-content: center; background: rgba(30, 20, 10, 0.45); }
+#modal { z-index: 18; }
+.realm-card, .modal-card { width: min(calc(720px * var(--ui)), calc(100vw - calc(20px * var(--ui)))); max-height: calc(100vh - calc(20px * var(--ui))); overflow: auto; padding: calc(16px * var(--ui)) calc(18px * var(--ui)); }
+.modal-card { width: min(calc(560px * var(--ui)), calc(100vw - calc(20px * var(--ui)))); text-align: left; }
+.realm-head { display: flex; justify-content: space-between; align-items: center; }
+.realm-card h1, .modal-card h1 { margin: 0 0 calc(8px * var(--ui)); font: 700 calc(26px * var(--ui)) 'Cinzel', Georgia, serif; color: var(--accent); }
+.modal-card p { font-size: calc(16px * var(--ui)); line-height: 1.45; }
+.tabs { margin: calc(4px * var(--ui)) 0 calc(12px * var(--ui)); }
+.tabs button { min-height: calc(40px * var(--ui)); font-weight: 700; }
+.small { font-size: calc(12px * var(--ui)); }
+.house { display: flex; gap: calc(12px * var(--ui)); padding: calc(10px * var(--ui)) 0; border-top: 1px solid var(--border); }
+.house.fallen { opacity: 0.55; }
+.portrait { image-rendering: pixelated; border-radius: calc(4px * var(--ui)); flex: none; width: calc(72px * var(--ui)); height: calc(72px * var(--ui)); }
+.house-main { flex: 1; min-width: 0; }
+.house-title { display: flex; gap: calc(8px * var(--ui)); align-items: center; }
+.house-title img, .houses-pick img, .end-crest { image-rendering: pixelated; }
+.chip.peace { background: rgba(242, 201, 76, 0.15); color: var(--text); }
+.chip.war { background: rgba(255, 107, 107, 0.3); color: #ffd0d0; }
+.chip.ally { background: rgba(111, 220, 140, 0.25); color: #d6ffe0; }
+.chips .chip:not(.war):not(.ally):not(.peace) { background: rgba(255,255,255,0.08); color: var(--muted); }
+.rel { display: flex; align-items: center; gap: calc(8px * var(--ui)); font-size: calc(13px * var(--ui)); margin: calc(6px * var(--ui)) 0 calc(2px * var(--ui)); }
+.relbar { position: relative; flex: 1; height: calc(8px * var(--ui)); border-radius: calc(4px * var(--ui)); background: linear-gradient(90deg, #a83a2c, #6b5a44 50%, #3e9a4e); }
+.relbar > div { position: absolute; top: -3px; width: calc(4px * var(--ui)); height: calc(14px * var(--ui)); margin-left: -2px; background: #fff4d0; border-radius: calc(2px * var(--ui)); box-shadow: 0 0 0 1px #1e160e; }
+.offers { border: 1px solid var(--accent); border-radius: calc(8px * var(--ui)); padding: calc(8px * var(--ui)) calc(10px * var(--ui)); margin-bottom: calc(8px * var(--ui)); background: rgba(242, 201, 76, 0.08); }
+.offer, .army-row { display: flex; justify-content: space-between; align-items: center; gap: calc(8px * var(--ui)); flex-wrap: wrap; padding: calc(6px * var(--ui)) 0; border-bottom: 1px solid rgba(242, 201, 76, 0.12); }
+.army-row .bar { flex-basis: 100%; }
+.crown { padding: calc(8px * var(--ui)) 0; border-bottom: 1px solid rgba(242, 201, 76, 0.12); }
+.crown .scores { font-size: calc(12px * var(--ui)); margin-top: calc(2px * var(--ui)); }
+.chronicle { font-size: calc(13px * var(--ui)); max-height: calc(220px * var(--ui)); overflow: auto; display: flex; flex-direction: column; gap: calc(3px * var(--ui)); }
+.choices { display: flex; flex-direction: column; gap: calc(8px * var(--ui)); margin: calc(12px * var(--ui)) 0; }
+.choices.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(200px * var(--ui)), 1fr)); }
+.choices button { display: flex; flex-direction: column; align-items: flex-start; gap: calc(2px * var(--ui)); text-align: left; padding: calc(10px * var(--ui)) calc(12px * var(--ui)); min-height: calc(56px * var(--ui)); }
+.choices button span { color: var(--muted); font-size: calc(13px * var(--ui)); }
+.end-crest { display: block; margin: 0 auto calc(6px * var(--ui)); }
+.landmark { margin: calc(6px * var(--ui)) 0; padding: calc(6px * var(--ui)); border: 1px solid rgba(242, 201, 76, 0.2); border-radius: calc(6px * var(--ui)); }
+.landmark.active { border-color: var(--accent); }
+.landmark button { width: 100%; font-weight: 700; }
+.path { display: flex; justify-content: space-between; margin-top: calc(6px * var(--ui)); font-size: calc(13px * var(--ui)); }
+.pips { color: var(--accent); letter-spacing: calc(2px * var(--ui)); }
+.bar.thin { height: calc(4px * var(--ui)); margin: calc(3px * var(--ui)) 0; }
+.star { color: var(--accent); }
+.houses-pick button { display: flex; flex-direction: column; align-items: center; gap: calc(2px * var(--ui)); padding: calc(6px * var(--ui)) calc(4px * var(--ui)); font-size: calc(12px * var(--ui)); }
+@media (max-width: 760px) {
+  .house { gap: calc(8px * var(--ui)); }
+  .portrait { width: calc(56px * var(--ui)); height: calc(56px * var(--ui)); }
+  .realm-card, .modal-card { padding: calc(12px * var(--ui)); }
+  .realm-card h1, .modal-card h1 { font-size: calc(22px * var(--ui)); }
+  #realm-wrap { order: -1; }
+}
+
+/* top bar wraps; side panels start below it (--top is set from script) */
+#topbar { flex-wrap: wrap; justify-content: flex-start; gap: calc(8px * var(--ui)); }
+#topbar > div { gap: calc(12px * var(--ui)); }
+#left, #right { top: var(--top, calc(74px * var(--ui))) !important; max-height: calc(100vh - var(--top, calc(74px * var(--ui))) - calc(12px * var(--ui))) !important; }
+@media (max-width: 1500px) { #brand-wrap { display: none !important; } }
+@media (max-width: 760px) {
+  #topbar { flex-wrap: nowrap; }
+  #left { top: auto !important; max-height: 30vh !important; }
+  #right { max-height: calc(66vh - var(--top, calc(74px * var(--ui)))) !important; }
+}
+
+/* Phones keep the original size so the panels still fit. */
+@media (max-width: 760px) { :root { --ui: 1; } }
 
 </style>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet" />
@@ -164,6 +232,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
       <div id="brand-wrap"><span id="brand">Castle Kingdom</span></div>
       <div id="resources"></div>
       <div id="vitals"></div>
+      <div id="realm-wrap"><button id="realmBtn" title="Houses, armies and crowns (H)">🛡 Realm</button></div>
       <div id="time"></div>
     </header>
     <aside id="left" class="panel">
@@ -182,6 +251,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
     <div id="tooltip" class="hidden"></div>
     <div id="cursorHint" class="hidden"></div>
     <div id="setup" class="hidden"></div>
+    <div id="realm" class="hidden"></div>
+    <div id="modal" class="hidden"></div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
 if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"position:fixed;inset:40% 0 auto;text-align:center\">Could not load the 3D library.</p>")}
@@ -439,7 +510,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       id: "combustionPlant",
       name: "Well",
       category: "power",
-      description: "A deep stone well. Needs a little stone to keep its walls sound.",
+      description: "A deep stone well. Supplies water to nearby homes and workshops.",
       tier: 0,
       buildable: true,
       footprint: [
@@ -453,9 +524,6 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       buildTime: 10,
       workers: 3,
       power: 25,
-      consumes: {
-        materials: 0.3
-      },
       upkeep: {
         credits: 0.2
       },
@@ -705,6 +773,342 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         color: "#c27a3a",
         height: 30
       }
+    },
+    {
+      buildable: true,
+      workers: 3,
+      buildTime: 12,
+      tier: 0,
+      footprint: [
+        2,
+        2
+      ],
+      visual: {
+        color: "#d9b84f",
+        height: 14
+      },
+      id: "greatGranary",
+      name: "Great Granary",
+      house: "aldmere",
+      category: "food",
+      description: "House Aldmere only. Huge barns that grow and store grain.",
+      cost: {
+        credits: 120,
+        materials: 60
+      },
+      produces: {
+        food: 3
+      },
+      storage: 300
+    },
+    {
+      buildable: true,
+      workers: 2,
+      buildTime: 10,
+      tier: 0,
+      footprint: [
+        2,
+        2
+      ],
+      visual: {
+        color: "#c23a2e",
+        height: 12
+      },
+      id: "warCamp",
+      name: "War Camp",
+      house: "crowmont",
+      category: "military",
+      description: "House Crowmont only. Drills soldiers and guards the land.",
+      cost: {
+        credits: 100,
+        materials: 60
+      },
+      defense: 20,
+      troopCap: 15
+    },
+    {
+      buildable: true,
+      workers: 4,
+      buildTime: 10,
+      tier: 0,
+      footprint: [
+        2,
+        2
+      ],
+      visual: {
+        color: "#8b8476",
+        height: 12
+      },
+      id: "masonsLodge",
+      name: "Mason's Lodge",
+      house: "greywood",
+      category: "extraction",
+      description: "House Greywood only. Cuts stone without needing an outcrop.",
+      cost: {
+        credits: 90,
+        materials: 30
+      },
+      produces: {
+        materials: 2
+      }
+    },
+    {
+      buildable: true,
+      workers: 4,
+      buildTime: 12,
+      tier: 0,
+      footprint: [
+        2,
+        2
+      ],
+      visual: {
+        color: "#e0b43c",
+        height: 14
+      },
+      id: "countingHouse",
+      name: "Counting House",
+      house: "goldhaven",
+      category: "commerce",
+      description: "House Goldhaven only. Bankers bring gold and a little knowledge.",
+      cost: {
+        credits: 150,
+        materials: 60
+      },
+      produces: {
+        credits: 4,
+        research: 0.3
+      }
+    },
+    {
+      buildable: true,
+      workers: 4,
+      buildTime: 14,
+      tier: 0,
+      footprint: [
+        2,
+        2
+      ],
+      visual: {
+        color: "#8e5cc2",
+        height: 16
+      },
+      id: "abbey",
+      name: "Abbey",
+      house: "valerin",
+      category: "research",
+      description: "House Valerin only. Monks study and live here.",
+      cost: {
+        credits: 130,
+        materials: 70
+      },
+      produces: {
+        research: 1.5
+      },
+      housing: 10
+    },
+    {
+      buildable: true,
+      workers: 2,
+      buildTime: 12,
+      tier: 0,
+      footprint: [
+        2,
+        2
+      ],
+      visual: {
+        color: "#7a3324",
+        height: 12
+      },
+      id: "barracks",
+      name: "Barracks",
+      category: "military",
+      description: "Lets you train soldiers. Each one holds 15 troops.",
+      cost: {
+        credits: 120,
+        materials: 80
+      },
+      troopCap: 15,
+      upkeep: {
+        credits: 0.2
+      }
+    },
+    {
+      buildable: true,
+      workers: 1,
+      buildTime: 6,
+      tier: 0,
+      footprint: [
+        1,
+        1
+      ],
+      visual: {
+        color: "#8b8476",
+        height: 20
+      },
+      id: "watchtower",
+      name: "Watchtower",
+      category: "military",
+      description: "Archers on watch. Adds defense against raids and sieges.",
+      cost: {
+        credits: 40,
+        materials: 40
+      },
+      defense: 12
+    },
+    {
+      buildable: true,
+      workers: 0,
+      buildTime: 2,
+      tier: 1,
+      footprint: [
+        1,
+        1
+      ],
+      visual: {
+        color: "#bdb5a6",
+        height: 8
+      },
+      id: "stoneWall",
+      name: "Stone Wall",
+      category: "military",
+      description: "A wall section. Each one adds a little defense. Joins up with its neighbours.",
+      cost: {
+        materials: 15
+      },
+      defense: 3,
+      builders: 1
+    },
+    {
+      buildable: true,
+      workers: 3,
+      buildTime: 40,
+      tier: 0,
+      footprint: [
+        3,
+        3
+      ],
+      visual: {
+        color: "#d8d0c0",
+        height: 30
+      },
+      id: "cathedral",
+      name: "Stone Cathedral",
+      category: "landmark",
+      landmark: 1,
+      maxCount: 1,
+      description: "Landmark: finish it to become a Town. Houses 30, brings knowledge and faster growth.",
+      cost: {
+        research: 150,
+        credits: 1e3,
+        materials: 250
+      },
+      housing: 30,
+      produces: {
+        research: 1
+      },
+      bonus: {
+        growth: 0.5
+      },
+      builders: 6
+    },
+    {
+      buildable: true,
+      workers: 3,
+      buildTime: 40,
+      tier: 0,
+      footprint: [
+        3,
+        3
+      ],
+      visual: {
+        color: "#9c9384",
+        height: 30
+      },
+      id: "greatKeep",
+      name: "Great Keep",
+      category: "landmark",
+      landmark: 1,
+      maxCount: 1,
+      description: "Landmark: finish it to become a Town. Strong defense, more troops, tougher soldiers.",
+      cost: {
+        research: 150,
+        credits: 1e3,
+        materials: 250
+      },
+      defense: 40,
+      troopCap: 20,
+      bonus: {
+        strength: 0.15
+      },
+      builders: 6
+    },
+    {
+      buildable: true,
+      workers: 4,
+      buildTime: 60,
+      tier: 1,
+      footprint: [
+        3,
+        3
+      ],
+      visual: {
+        color: "#e0b43c",
+        height: 30
+      },
+      id: "royalExchange",
+      name: "Royal Exchange",
+      category: "landmark",
+      landmark: 2,
+      maxCount: 1,
+      description: "Landmark: finish it to become a Kingdom. Gold income +30%.",
+      cost: {
+        research: 600,
+        credits: 3500,
+        alloys: 150
+      },
+      produces: {
+        credits: 4
+      },
+      bonus: {
+        prod: {
+          credits: 0.3
+        }
+      },
+      builders: 8
+    },
+    {
+      buildable: true,
+      workers: 4,
+      buildTime: 60,
+      tier: 1,
+      footprint: [
+        3,
+        3
+      ],
+      visual: {
+        color: "#9c8fb8",
+        height: 30
+      },
+      id: "university",
+      name: "University",
+      category: "landmark",
+      landmark: 2,
+      maxCount: 1,
+      description: "Landmark: finish it to become a Kingdom. Knowledge +50%.",
+      cost: {
+        research: 600,
+        credits: 3500,
+        alloys: 150
+      },
+      produces: {
+        research: 4
+      },
+      bonus: {
+        prod: {
+          research: 0.5
+        }
+      },
+      builders: 8
     }
   ];
 
@@ -754,7 +1158,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       cores: 2,
       water: 50,
       highlands: 50,
-      resources: "normal"
+      resources: "normal",
+      house: 0
     },
     sizes: {
       small: 144,
@@ -881,24 +1286,129 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
   // data/factions.json
   var factions_default = [
     {
+      id: "aldmere",
       name: "House Aldmere",
-      color: "#3f7fd0"
+      color: "#3f7fd0",
+      motto: "From the soil, strength",
+      trait: "Farmers: food +20%",
+      bonus: {
+        prod: {
+          food: 0.2
+        }
+      },
+      unique: "greatGranary",
+      temper: 5,
+      crest: {
+        field: "#3f7fd0",
+        charge: "#f2c94c",
+        pattern: "chevron",
+        symbol: "wheat"
+      },
+      lord: {
+        skin: "#e8c4a0",
+        hair: "#6b4a2f",
+        beard: true
+      }
     },
     {
+      id: "crowmont",
       name: "House Crowmont",
-      color: "#c23a2e"
+      color: "#c23a2e",
+      motto: "The crow takes what it is owed",
+      trait: "Warriors: soldiers +15% strength",
+      bonus: {
+        strength: 0.15
+      },
+      unique: "warCamp",
+      temper: -15,
+      crest: {
+        field: "#c23a2e",
+        charge: "#1e1a18",
+        pattern: "pale",
+        symbol: "crow"
+      },
+      lord: {
+        skin: "#d9a77f",
+        hair: "#1e1a18",
+        beard: true
+      }
     },
     {
+      id: "greywood",
       name: "House Greywood",
-      color: "#3e9a4e"
+      color: "#3e9a4e",
+      motto: "We endure like stone",
+      trait: "Builders: stone +25%, building 20% faster",
+      bonus: {
+        prod: {
+          materials: 0.25
+        },
+        build: 0.2
+      },
+      unique: "masonsLodge",
+      temper: 0,
+      crest: {
+        field: "#3e9a4e",
+        charge: "#e6edf5",
+        pattern: "bend",
+        symbol: "tower"
+      },
+      lord: {
+        skin: "#c68f65",
+        hair: "#8a8a8a",
+        beard: true
+      }
     },
     {
+      id: "goldhaven",
       name: "House Goldhaven",
-      color: "#e0b43c"
+      color: "#e0b43c",
+      motto: "Every coin a friend",
+      trait: "Merchants: gold +25%, better trade",
+      bonus: {
+        prod: {
+          credits: 0.25
+        },
+        trade: 0.5
+      },
+      unique: "countingHouse",
+      temper: 12,
+      crest: {
+        field: "#e0b43c",
+        charge: "#7a3324",
+        pattern: "cross",
+        symbol: "coin"
+      },
+      lord: {
+        skin: "#f0d2b4",
+        hair: "#c9a04a",
+        beard: false
+      }
     },
     {
+      id: "valerin",
       name: "House Valerin",
-      color: "#8e5cc2"
+      color: "#8e5cc2",
+      motto: "Knowledge outlives kings",
+      trait: "Scholars: knowledge +30%",
+      bonus: {
+        prod: {
+          research: 0.3
+        }
+      },
+      unique: "abbey",
+      temper: 3,
+      crest: {
+        field: "#8e5cc2",
+        charge: "#f3e7cf",
+        pattern: "saltire",
+        symbol: "book"
+      },
+      lord: {
+        skin: "#a8714f",
+        hair: "#2b2520",
+        beard: false
+      }
     }
   ];
 
@@ -924,7 +1434,9 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       research: 40,
       logistics: 30,
       residential: 0,
-      core: 0
+      core: 0,
+      military: 55,
+      landmark: 20
     }
   };
 
@@ -1033,7 +1545,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
   }
 
   // src/core/GameState.ts
-  var SAVE_VERSION = 2;
+  var SAVE_VERSION = 3;
   function emptyDerived() {
     return {
       housing: 0,
@@ -1114,7 +1626,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       const rate = builders > 0 ? b.assignedWorkers / builders : 1;
       b.efficiency = rate;
       b.status = b.assignedWorkers === 0 && builders > 0 ? ["noWorkers"] : [];
-      b.progress += dt * rate;
+      b.progress += dt * rate * (1 + (f.mods?.build ?? 0));
       if (b.progress >= def.buildTime) completeConstruction(ctx, b);
     }
   }
@@ -1155,6 +1667,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         bestDist = d;
       }
     }
+    for (let i = 0; best !== null && i < 8 && state.factions[best].conqueredBy != null; i++) best = state.factions[best].conqueredBy;
     return best;
   }
   function buildingCount(state, factionId, defId) {
@@ -1176,6 +1689,14 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     if (def.tier > faction.tier) return { ok: false, reason: `Requires ${config.tiers[def.tier].name}` };
     if (def.maxCount !== void 0 && buildingCount(state, factionId, defId) >= def.maxCount) {
       return { ok: false, reason: `Limit of ${def.maxCount} reached` };
+    }
+    if (def.house && def.house !== faction.house) return { ok: false, reason: `Only ${config.factions.find((h2) => h2.id === def.house)?.name ?? def.house} can build this` };
+    if (def.landmark !== void 0) {
+      if (def.landmark <= faction.tier) return { ok: false, reason: "You have already reached this age" };
+      if (def.landmark > faction.tier + 1) return { ok: false, reason: `Reach the ${config.tiers[def.landmark - 1].name} first` };
+      if (Object.values(state.buildings).some((b) => b.owner === factionId && config.buildingById.get(b.defId)?.landmark === def.landmark)) {
+        return { ok: false, reason: "Only one landmark per age" };
+      }
     }
     const [w, h] = def.footprint;
     let nodeTiles = 0;
@@ -1225,6 +1746,953 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       if (t && t.buildingId === b.id) t.buildingId = null;
     }
     delete state.buildings[b.id];
+  }
+
+  // src/realm/RealmState.ts
+  var CROWNS = ["gold", "sword", "faith"];
+  var PATHS = ["economic", "military", "science", "culture"];
+  function createRealm(n, tempers) {
+    const grid = (v) => Array.from({ length: n }, (_, a) => Array.from({ length: n }, (_2, b) => v(a, b)));
+    return {
+      relations: grid((a, b) => a === b ? 100 : Math.round((tempers[a] + tempers[b]) / 2)),
+      stance: grid(() => "peace"),
+      trade: grid(() => false),
+      truce: grid(() => 0),
+      warSince: grid(() => 0),
+      memories: [],
+      offers: [],
+      nextOfferId: 1,
+      armies: [],
+      nextArmyId: 1,
+      camps: [],
+      nextCampId: 1,
+      nextBanditTime: 150,
+      fires: [],
+      crowns: { gold: -1, sword: -1, faith: -1 },
+      crownTime: { gold: Array(n).fill(0), sword: Array(n).fill(0), faith: Array(n).fill(0) },
+      tripleCrown: { faction: -1, time: 0 },
+      crisis: null,
+      crisisTimes: [480, 1080, 1800],
+      effects: [],
+      pendingLegacy: false,
+      winner: null,
+      chronicle: [],
+      aiNext: Array(n).fill(4),
+      diploNext: Array(n).fill(60)
+    };
+  }
+  var DAY_SECONDS = 30;
+  var SEASON_SECONDS = 120;
+  var SEASONS = ["Spring", "Summer", "Autumn", "Winter"];
+  var SEASON_FOOD = [1, 1.2, 1.4, 0.35];
+  var SEASON_EAT = [1, 1, 1, 1.3];
+  function seasonOf(time) {
+    const i = Math.floor(time / SEASON_SECONDS) % 4;
+    return { index: i, name: SEASONS[i], year: Math.floor(time / (SEASON_SECONDS * 4)) + 1, frac: time % SEASON_SECONDS / SEASON_SECONDS };
+  }
+  function dayFraction(time) {
+    return (time + DAY_SECONDS * 0.3) % DAY_SECONDS / DAY_SECONDS;
+  }
+  function roll(seed2, tick, salt) {
+    let h = Math.imul(seed2 ^ 2654435769, 374761393) + Math.imul(tick, 668265263) + Math.imul(salt, 2246822519);
+    h = Math.imul(h ^ h >>> 13, 1274126177);
+    return ((h ^ h >>> 16) >>> 0) / 4294967296;
+  }
+
+  // src/realm/War.ts
+  var SPEED = 1.6;
+  var SIEGE_RATE = 0.022;
+  function trainCost(f, count2) {
+    return { credits: Math.round(12 * (1 + f.tier * 0.5)) * count2, food: 5 * count2 };
+  }
+  function trainTroops(state, ctx, f, count2) {
+    const hasBarracks = buildingsOf(state, f.id).some((b) => b.phase === "active" && (b.defId === "barracks" || b.defId === "warCamp" || b.defId === "greatKeep"));
+    if (!hasBarracks) return "Build a Barracks first";
+    const cap = troopCap(state, ctx.config, f);
+    const room = Math.floor(cap - f.troops - awayTroops(state, f.id));
+    if (room <= 0) return `Troop limit reached (${cap})`;
+    count2 = Math.min(count2, room);
+    if (f.population - count2 < 10) return "Too few people to spare";
+    const cost = trainCost(f, count2);
+    for (const [id, v] of Object.entries(cost)) if ((f.resources[id] ?? 0) < v) return `Not enough ${ctx.config.resourceById.get(id)?.name ?? id}`;
+    for (const [id, v] of Object.entries(cost)) f.resources[id] -= v;
+    f.population -= count2;
+    f.troops += count2;
+    return null;
+  }
+  function awayTroops(state, fid) {
+    return state.realm.armies.filter((a) => a.owner === fid).reduce((s, a) => s + a.size, 0);
+  }
+  function march(state, f, target, count2) {
+    const r = state.realm;
+    count2 = Math.floor(Math.min(count2, f.troops));
+    if (count2 < 3) return "Need at least 3 troops at home";
+    if (target.kind === "castle") {
+      const t = state.factions[target.faction];
+      if (!t || !alive(t)) return "No such castle";
+      if (r.stance[f.id][t.id] !== "war") return `You are not at war with ${t.name}`;
+    }
+    if (target.kind === "camp" && !r.camps.some((c) => c.id === target.camp)) return "That camp is gone";
+    f.troops -= count2;
+    r.armies.push({ id: r.nextArmyId++, owner: f.id, size: count2, x: f.core.x + 0.5, y: f.core.y + 4.5, target, phase: "march", siege: 0, bandit: false, strengthPer: strengthPer(f) });
+    return null;
+  }
+  function recall(state, fid) {
+    for (const a of state.realm.armies) if (a.owner === fid && !a.bandit) {
+      a.phase = "return";
+      a.target = { kind: "home" };
+    }
+  }
+  function targetPos(state, a) {
+    const t = a.target;
+    if (t.kind === "castle") {
+      const c2 = state.factions[t.faction].core;
+      return { x: c2.x + 0.5, y: c2.y + 4.5 };
+    }
+    if (t.kind === "camp") {
+      const c2 = state.realm.camps.find((k) => k.id === t.camp);
+      return c2 ? { x: c2.x + 0.5, y: c2.y + 0.5 } : null;
+    }
+    if (t.kind === "building") {
+      const b = state.buildings[t.building];
+      return b ? { x: b.x + 1, y: b.y + 1 } : null;
+    }
+    if (a.bandit) return null;
+    const c = state.factions[a.owner].core;
+    return { x: c.x + 0.5, y: c.y + 4.5 };
+  }
+  function warTick(state, ctx, dt) {
+    const r = state.realm;
+    for (const a of [...r.armies]) {
+      const owner = a.bandit ? null : state.factions[a.owner];
+      if (owner && !alive(owner)) {
+        r.armies = r.armies.filter((x) => x !== a);
+        continue;
+      }
+      if (!a.bandit && owner) a.strengthPer = strengthPer(owner);
+      const p = targetPos(state, a);
+      if (!p) {
+        if (a.bandit) r.armies = r.armies.filter((x) => x !== a);
+        else {
+          a.phase = "return";
+          a.target = { kind: "home" };
+        }
+        continue;
+      }
+      const dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy);
+      if (d > 0.8) {
+        const s = Math.min(d, SPEED * dt);
+        a.x += dx / d * s;
+        a.y += dy / d * s;
+        a.phase = a.target.kind === "home" ? "return" : "march";
+        continue;
+      }
+      arrive(state, ctx, a, dt);
+    }
+    bandits(state, ctx);
+  }
+  function arrive(state, ctx, a, dt) {
+    const r = state.realm, t = a.target;
+    const remove = () => {
+      r.armies = r.armies.filter((x) => x !== a);
+    };
+    if (t.kind === "home") {
+      state.factions[a.owner].troops += a.size;
+      remove();
+      return;
+    }
+    if (t.kind === "camp") {
+      const camp = r.camps.find((c) => c.id === t.camp);
+      const mine = a.size * a.strengthPer, f = state.factions[a.owner];
+      if (mine >= camp.strength) {
+        const lost = Math.ceil(a.size * (camp.strength / mine) * 0.35);
+        a.size = Math.max(0, a.size - lost);
+        r.camps = r.camps.filter((c) => c !== camp);
+        f.resources.credits = (f.resources.credits ?? 0) + 150;
+        f.stats.battlesWon++;
+        f.stats.ageBattlesWon++;
+        chronicle(state, f.id, `${f.name} burned a bandit camp.`);
+        ctx.events.emit("notice", { factionId: f.id, level: "info", message: `Bandit camp destroyed! +150 gold (lost ${lost} troops)` });
+      } else {
+        f.stats.battlesLost++;
+        camp.strength -= mine * 0.5;
+        ctx.events.emit("notice", { factionId: f.id, level: "warn", message: `Your army was beaten by the bandits (${a.size} lost)` });
+        a.size = 0;
+      }
+      if (a.size > 0) {
+        a.phase = "return";
+        a.target = { kind: "home" };
+      } else remove();
+      return;
+    }
+    if (t.kind === "building") {
+      const b = state.buildings[t.building];
+      const victim = state.factions[b.owner];
+      let guard = garrisonStrength(state, victim) * 0.6;
+      for (const o of buildingsOf(state, victim.id)) {
+        const def2 = getBuildingDef(ctx.config, o.defId);
+        if (o.phase === "active" && def2.defense && Math.hypot(o.x - b.x, o.y - b.y) < 7) guard += def2.defense;
+      }
+      const raid = a.size * a.strengthPer;
+      if (guard >= raid) {
+        victim.stats.battlesWon++;
+        victim.stats.ageBattlesWon++;
+        victim.troops = Math.max(0, victim.troops - Math.ceil(raid / strengthPer(victim) * 0.2));
+        ctx.events.emit("notice", { factionId: victim.id, level: "info", message: "Bandits were driven off!" });
+      } else {
+        b.fireUntil = state.time + 40;
+        for (const id of ["credits", "food"]) victim.resources[id] = (victim.resources[id] ?? 0) * 0.9;
+        victim.stats.battlesLost++;
+        ctx.events.emit("notice", { factionId: victim.id, level: "warn", message: `Bandits set your ${getBuildingDef(ctx.config, b.defId).name} on fire and stole supplies!` });
+      }
+      remove();
+      return;
+    }
+    const att = state.factions[a.owner], def = state.factions[t.faction];
+    if (!alive(def) || r.stance[att.id][def.id] !== "war") {
+      a.phase = "return";
+      a.target = { kind: "home" };
+      return;
+    }
+    if (a.phase !== "siege") ctx.events.emit("notice", { factionId: def.id, level: "warn", message: `${att.name} is besieging your castle! Train troops or sue for peace.` });
+    a.phase = "siege";
+    const atk = a.size * a.strengthPer;
+    const gar = garrisonStrength(state, def), fort = fortDefense(state, ctx.config, def);
+    const atkLoss = (gar * 0.6 + fort * 0.15) * 0.02 * dt / a.strengthPer;
+    const defLoss = atk * 0.02 * dt / strengthPer(def) * (fort / (fort + atk + 1) < 0.5 ? 1 : 0.5);
+    a.size = Math.max(0, a.size - atkLoss);
+    def.troops = Math.max(0, def.troops - defLoss);
+    if (def.troops < 0.5) a.siege += atk / (atk + fort) * SIEGE_RATE * dt;
+    if (a.size < 1) {
+      remove();
+      def.stats.battlesWon++;
+      def.stats.ageBattlesWon++;
+      att.stats.battlesLost++;
+      remember(state, att.id, def.id, -5, "besieged our castle");
+      chronicle(state, def.id, `${def.name} broke the siege of ${att.name}.`);
+      ctx.events.emit("notice", { factionId: att.id, level: "warn", message: `Your army was destroyed at ${def.name}'s walls` });
+      ctx.events.emit("notice", { factionId: def.id, level: "info", message: `The siege by ${att.name} is broken!` });
+      return;
+    }
+    if (a.siege >= 1) conquer(state, ctx, att, def, a);
+  }
+  function conquer(state, ctx, att, def, a) {
+    const r = state.realm;
+    att.stats.battlesWon++;
+    att.stats.ageBattlesWon++;
+    def.stats.battlesLost++;
+    def.controller = "conquered";
+    def.conqueredBy = att.id;
+    for (const b of buildingsOf(state, def.id)) b.owner = att.id;
+    for (const [id, v] of Object.entries(def.resources)) {
+      att.resources[id] = (att.resources[id] ?? 0) + v * 0.5;
+      def.resources[id] = 0;
+    }
+    att.population += def.population * 0.5;
+    def.population = 0;
+    att.troops += a.size;
+    r.armies = r.armies.filter((x) => x !== a && x.owner !== def.id);
+    for (const o of state.factions) {
+      r.trade[def.id][o.id] = r.trade[o.id][def.id] = false;
+      if (o.id !== def.id) setStance(state, def.id, o.id, "peace");
+    }
+    for (const o of state.factions) if (alive(o) && o.id !== att.id) remember(state, att.id, o.id, -10, `conquered ${def.name}`);
+    chronicle(state, att.id, `${att.name} stormed the castle of ${def.name}. Its lands now belong to ${att.name}.`);
+    ctx.events.emit("notice", { factionId: state.playerId, level: att.id === state.playerId ? "info" : "warn", message: `\u{1F3F0} ${att.name} has conquered ${def.name}!` });
+  }
+  function bandits(state, ctx) {
+    const r = state.realm;
+    if (state.time >= r.nextBanditTime && r.camps.length < 4) {
+      r.nextBanditTime = state.time + 150 + roll(state.map.seed, state.tick, 77) * 90;
+      const spot = campSpot(state, ctx);
+      if (spot) {
+        const avgTier = state.factions.filter(alive).reduce((s, f) => s + f.tier, 0) / Math.max(1, state.factions.filter(alive).length);
+        r.camps.push({ id: r.nextCampId++, x: spot.x, y: spot.y, strength: Math.round(8 + avgTier * 8 + state.time / 120), nextRaid: state.time + 60 });
+        ctx.events.emit("notice", { factionId: state.playerId, level: "warn", message: "A bandit camp has appeared in the wilds." });
+      }
+    }
+    for (const c of r.camps) {
+      if (state.time < c.nextRaid) continue;
+      c.nextRaid = state.time + 70 + roll(state.map.seed, state.tick, c.id * 3) * 40;
+      let best = null, bd = Infinity;
+      for (const f of state.factions) {
+        if (!alive(f)) continue;
+        const d = Math.hypot(f.core.x - c.x, f.core.y - c.y);
+        if (d < bd) {
+          bd = d;
+          best = f;
+        }
+      }
+      if (!best) continue;
+      const targets = buildingsOf(state, best.id).filter((b2) => getBuildingDef(ctx.config, b2.defId).category !== "core" && !b2.fireUntil);
+      if (!targets.length) continue;
+      const b = targets[Math.floor(roll(state.map.seed, state.tick, c.id * 5) * targets.length)];
+      const size = Math.max(3, Math.round(c.strength / 2));
+      r.armies.push({ id: r.nextArmyId++, owner: -1, size, x: c.x + 0.5, y: c.y + 0.5, target: { kind: "building", building: b.id }, phase: "march", siege: 0, bandit: true, strengthPer: c.strength / size });
+      if (best.id === state.playerId) ctx.events.emit("notice", { factionId: best.id, level: "warn", message: "Bandits are coming to raid you!" });
+    }
+  }
+  function campSpot(state, ctx) {
+    const { width: W, height: H } = state.map;
+    for (let i = 0; i < 80; i++) {
+      const x = Math.floor(roll(state.map.seed, state.tick, 300 + i) * (W - 4)) + 2;
+      const y = Math.floor(roll(state.map.seed, state.tick, 600 + i) * (H - 4)) + 2;
+      const t = state.map.tiles[y * W + x];
+      if (t.terrain !== "ground" || t.buildingId !== null || territoryOwner(state, ctx.config, x, y) !== null) continue;
+      if (state.factions.some((f) => Math.hypot(f.core.x - x, f.core.y - y) < 14)) continue;
+      return { x, y };
+    }
+    return null;
+  }
+
+  // src/realm/AI.ts
+  function aiTick(state, ctx, _dt) {
+    const r = state.realm;
+    for (const f of state.factions) {
+      if (f.controller !== "ai" || state.time < r.aiNext[f.id]) continue;
+      r.aiNext[f.id] = state.time + 2.5 + roll(state.map.seed, state.tick, f.id) * 2;
+      think(state, ctx, f);
+    }
+  }
+  function count(state, f, ...ids) {
+    return buildingsOf(state, f.id).filter((b) => ids.includes(b.defId) || b.upgradeTarget && ids.includes(b.upgradeTarget)).length;
+  }
+  function think(state, ctx, f) {
+    const { config } = ctx;
+    const d = f.derived, res = f.resources, house = houseOf(config, f);
+    const sites = buildingsOf(state, f.id).filter((b) => b.phase !== "active").length;
+    const want = [];
+    const has = (...ids) => count(state, f, ...ids);
+    const atWar = state.factions.some((o) => o.id !== f.id && alive(o) && state.realm.stance[f.id][o.id] === "war");
+    const cap = troopCap(state, config, f);
+    if ((atWar || state.time > 240) && (res.credits ?? 0) > 120 && f.troops + awayTroops(state, f.id) < cap * (atWar ? 0.95 : 0.6)) trainTroops(state, ctx, f, 5);
+    const next = f.tier + 1;
+    const marks = config.buildings.filter((b) => b.landmark === next);
+    if (marks.length && !marks.some((m) => has(m.id))) {
+      const pref = marks.find((m) => house.id === "crowmont" && m.id === "greatKeep" || house.id === "goldhaven" && m.id === "royalExchange" || house.id === "valerin" && m.id === "university") ?? marks[f.id % marks.length];
+      if (canAfford(res, pref.cost)) {
+        if (place(state, ctx, f, pref.id)) return;
+      }
+    }
+    if (sites >= 2 + f.tier) return warPlans(state, ctx, f);
+    const p = d.power;
+    const shortOfWorkers = d.workforce.demand > d.workforce.total;
+    const foodLow = d.starving || (d.rates.food ?? 0) < 0.6 && (res.food ?? 0) < d.storageCap * 0.7;
+    if (shortOfWorkers) want.push("habBlock");
+    if (p.supply - p.demand < 3) want.push(f.tier >= 1 && !has("geothermalPlant") ? "geothermalPlant" : "combustionPlant");
+    if (foodLow) want.push(house.unique === "greatGranary" && !has("greatGranary") ? "greatGranary" : "hydroFarm");
+    if (f.population >= d.housing - 4) want.push("habBlock");
+    if ((res.materials ?? 0) < 200 && has("stripMine", "masonsLodge") < 1 + f.tier) want.push(house.unique === "masonsLodge" ? "masonsLodge" : "stripMine");
+    if (has("commerceHub", "countingHouse") < 1 + f.tier) want.push(house.unique === "countingHouse" && !has("countingHouse") ? "countingHouse" : "commerceHub");
+    if (has("researchLab", "abbey", "dataCenter") < 1 + f.tier) want.push(house.unique === "abbey" && !has("abbey") ? "abbey" : f.tier >= 1 ? "dataCenter" : "researchLab");
+    if (state.time > 150 && !has("barracks", "warCamp")) want.push(house.unique === "warCamp" ? "warCamp" : "barracks");
+    if (state.time > 200 && has("watchtower") < 2 + f.tier) want.push("watchtower");
+    const full = ["materials", "food"].some((id) => (res[id] ?? 0) > d.storageCap * 0.9);
+    if (full && has("depot") < 3) want.push("depot");
+    if (f.tier >= 1) {
+      if (has("foundry") < 1) want.push("foundry");
+      if (has("rareEarthExtractor") < 1) want.push("rareEarthExtractor");
+      if (has("stoneWall") < 8 && (res.materials ?? 0) > 300) want.push("stoneWall");
+    }
+    if (f.tier >= 2 && has("autoFactory") < 1) want.push("autoFactory");
+    const essential = /* @__PURE__ */ new Set(["habBlock", "combustionPlant", "geothermalPlant", "hydroFarm", "greatGranary", "stripMine", "masonsLodge"]);
+    for (const id of want) {
+      if (shortOfWorkers && !essential.has(id) && !d.starving) continue;
+      const def = config.buildingById.get(id);
+      if (!def || def.tier > f.tier || def.house && def.house !== f.house) continue;
+      if (!canAfford(res, def.cost)) continue;
+      if (place(state, ctx, f, id)) return warPlans(state, ctx, f);
+    }
+    for (const b of buildingsOf(state, f.id)) {
+      const def = getBuildingDef(config, b.defId);
+      if (b.phase === "active" && def.upgradesTo && executeCommand(state, ctx, f.id, { type: "upgradeBuilding", buildingId: b.id }).ok) break;
+    }
+    warPlans(state, ctx, f);
+  }
+  function warPlans(state, ctx, f) {
+    const r = state.realm;
+    if (r.armies.some((a) => a.owner === f.id)) return;
+    for (const o of state.factions) {
+      if (o.id === f.id || !alive(o) || r.stance[f.id][o.id] !== "war") continue;
+      const mine = f.troops * 0.8 * (1 + f.tier * 0.5) * (1 + f.mods.strength);
+      if (f.troops >= 10 && mine > garrisonStrength(state, o) + fortDefense(state, ctx.config, o) * 0.4) {
+        march(state, f, { kind: "castle", faction: o.id }, Math.floor(f.troops * 0.8));
+        return;
+      }
+    }
+    for (const c of r.camps) {
+      if (Math.hypot(c.x - f.core.x, c.y - f.core.y) > 30) continue;
+      if (f.troops >= 8 && f.troops * (1 + f.tier * 0.5) * 0.7 > c.strength) {
+        march(state, f, { kind: "camp", camp: c.id }, Math.floor(f.troops * 0.7));
+        return;
+      }
+    }
+  }
+  function place(state, ctx, f, defId) {
+    const def = getBuildingDef(ctx.config, defId);
+    const [w, h] = def.footprint;
+    const R = territoryRadius(f, ctx.config);
+    const tryAt = (x, y) => {
+      if (!checkPlacement(state, ctx.config, f.id, defId, x, y).ok) return false;
+      return executeCommand(state, ctx, f.id, { type: "placeBuilding", defId, x, y }).ok;
+    };
+    if (def.requiresNode) {
+      const { width: W, tiles } = state.map;
+      for (let i = 0; i < tiles.length; i++) {
+        const n = tiles[i].node;
+        if (!n || n.type !== def.requiresNode || n.amount <= 0 || tiles[i].buildingId !== null) continue;
+        const x = i % W, y = Math.floor(i / W);
+        if (Math.hypot(x - f.core.x, y - f.core.y) > R) continue;
+        for (let ox = 0; ox < w; ox++) for (let oy = 0; oy < h; oy++) if (tryAt(x - ox, y - oy)) return true;
+      }
+      return false;
+    }
+    const start = def.category === "landmark" ? 6 : def.id === "stoneWall" ? R - 2 : 5;
+    const jitter = roll(state.map.seed, state.tick, f.id * 11 + defId.length) * Math.PI * 2;
+    for (let rr = start; rr <= R; rr++) {
+      const steps = Math.max(8, Math.round(rr * 4));
+      for (let s = 0; s < steps; s++) {
+        const a = jitter + s / steps * Math.PI * 2;
+        const x = Math.round(f.core.x + Math.cos(a) * rr - w / 2), y = Math.round(f.core.y + Math.sin(a) * rr - h / 2);
+        if (tryAt(x, y)) return true;
+      }
+    }
+    return false;
+  }
+
+  // src/realm/Realm.ts
+  var alive = (f) => f.controller === "player" || f.controller === "ai";
+  var LEGACIES = [
+    { id: "granaries", name: "Royal Granaries", text: "Food +15%", bonus: { prod: { food: 0.15 } } },
+    { id: "mint", name: "Royal Mint", text: "Gold +15%", bonus: { prod: { credits: 0.15 } } },
+    { id: "arsenal", name: "Arsenal", text: "Soldiers +20% strength", bonus: { strength: 0.2 } },
+    { id: "scholars", name: "Patron of Scholars", text: "Knowledge +20%", bonus: { prod: { research: 0.2 } } },
+    { id: "masons", name: "Guild of Masons", text: "Build 20% faster, stone +10%", bonus: { build: 0.2, prod: { materials: 0.1 } } },
+    { id: "festivals", name: "Harvest Festivals", text: "Population grows 40% faster", bonus: { growth: 0.4 } },
+    { id: "bulwarks", name: "Bulwarks", text: "Castle defense +30", bonus: { defense: 30 } },
+    { id: "caravans", name: "Caravans", text: "Trade routes earn 50% more", bonus: { trade: 0.5 } }
+  ];
+  var CROWN_INFO = {
+    gold: { name: "Crown of Gold", icon: "\u{1F451}", text: "Most gold earned. Gold +10%", bonus: { prod: { credits: 0.1 } }, threshold: 2e3 },
+    sword: { name: "Crown of the Sword", icon: "\u2694", text: "Strongest army and most battles won. Soldiers +20%", bonus: { strength: 0.2 }, threshold: 40 },
+    faith: { name: "Crown of Faith", icon: "\u271D", text: "Most knowledge and landmarks. Knowledge +15%, growth +20%", bonus: { prod: { research: 0.15 }, growth: 0.2 }, threshold: 400 }
+  };
+  function emptyMods() {
+    return { prod: {}, strength: 0, growth: 0, build: 0, trade: 0, defense: 0 };
+  }
+  function addBonus(m, b) {
+    if (!b) return;
+    for (const [k, v] of Object.entries(b.prod ?? {})) m.prod[k] = (m.prod[k] ?? 0) + v;
+    m.strength += b.strength ?? 0;
+    m.growth += b.growth ?? 0;
+    m.build += b.build ?? 0;
+    m.trade += b.trade ?? 0;
+    m.defense += b.defense ?? 0;
+  }
+  function houseOf(config, f) {
+    return config.factions.find((h) => h.id === f.house) ?? config.factions[0];
+  }
+  function realmPre(state, ctx) {
+    const { config } = ctx;
+    const r = state.realm;
+    r.effects = r.effects.filter((e) => e.until > state.time);
+    for (const f of state.factions) {
+      const m = emptyMods();
+      addBonus(m, houseOf(config, f).bonus);
+      for (const b of buildingsOf(state, f.id)) if (b.phase === "active") addBonus(m, getBuildingDef(config, b.defId).bonus);
+      for (const id of f.legacy.chosen) addBonus(m, LEGACIES.find((l) => l.id === id)?.bonus);
+      for (const c of CROWNS) if (r.crowns[c] === f.id) addBonus(m, CROWN_INFO[c].bonus);
+      for (const e of r.effects) if (e.faction === f.id) addBonus(m, e.bonus);
+      f.mods = m;
+    }
+    for (const b of Object.values(state.buildings)) if (b.fireUntil && b.fireUntil <= state.time) b.fireUntil = void 0;
+  }
+  function troopCap(state, config, f) {
+    let cap = 5;
+    for (const b of buildingsOf(state, f.id)) if (b.phase === "active") cap += getBuildingDef(config, b.defId).troopCap ?? 0;
+    return cap;
+  }
+  function strengthPer(f) {
+    return (1 + f.tier * 0.5) * (1 + f.mods.strength);
+  }
+  function fortDefense(state, config, f) {
+    let d = 20 + f.mods.defense;
+    for (const b of buildingsOf(state, f.id)) if (b.phase === "active" && !b.fireUntil) d += getBuildingDef(config, b.defId).defense ?? 0;
+    return d;
+  }
+  function garrisonStrength(state, f) {
+    let s = f.troops * strengthPer(f);
+    for (const o of state.factions) {
+      if (o.id !== f.id && alive(o) && state.realm.stance[f.id][o.id] === "alliance") s += o.troops * strengthPer(o) * 0.5;
+    }
+    return s;
+  }
+  function militaryScore(state, f) {
+    const away = state.realm.armies.filter((a) => a.owner === f.id).reduce((s, a) => s + a.size, 0);
+    return (f.troops + away) * strengthPer(f) + f.stats.battlesWon * 25;
+  }
+  function realmPost(state, ctx, dt) {
+    const { config } = ctx;
+    const r = state.realm;
+    for (const f of state.factions) {
+      if (!alive(f)) continue;
+      landmarks(state, ctx, f);
+      if (f.troops > 0) {
+        const food = f.troops * 0.02 * dt, gold = f.troops * 0.012 * dt;
+        if ((f.resources.food ?? 0) >= food && (f.resources.credits ?? 0) >= gold) {
+          f.resources.food -= food;
+          f.resources.credits -= gold;
+        } else f.troops = Math.max(0, f.troops - 0.05 * dt);
+      }
+      f.troops = Math.min(f.troops, troopCap(state, config, f) + 0.999);
+      f.stats.peakPopulation = Math.max(f.stats.peakPopulation, f.population);
+      legacyProgress(state, ctx, f);
+    }
+    aiTick(state, ctx, dt);
+    diplomacyTick(state, ctx, dt);
+    warTick(state, ctx, dt);
+    crowns(state, ctx, dt);
+    crises(state, ctx);
+    victory(state, ctx);
+    void r;
+  }
+  function landmarks(state, ctx, f) {
+    for (const b of buildingsOf(state, f.id)) {
+      if (b.phase !== "active") continue;
+      const def = getBuildingDef(ctx.config, b.defId);
+      if (def.landmark && def.landmark > f.tier) advanceAge(state, ctx, f, def.landmark, def.name);
+    }
+  }
+  function advanceAge(state, ctx, f, tier, via) {
+    f.tier = tier;
+    f.research = null;
+    f.ageStart = state.time;
+    f.stats.ageEarned = {};
+    f.stats.ageBattlesWon = 0;
+    for (const p of PATHS) f.legacy.progress[p] = 0;
+    ctx.events.emit("tierAdvanced", { factionId: f.id, tier });
+    chronicle(state, f.id, `${f.name} raised the ${via} and became a ${ctx.config.tiers[tier].name}.`);
+    if (f.legacy.points > 0) {
+      if (f.controller === "player") state.realm.pendingLegacy = true;
+      else while (f.legacy.points > 0) {
+        const free = LEGACIES.filter((l) => !f.legacy.chosen.includes(l.id));
+        if (!free.length) break;
+        f.legacy.chosen.push(free[Math.floor(roll(state.map.seed, state.tick, f.id * 7 + f.legacy.points) * free.length)].id);
+        f.legacy.points--;
+      }
+    }
+  }
+  var AGE_SCALE = [1, 2.5, 10];
+  function legacyTargets(tier) {
+    const s = AGE_SCALE[tier] ?? 6;
+    return {
+      economic: [600 * s, 1500 * s, "gold earned this age"],
+      military: [2 + tier, 4 + tier * 2, "battles won this age"],
+      science: [100 * s, 300 * s, "knowledge earned this age"],
+      culture: [40 * (1 + tier), 80 * (1 + tier), "people"]
+    };
+  }
+  function legacyValue(f, p) {
+    if (p === "economic") return f.stats.ageEarned.credits ?? 0;
+    if (p === "military") return f.stats.ageBattlesWon;
+    if (p === "science") return f.stats.ageEarned.research ?? 0;
+    return f.population;
+  }
+  function legacyProgress(_state, ctx, f) {
+    const t = legacyTargets(f.tier);
+    for (const p of PATHS) {
+      const v = legacyValue(f, p);
+      let lvl = 0;
+      if (v >= t[p][0]) lvl = 1;
+      if (v >= t[p][1]) lvl = 2;
+      if (lvl > f.legacy.progress[p]) {
+        const gain = lvl - f.legacy.progress[p];
+        f.legacy.progress[p] = lvl;
+        f.legacy.total += gain;
+        f.legacy.points += gain;
+        ctx.events.emit("notice", { factionId: f.id, level: "info", message: `Legacy milestone: ${p} ${lvl}/2 (+${gain} legacy point${gain > 1 ? "s" : ""})` });
+      }
+    }
+  }
+  function crownScore(state, f, c) {
+    if (c === "gold") return f.stats.earned.credits ?? 0;
+    if (c === "sword") return militaryScore(state, f);
+    const lm = buildingsOf(state, f.id).filter((b) => b.phase === "active" && b.defId && ["cathedral", "greatKeep", "royalExchange", "university"].includes(b.defId)).length;
+    return (f.stats.earned.research ?? 0) + lm * 300;
+  }
+  function crowns(state, ctx, dt) {
+    const r = state.realm;
+    for (const c of CROWNS) {
+      const holder = r.crowns[c] >= 0 ? state.factions[r.crowns[c]] : null;
+      if (holder && !alive(holder)) r.crowns[c] = -1;
+      let best = -1, bestScore = 0;
+      for (const f of state.factions) {
+        if (!alive(f)) continue;
+        const s = crownScore(state, f, c);
+        if (s > bestScore) {
+          best = f.id;
+          bestScore = s;
+        }
+      }
+      const cur = r.crowns[c];
+      const curScore = cur >= 0 ? crownScore(state, state.factions[cur], c) : 0;
+      if (best >= 0 && best !== cur && bestScore >= CROWN_INFO[c].threshold && bestScore > curScore * 1.1) {
+        r.crowns[c] = best;
+        chronicle(state, best, `${state.factions[best].name} claimed the ${CROWN_INFO[c].name}.`);
+        ctx.events.emit("notice", { factionId: state.playerId, level: best === state.playerId ? "info" : "warn", message: `${CROWN_INFO[c].icon} ${state.factions[best].name} holds the ${CROWN_INFO[c].name}` });
+      }
+      if (r.crowns[c] >= 0) r.crownTime[c][r.crowns[c]] += dt;
+    }
+    const h = r.crowns.gold;
+    if (h >= 0 && r.crowns.sword === h && r.crowns.faith === h) {
+      if (r.tripleCrown.faction !== h) r.tripleCrown = { faction: h, time: 0 };
+      r.tripleCrown.time += dt;
+    } else r.tripleCrown = { faction: -1, time: 0 };
+  }
+  var CRISES = {
+    plague: {
+      kind: "plague",
+      title: "Plague sweeps the realm",
+      text: "Sickness spreads along the roads. Every house must answer it. Wells you own soften the blow.",
+      options: [
+        { id: "quarantine", label: "Quarantine the sick", detail: "\u2212150 gold \xB7 lose 10% of people" },
+        { id: "pray", label: "Pray in the chapels", detail: "\u221280 knowledge \xB7 lose 15% of people" },
+        { id: "nothing", label: "Let it run its course", detail: "lose 25% of people" }
+      ]
+    },
+    famine: {
+      kind: "famine",
+      title: "Blight on the fields",
+      text: "A grey rot is spreading through the wheat across the realm.",
+      options: [
+        { id: "buy", label: "Buy grain abroad", detail: "\u2212200 gold \xB7 food \u221220% for 3 min" },
+        { id: "ration", label: "Ration the stores", detail: "growth \u221250%, food \u221235% for 3 min" },
+        { id: "nothing", label: "Hope it passes", detail: "food \u221260% for 3 min" }
+      ]
+    },
+    revolt: {
+      kind: "revolt",
+      title: "The peasants rise",
+      text: "Heavy taxes have stirred unrest. Armed bands gather in the villages.",
+      options: [
+        { id: "pay", label: "Pay what they ask", detail: "\u2212250 gold" },
+        { id: "crush", label: "Send the soldiers", detail: "lose 6 troops" },
+        { id: "nothing", label: "Ignore them", detail: "a bandit camp rises in your lands" }
+      ]
+    },
+    winter: {
+      kind: "winter",
+      title: "The Long Winter",
+      text: "Frost comes early and stays. Fields freeze and the people huddle by their fires.",
+      options: [
+        { id: "stockpile", label: "Stockpile firewood", detail: "\u2212150 stone \xB7 growth \u221210% for 4 min" },
+        { id: "import", label: "Import grain", detail: "\u2212200 gold \xB7 food \u221215% for 4 min" },
+        { id: "nothing", label: "Endure it", detail: "food \u221245%, growth \u221240% for 4 min" }
+      ]
+    }
+  };
+  function crises(state, ctx) {
+    const r = state.realm;
+    if (r.crisis && r.crisis.pendingFor.length && state.time > r.crisis.until) {
+      for (const id of [...r.crisis.pendingFor]) resolveCrisis(state, ctx, id, "nothing");
+    }
+    if (r.crisis && !r.crisis.pendingFor.length) r.crisis = null;
+    if (!r.crisis && r.crisisTimes.length && state.time >= r.crisisTimes[0]) {
+      r.crisisTimes.shift();
+      const kinds = Object.keys(CRISES);
+      const kind = kinds[Math.floor(roll(state.map.seed, state.tick, 991) * kinds.length)];
+      const live = state.factions.filter(alive).map((f) => f.id);
+      r.crisis = { ...structuredClone(CRISES[kind]), pendingFor: live, until: state.time + 60 };
+      chronicle(state, -1, `Crisis: ${CRISES[kind].title}.`);
+      for (const f of state.factions) {
+        if (f.controller !== "ai") continue;
+        const rich = (f.resources.credits ?? 0) > 400;
+        resolveCrisis(state, ctx, f.id, rich ? r.crisis.options[0].id : r.crisis.options[1].id);
+      }
+    }
+  }
+  function resolveCrisis(state, ctx, fid, option) {
+    const r = state.realm, c = r.crisis, f = state.factions[fid];
+    if (!c || !c.pendingFor.includes(fid)) return "No crisis to answer";
+    const res = f.resources;
+    const need = (id, n) => (res[id] ?? 0) >= n;
+    const effect = (bonus, secs, label) => r.effects.push({ faction: fid, bonus, until: state.time + secs, label });
+    const opt = option;
+    switch (c.kind) {
+      case "plague": {
+        const wells = buildingsOf(state, fid).filter((b) => b.defId === "combustionPlant" && b.phase === "active").length;
+        const soften = Math.min(0.1, wells * 0.02);
+        let loss = 0.25;
+        if (opt === "quarantine") {
+          if (!need("credits", 150)) return "Not enough gold";
+          res.credits -= 150;
+          loss = 0.1;
+        }
+        if (opt === "pray") {
+          if (!need("research", 80)) return "Not enough knowledge";
+          res.research -= 80;
+          loss = 0.15;
+        }
+        f.population *= 1 - Math.max(0, loss - soften);
+        break;
+      }
+      case "famine":
+        if (opt === "buy") {
+          if (!need("credits", 200)) return "Not enough gold";
+          res.credits -= 200;
+          effect({ prod: { food: -0.2 } }, 180, "Blight");
+        } else if (opt === "ration") effect({ prod: { food: -0.35 }, growth: -0.5 }, 180, "Rationing");
+        else effect({ prod: { food: -0.6 } }, 180, "Blight");
+        break;
+      case "revolt":
+        if (opt === "pay") {
+          if (!need("credits", 250)) return "Not enough gold";
+          res.credits -= 250;
+        } else if (opt === "crush") {
+          if (f.troops < 6) return "Not enough troops";
+          f.troops -= 6;
+        } else ctx.events.emit("notice", { factionId: fid, level: "warn", message: "Rebels have made camp in your lands!" }), r.camps.push({ id: r.nextCampId++, x: f.core.x + 9, y: f.core.y + 3, strength: 10 + f.tier * 6, nextRaid: state.time + 40 });
+        break;
+      case "winter":
+        if (opt === "stockpile") {
+          if (!need("materials", 150)) return "Not enough stone";
+          res.materials -= 150;
+          effect({ growth: -0.1 }, 240, "Long Winter");
+        } else if (opt === "import") {
+          if (!need("credits", 200)) return "Not enough gold";
+          res.credits -= 200;
+          effect({ prod: { food: -0.15 } }, 240, "Long Winter");
+        } else effect({ prod: { food: -0.45 }, growth: -0.4 }, 240, "Long Winter");
+        break;
+    }
+    c.pendingFor = c.pendingFor.filter((x) => x !== fid);
+    if (fid === state.playerId) chronicle(state, fid, `${f.name} answered the ${c.title.toLowerCase()}: ${c.options.find((o) => o.id === opt)?.label ?? opt}.`);
+    return null;
+  }
+  function victory(state, ctx) {
+    const r = state.realm;
+    if (r.winner) return;
+    const me = state.factions[state.playerId];
+    const win = (faction, kind, text) => {
+      r.winner = { faction, kind, text };
+      chronicle(state, faction, text);
+      ctx.events.emit("notice", { factionId: state.playerId, level: faction === state.playerId ? "info" : "warn", message: text });
+    };
+    if (me.controller === "conquered") return win(me.conqueredBy ?? -1, "defeat", `${me.name} has fallen to ${state.factions[me.conqueredBy ?? 0].name}.`);
+    const live = state.factions.filter(alive);
+    if (live.length === 1 && state.factions.length > 1) return win(live[0].id, "conquest", `${live[0].name} rules every castle in the realm. Conquest victory!`);
+    if (r.tripleCrown.faction >= 0 && r.tripleCrown.time >= 300) {
+      const f = state.factions[r.tripleCrown.faction];
+      return win(f.id, "crowns", `${f.name} held all three crowns for five minutes. Crown victory!`);
+    }
+    for (const f of live) {
+      if (f.tier >= ctx.config.tiers.length - 1 && state.time - f.ageStart >= 600 && PATHS.every((p) => f.legacy.progress[p] >= 2)) {
+        return win(f.id, "golden", `${f.name} completed every legacy path and ruled ten years as a Kingdom. A Golden Age victory!`);
+      }
+    }
+  }
+
+  // src/realm/Diplomacy.ts
+  function chronicle(state, faction, text) {
+    state.realm.chronicle.push({ t: state.time, text, faction });
+    if (state.realm.chronicle.length > 80) state.realm.chronicle.shift();
+  }
+  var clampRel = (v) => Math.max(-100, Math.min(100, v));
+  function remember(state, a, b, delta, text) {
+    const r = state.realm;
+    r.relations[b][a] = clampRel(r.relations[b][a] + delta);
+    r.relations[a][b] = clampRel(r.relations[a][b] + delta * 0.5);
+    r.memories.push({ a, b, text, t: state.time, delta });
+    if (r.memories.length > 60) r.memories.shift();
+  }
+  function setStance(state, a, b, s) {
+    state.realm.stance[a][b] = state.realm.stance[b][a] = s;
+    if (s === "war") {
+      state.realm.trade[a][b] = state.realm.trade[b][a] = false;
+      state.realm.warSince[a][b] = state.realm.warSince[b][a] = state.time;
+    }
+  }
+  var hasMarket = (state, f) => buildingsOf(state, f).some((b) => b.phase === "active" && (b.defId === "commerceHub" || b.defId === "countingHouse" || b.defId === "royalExchange"));
+  function willAccept(state, ctx, from, to, kind) {
+    const r = state.realm, rel = r.relations[to][from];
+    const name = state.factions[to].name;
+    if (kind === "trade") {
+      if (r.stance[from][to] === "war") return "You are at war";
+      if (!hasMarket(state, from) || !hasMarket(state, to)) return "Both houses need a market";
+      if (rel < -10) return `${name} doesn't trust you enough (needs \u221210)`;
+      return null;
+    }
+    if (kind === "alliance") {
+      if (r.stance[from][to] === "war") return "Make peace first";
+      if (rel < 30) return `${name} isn't friendly enough (needs 30)`;
+      return null;
+    }
+    if (kind === "peace") {
+      if (r.stance[from][to] !== "war") return "You are not at war";
+      const theirs = militaryScore(state, state.factions[to]), mine = militaryScore(state, state.factions[from]);
+      const weary = state.time - state.realm.warSince[from][to] > 180;
+      const losing = theirs < mine * 0.8;
+      if (!weary && !losing) return `${name} wants this war to run its course (${Math.ceil(180 - (state.time - state.realm.warSince[from][to]))}s)`;
+      if (rel < -70 && theirs > mine * 1.2) return `${name} smells victory and refuses`;
+      return null;
+    }
+    void ctx;
+    return null;
+  }
+  function diplomacyAction(state, ctx, from, to, action, offerId, accept) {
+    const r = state.realm, me = state.factions[from], them = state.factions[to];
+    if (action === "respond") {
+      const o = r.offers.find((x) => x.id === offerId && x.to === from);
+      if (!o) return "That offer has expired";
+      r.offers = r.offers.filter((x) => x !== o);
+      if (!accept) {
+        remember(state, from, o.from, -6, `refused our ${o.kind} offer`);
+        return null;
+      }
+      return applyOffer(state, ctx, o);
+    }
+    if (!them || to === from || !alive(them)) return "No such house";
+    switch (action) {
+      case "gift": {
+        if ((me.resources.credits ?? 0) < 100) return "Not enough gold (100)";
+        me.resources.credits -= 100;
+        them.resources.credits = (them.resources.credits ?? 0) + 100;
+        remember(state, from, to, 12, "sent us a gift of gold");
+        return null;
+      }
+      case "trade":
+      case "alliance":
+      case "peace": {
+        const why = willAccept(state, ctx, from, to, action);
+        if (why) {
+          remember(state, from, to, -2, `pressed an unwelcome ${action} offer`);
+          return why;
+        }
+        return applyOffer(state, ctx, { id: 0, from, to, kind: action, expires: 0 });
+      }
+      case "cancelTrade":
+        r.trade[from][to] = r.trade[to][from] = false;
+        remember(state, from, to, -10, "cancelled our trade route");
+        return null;
+      case "war": {
+        if (r.stance[from][to] === "war") return "Already at war";
+        if (state.time < r.truce[from][to]) return `Truce holds for ${Math.ceil(r.truce[from][to] - state.time)}s more`;
+        setStance(state, from, to, "war");
+        remember(state, from, to, -45, "declared war on us");
+        for (const o of state.factions) {
+          if (o.id !== from && o.id !== to && alive(o) && r.stance[o.id][to] === "alliance") {
+            setStance(state, from, o.id, "war");
+            remember(state, from, o.id, -30, "attacked our ally");
+          }
+        }
+        chronicle(state, from, `${me.name} declared war on ${them.name}.`);
+        ctx.events.emit("notice", { factionId: to, level: "warn", message: `${me.name} has declared war on you!` });
+        ctx.events.emit("notice", { factionId: from, level: "warn", message: `War with ${them.name}` });
+        return null;
+      }
+    }
+    return "Unknown action";
+  }
+  function applyOffer(state, ctx, o) {
+    const r = state.realm, a = state.factions[o.from], b = state.factions[o.to];
+    if (o.kind === "trade") {
+      if (!hasMarket(state, o.from) || !hasMarket(state, o.to)) return "Both houses need a market";
+      r.trade[o.from][o.to] = r.trade[o.to][o.from] = true;
+      remember(state, o.from, o.to, 8, "opened a trade route with us");
+      chronicle(state, o.from, `${a.name} and ${b.name} opened a trade route.`);
+    } else if (o.kind === "alliance") {
+      setStance(state, o.from, o.to, "alliance");
+      remember(state, o.from, o.to, 15, "swore an alliance with us");
+      chronicle(state, o.from, `${a.name} and ${b.name} swore an alliance.`);
+    } else if (o.kind === "peace") {
+      setStance(state, o.from, o.to, "peace");
+      r.truce[o.from][o.to] = r.truce[o.to][o.from] = state.time + 120;
+      r.armies = r.armies.map((x) => x.owner === o.from && x.target.kind === "castle" && x.target.faction === o.to || x.owner === o.to && x.target.kind === "castle" && x.target.faction === o.from ? { ...x, phase: "return", target: { kind: "home" } } : x);
+      remember(state, o.from, o.to, 10, "made peace with us");
+      chronicle(state, o.from, `${a.name} and ${b.name} made peace.`);
+    } else if (o.kind === "tribute") {
+      const amt = o.amount ?? 150;
+      if ((b.resources.credits ?? 0) < amt) return "Not enough gold";
+      b.resources.credits -= amt;
+      a.resources.credits = (a.resources.credits ?? 0) + amt;
+      remember(state, o.to, o.from, 10, "paid us tribute");
+    }
+    ctx.events.emit("notice", { factionId: o.to, level: "info", message: `${o.kind[0].toUpperCase() + o.kind.slice(1)} agreed with ${a.name}` });
+    return null;
+  }
+  function diplomacyTick(state, ctx, dt) {
+    const r = state.realm, n = state.factions.length;
+    r.offers = r.offers.filter((o) => o.expires > state.time);
+    for (let a = 0; a < n; a++) {
+      const fa = state.factions[a];
+      if (!alive(fa)) continue;
+      for (let b = 0; b < n; b++) {
+        if (a === b || !alive(state.factions[b])) continue;
+        if (r.trade[a][b]) {
+          fa.resources.credits = (fa.resources.credits ?? 0) + 1.2 * (1 + fa.mods.trade) * dt;
+          fa.stats.earned.credits = (fa.stats.earned.credits ?? 0) + 1.2 * dt;
+          r.relations[a][b] = clampRel(r.relations[a][b] + 0.04 * dt);
+        }
+        const fb = state.factions[b];
+        const reach = territoryRadius(fa, ctx.config) + territoryRadius(fb, ctx.config) + 3;
+        const border = Math.hypot(fa.core.x - fb.core.x, fa.core.y - fb.core.y) < reach ? -15 : 0;
+        const envy = CROWNS.filter((c) => r.crowns[c] === b).length * -8;
+        const base = houseOf(ctx.config, fa).temper + border + envy + (r.trade[a][b] ? 20 : 0) + (sharedEnemy(state, a, b) ? 25 : 0) + (r.stance[a][b] === "alliance" ? 40 : r.stance[a][b] === "war" ? -50 : 0);
+        r.relations[a][b] = clampRel(r.relations[a][b] + (base - r.relations[a][b]) * 4e-3 * dt);
+      }
+    }
+    for (const f of state.factions) {
+      if (f.controller !== "ai" || state.time < r.diploNext[f.id]) continue;
+      r.diploNext[f.id] = state.time + 40 + roll(state.map.seed, state.tick, f.id * 13) * 30;
+      aiDiplomacy(state, ctx, f.id);
+    }
+  }
+  function sharedEnemy(state, a, b) {
+    return state.factions.some((x) => x.id !== a && x.id !== b && alive(x) && state.realm.relations[a][x.id] < -30 && state.realm.relations[b][x.id] < -30);
+  }
+  function offer(state, from, to, kind, amount) {
+    const r = state.realm;
+    if (r.offers.some((o) => o.from === from && o.to === to && o.kind === kind)) return;
+    r.offers.push({ id: r.nextOfferId++, from, to, kind, expires: state.time + 45, amount });
+  }
+  function aiDiplomacy(state, ctx, me) {
+    const r = state.realm, f = state.factions[me];
+    const myPower = militaryScore(state, f) + garrisonStrength(state, f);
+    for (const o of state.factions) {
+      if (o.id === me || !alive(o)) continue;
+      const rel = r.relations[me][o.id], st = r.stance[me][o.id];
+      const theirPower = militaryScore(state, o) + garrisonStrength(state, o);
+      const toPlayer = o.controller === "player";
+      const send = (kind, amount) => {
+        if (toPlayer) {
+          offer(state, me, o.id, kind, amount);
+          ctx.events.emit("notice", { factionId: o.id, level: "info", message: `${f.name} sends an offer: ${kind}. See Houses.` });
+        } else if (kind === "tribute" ? (o.resources.credits ?? 0) > (amount ?? 150) * 2 && theirPower < myPower : !willAccept(state, ctx, me, o.id, kind)) applyOffer(state, ctx, { id: 0, from: me, to: o.id, kind, expires: 0, amount });
+      };
+      if (st === "war") {
+        if (myPower < theirPower * 0.7 || rel > -30) send("peace");
+        continue;
+      }
+      if (!r.trade[me][o.id] && rel > 10 && hasMarket(state, me) && hasMarket(state, o.id)) {
+        send("trade");
+        continue;
+      }
+      if (st === "peace" && rel > 32) {
+        send("alliance");
+        continue;
+      }
+      if (st === "peace" && myPower > theirPower * 1.6 && rel < 0 && roll(state.map.seed, state.tick, me * 31 + o.id) < 0.5) {
+        send("tribute", 150);
+        continue;
+      }
+      const warlike = houseOf(ctx.config, f).temper < 0;
+      const busy = state.factions.some((x) => x.id !== me && alive(x) && r.stance[me][x.id] === "war");
+      const hostile = !busy && rel < (warlike ? -5 : -25) && myPower > theirPower * 1.3 && state.time > (warlike ? 540 : 720) && state.time >= r.truce[me][o.id];
+      if (hostile && roll(state.map.seed, state.tick, me * 17 + o.id) < 0.5) {
+        diplomacyAction(state, ctx, me, o.id, "war");
+        return;
+      }
+    }
   }
 
   // src/commands/Commands.ts
@@ -1312,6 +2780,37 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         events.emit("researchStarted", { factionId, tier: next.index });
         if (next.researchTime <= 0 || state.debug.instantBuild) advanceTier(faction, ctx, next.index);
         return { ok: true };
+      }
+      case "trainTroops": {
+        const why = trainTroops(state, ctx, faction, cmd.count);
+        return why ? fail(why) : { ok: true };
+      }
+      case "march": {
+        const why = march(state, faction, { kind: "castle", faction: cmd.target }, cmd.count);
+        return why ? fail(why) : { ok: true };
+      }
+      case "attackCamp": {
+        const why = march(state, faction, { kind: "camp", camp: cmd.camp }, cmd.count);
+        return why ? fail(why) : { ok: true };
+      }
+      case "recallArmies":
+        recall(state, factionId);
+        return { ok: true };
+      case "diplomacy": {
+        const why = diplomacyAction(state, ctx, factionId, cmd.to, cmd.action, cmd.offerId, cmd.accept);
+        return why ? fail(why) : { ok: true };
+      }
+      case "chooseLegacy": {
+        if (faction.legacy.points < 1) return fail("No legacy points to spend");
+        if (!LEGACIES.some((l) => l.id === cmd.id) || faction.legacy.chosen.includes(cmd.id)) return fail("Not available");
+        faction.legacy.chosen.push(cmd.id);
+        faction.legacy.points--;
+        if (faction.legacy.points < 1 || faction.legacy.chosen.length >= LEGACIES.length) state.realm.pendingLegacy = false;
+        return { ok: true };
+      }
+      case "crisisChoice": {
+        const why = resolveCrisis(state, ctx, factionId, cmd.option);
+        return why ? fail(why) : { ok: true };
       }
       case "debugAddResources": {
         for (const r of config.resources) faction.resources[r.id] = (faction.resources[r.id] ?? 0) + cmd.amount;
@@ -1498,14 +2997,14 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     }
     return { map, cores };
   }
-  function placeCores(rng, size, count, ringFraction) {
+  function placeCores(rng, size, count2, ringFraction) {
     const center = (size - 1) / 2;
     const ring = size * ringFraction;
     const start = rng.range(0, Math.PI * 2);
     const margin = 4;
     const cores = [];
-    for (let i = 0; i < count; i++) {
-      const angle = start + i * Math.PI * 2 / count + rng.range(-0.25, 0.25);
+    for (let i = 0; i < count2; i++) {
+      const angle = start + i * Math.PI * 2 / count2 + rng.range(-0.25, 0.25);
       const r = ring * rng.range(0.85, 1);
       const clampEdge = (v) => Math.min(size - 1 - margin, Math.max(margin, Math.round(v)));
       cores.push({ x: clampEdge(center + Math.cos(angle) * r), y: clampEdge(center + Math.sin(angle) * r) });
@@ -1563,7 +3062,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       cores: clamp(Math.round(num(o.cores, d.cores)), m.coreCount[0], m.coreCount[1]),
       water: clamp(num(o.water, d.water), 0, 100),
       highlands: clamp(num(o.highlands, d.highlands), 0, 100),
-      resources: o.resources in m.abundance ? o.resources : d.resources
+      resources: o.resources in m.abundance ? o.resources : d.resources,
+      house: clamp(Math.round(num(o.house, 0)), 0, config.factions.length - 1)
     };
   }
   function seedFromText(text) {
@@ -1581,21 +3081,29 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
   function createNewGame(config, partialOptions = {}) {
     const options = normalizeMapOptions(config, partialOptions);
     const { map, cores } = generateMap(config, options);
+    const houseOrder = [options.house, ...config.factions.map((_, i) => i).filter((i) => i !== options.house)];
     const factions = cores.map((core, id) => {
       const resources = {};
       for (const r of config.resources) resources[r.id] = r.start ?? 0;
-      const def = config.factions[id];
+      const def = config.factions[houseOrder[id]];
       return {
         id,
         name: def.name,
         color: def.color,
-        controller: id === 0 ? "player" : "idle",
+        controller: id === 0 ? "player" : "ai",
         core,
         resources,
         population: config.rules.startPopulation,
         tier: 0,
         research: null,
-        derived: emptyDerived()
+        derived: emptyDerived(),
+        house: def.id,
+        mods: emptyMods(),
+        troops: 4,
+        conqueredBy: null,
+        stats: { earned: {}, ageEarned: {}, battlesWon: 0, ageBattlesWon: 0, battlesLost: 0, peakPopulation: 0 },
+        legacy: { progress: { economic: 0, military: 0, science: 0, culture: 0 }, total: 0, points: 0, chosen: [] },
+        ageStart: 0
       };
     });
     const state = {
@@ -1608,7 +3116,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       nextBuildingId: 1,
       factions,
       playerId: 0,
-      debug: { instantBuild: false }
+      debug: { instantBuild: false },
+      realm: createRealm(factions.length, factions.map((f) => config.factions.find((h2) => h2.id === f.house).temper))
     };
     const coreDef = getBuildingDef(config, config.map.coreBuilding);
     const [w, h] = coreDef.footprint;
@@ -1659,16 +3168,16 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
   };
 
   // src/systems/PopulationSystem.ts
-  function populationSystem(f, ctx, dt) {
+  function populationSystem(f, ctx, dt, eat = 1) {
     const r = ctx.config.rules;
     const food = r.foodResource;
-    const need = f.population * r.foodPerPopPerSec * dt;
+    const need = f.population * r.foodPerPopPerSec * dt * eat;
     const capacity = f.derived.housing;
     const wasStarving = f.derived.starving;
     if ((f.resources[food] ?? 0) >= need) {
       f.resources[food] -= need;
       f.derived.starving = false;
-      if (f.population < capacity) f.population = Math.min(capacity, f.population + r.growthPerSec * dt);
+      if (f.population < capacity) f.population = Math.min(capacity, f.population + r.growthPerSec * Math.max(0.1, 1 + (f.mods?.growth ?? 0)) * dt);
     } else {
       f.resources[food] = 0;
       f.derived.starving = true;
@@ -1688,6 +3197,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     const { config } = ctx;
     const powerSat = f.derived.power.satisfaction;
     const stock = f.resources;
+    const harvest = SEASON_FOOD[seasonOf(state.time).index];
+    const earned = f.stats ?? (f.stats = { earned: {}, ageEarned: {}, battlesWon: 0, ageBattlesWon: 0, battlesLost: 0, peakPopulation: 0 });
     for (const b of buildingsOf(state, f.id)) {
       if (b.phase !== "active") continue;
       const def = defOf(config, b);
@@ -1696,6 +3207,11 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         for (const [id, rate] of Object.entries(def.upkeep)) {
           stock[id] = Math.max(0, (stock[id] ?? 0) - rate * dt);
         }
+      }
+      if (b.fireUntil) {
+        b.efficiency = 0;
+        b.status = ["burning"];
+        continue;
       }
       if (!b.enabled) {
         b.efficiency = 0;
@@ -1718,7 +3234,13 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       if (eff <= 0) continue;
       if (def.consumes) grant(stock, def.consumes, -eff * dt);
       if (def.produces) {
-        grant(stock, def.produces, eff * dt);
+        for (const [id, rate] of Object.entries(def.produces)) {
+          const mult = Math.max(0, 1 + (f.mods?.prod[id] ?? 0)) * (id === "food" && def.category === "food" ? harvest : 1);
+          const amt = rate * eff * dt * mult;
+          stock[id] = (stock[id] ?? 0) + amt;
+          earned.earned[id] = (earned.earned[id] ?? 0) + amt;
+          earned.ageEarned[id] = (earned.ageEarned[id] ?? 0) + amt;
+        }
         if (nodes.length && config.nodeTypeById.get(def.requiresNode)?.depletes) {
           const produced = Object.values(def.produces).reduce((s, r) => s + r, 0) * eff * dt;
           depleteNodes(state, ctx, f.id, b.x, b.y, def.footprint, def.requiresNode, produced / nodes.length);
@@ -1746,10 +3268,12 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
   // src/core/Simulation.ts
   var RATE_SMOOTHING = 0.1;
   function isSimulated(f) {
-    return f.controller !== "idle";
+    return f.controller === "player" || f.controller === "ai";
   }
   function tickSimulation(state, ctx, dt) {
+    realmPre(state, ctx);
     for (const f of state.factions) if (isSimulated(f)) tickFaction(state, f, ctx, dt);
+    realmPost(state, ctx, dt);
     state.tick++;
     state.time += dt;
   }
@@ -1760,7 +3284,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     powerSystem(state, f, ctx, dt);
     constructionSystem(state, f, ctx, dt);
     productionSystem(state, f, ctx, dt);
-    populationSystem(f, ctx, dt);
+    populationSystem(f, ctx, dt, SEASON_EAT[seasonOf(state.time).index]);
     techSystem(f, ctx, dt);
     for (const res of ctx.config.resources) {
       const instant = ((f.resources[res.id] ?? 0) - (before[res.id] ?? 0)) / dt;
@@ -1816,8 +3340,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
   function efficiencyColor(t) {
     const c = Math.max(0, Math.min(1, t));
     const [a, b, k] = c < 0.5 ? [[224, 72, 72], [224, 176, 64], c * 2] : [[224, 176, 64], [72, 200, 104], (c - 0.5) * 2];
-    const hex = (i) => Math.round(a[i] + (b[i] - a[i]) * k).toString(16).padStart(2, "0");
-    return `#${hex(0)}${hex(1)}${hex(2)}`;
+    const hex2 = (i) => Math.round(a[i] + (b[i] - a[i]) * k).toString(16).padStart(2, "0");
+    return `#${hex2(0)}${hex2(1)}${hex2(2)}`;
   }
   function hash2(x, y) {
     let h = Math.imul(x, 374761393) + Math.imul(y, 668265263);
@@ -2062,13 +3586,26 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       green: M({ color: "#4c8a4a", side: THREE.DoubleSide }),
       hay: M({ color: "#d8b65a" }),
       glow: M({ color: "#ffb347", emissive: "#ff7a1a", emissiveIntensity: 1.2 }),
-      window: M({ color: "#2e2a26", emissive: "#ffb050", emissiveIntensity: 0.15 })
+      window: M({ color: "#2e2a26", emissive: "#ffb050", emissiveIntensity: 0.15 }),
+      slate: M({ map: tx.roof, color: "#7f93a8" }),
+      gold: M({ color: "#e0b43c", metalness: 0.6, roughness: 0.35 }),
+      tent: M({ color: "#8a7a5c", side: THREE.DoubleSide }),
+      glass: M({ color: "#3a5a9a", emissive: "#6a8ad0", emissiveIntensity: 0.4 })
     };
     return { tx, mat };
   }
   var TEX = 1.3;
-  function buildModel(kit, defId, w, h, tint) {
-    const m = kit.mat;
+  function buildModel(kit, defId, w, h, opts = {}) {
+    const tint = opts.tint, age = opts.age ?? 0;
+    const m = { ...kit.mat };
+    if (age >= 1) {
+      m.thatch = kit.mat.roof;
+    }
+    if (age >= 2) {
+      m.roof = kit.mat.slate;
+      m.thatch = kit.mat.slate;
+      m.plaster = kit.mat.stone;
+    }
     const banner = tint ? new THREE.MeshStandardMaterial({ color: tint, roughness: 0.8, side: THREE.DoubleSide }) : m.red;
     const g = new THREE.Group();
     const anim = { spin: [], flags: [], glow: [] };
@@ -2329,6 +3866,141 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         flag(1.2, 0, 0.9, m.yellow, 0.4);
         break;
       }
+      case "greatGranary": {
+        box(1.85, 0.08, 0.7, m.field, 0, 0, 0.55).castShadow = false;
+        box(1.3, 1, 0.9, m.wood, -0.25, 0, -0.35);
+        gable(1.45, 0.6, 1.1, m.thatch, -0.25, 1, -0.35);
+        for (const x of [0.6, 0.85]) {
+          cyl(0.16, 0.18, 1.2, m.stone, x, 0, -0.5, 10);
+          cone(0.22, 0.3, m.roof, x, 1.2, -0.5, 10);
+        }
+        for (let i = 0; i < 3; i++) cyl(0.12, 0.12, 0.2, m.hay, -0.6 + i * 0.3, 0.08, 0.55, 8).rotation.z = Math.PI / 2;
+        break;
+      }
+      case "warCamp":
+      case "barracks": {
+        pad(m.dirt, 0.02);
+        box(1.4, 0.75, 0.7, defId === "warCamp" ? m.woodDark : m.stone, -0.2, 0, -0.5);
+        gable(1.5, 0.45, 0.9, m.roof, -0.2, 0.75, -0.5);
+        for (let i = 0; i < 3; i++) {
+          const t = cone(0.22, 0.45, m.tent, -0.6 + i * 0.45, 0, 0.45, 4);
+          t.rotation.y = Math.PI / 4;
+        }
+        box(0.06, 0.9, 0.06, m.wood, 0.75, 0, 0.2);
+        box(0.5, 0.05, 0.05, m.wood, 0.75, 0.75, 0.2);
+        box(0.05, 0.3, 0.12, m.hay, 0.75, 0.4, 0.2);
+        for (let i = 0; i < 3; i++) box(0.04, 0.5, 0.04, m.iron, 0.4 + i * 0.12, 0, 0.75);
+        flag(0.85, 0.3, -0.7, tint ? new THREE.MeshStandardMaterial({ color: tint, side: THREE.DoubleSide }) : m.red, 0.4);
+        break;
+      }
+      case "masonsLodge": {
+        pad(m.dirt, 0.02);
+        box(1.2, 0.8, 0.8, m.stone, -0.25, 0, -0.35);
+        gable(1.3, 0.5, 1, m.roof, -0.25, 0.8, -0.35);
+        for (let i = 0; i < 6; i++) box(0.3, 0.2, 0.2, m.stone, 0.45 + i % 2 * 0.32, Math.floor(i / 2) * 0.2, 0.55, 0);
+        box(0.6, 0.35, 0.4, m.stoneDark, -0.5, 0, 0.55);
+        break;
+      }
+      case "countingHouse": {
+        pad(m.path);
+        box(1.4, 1.3, 1, m.stone, 0, 0, -0.1);
+        gable(1.5, 0.6, 1.2, m.slate, 0, 1.3, -0.1);
+        for (const x of [-0.45, 0, 0.45]) {
+          win(x, 0.35, 0.41, 0, 0.18, 0.35);
+          win(x, 0.9, 0.41, 0, 0.16, 0.25);
+        }
+        add(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 12), m.gold), 0, 1.55, 0.52).rotation.x = Math.PI / 2;
+        for (let i = 0; i < 3; i++) cyl(0.1, 0.1, 0.12 + i * 0.06, m.gold, -0.6 + i * 0.12, 0, 0.75, 8);
+        break;
+      }
+      case "abbey": {
+        pad(m.path);
+        box(1.5, 0.9, 0.8, m.stone, -0.15, 0, 0.2);
+        gable(1.6, 0.6, 1, m.slate, -0.15, 0.9, 0.2);
+        box(0.45, 1.9, 0.45, m.stone, 0.65, 0, -0.55);
+        cone(0.38, 0.7, m.slate, 0.65, 1.9, -0.55, 4).rotation.y = Math.PI / 4;
+        for (const x of [-0.6, -0.15, 0.3]) win(x, 0.35, 0.61, 0, 0.14, 0.32);
+        box(0.6, 0.06, 0.5, m.field, -0.5, 0, -0.55).castShadow = false;
+        break;
+      }
+      case "watchtower": {
+        box(0.55, 1.8, 0.55, m.stone, 0, 0, 0);
+        box(0.7, 0.12, 0.7, m.stoneDark, 0, 1.8, 0);
+        for (const [x, z] of [[-0.28, -0.28], [0.28, -0.28], [-0.28, 0.28], [0.28, 0.28]]) box(0.14, 0.22, 0.14, m.stone, x, 1.92, z);
+        cone(0.45, 0.5, m.roof, 0, 2.15, 0, 4).rotation.y = Math.PI / 4;
+        win(0, 1.2, 0.28, 0, 0.12, 0.2);
+        break;
+      }
+      case "stoneWall": {
+        const wl = opts.walls ?? [false, false, false, false];
+        cyl(0.22, 0.24, 1.05, m.stone, 0, 0, 0, 8);
+        const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+        dirs.forEach(([dx, dz], i) => {
+          if (!wl[i]) return;
+          box(dx ? 0.5 : 0.3, 0.9, dz ? 0.5 : 0.3, m.stone, dx * 0.25, 0, dz * 0.25);
+          box(dx ? 0.14 : 0.3, 0.16, dz ? 0.14 : 0.3, m.stone, dx * 0.38, 0.9, dz * 0.38);
+        });
+        if (!wl.some(Boolean)) box(0.5, 0.9, 0.3, m.stone, 0, 0, 0);
+        break;
+      }
+      case "cathedral": {
+        pad(m.path);
+        box(1.3, 1.6, 2.4, m.stone, 0, 0, 0.1);
+        gable(2.4, 0.9, 1.5, m.slate, 0, 1.6, 0.1, Math.PI / 2);
+        box(2.4, 1.1, 0.8, m.stone, 0, 0, -0.3);
+        gable(2.5, 0.7, 1, m.slate, 0, 1.1, -0.3);
+        for (const s of [-1, 1]) {
+          box(0.5, 2.6, 0.5, m.stone, s * 0.45, 0, 1.15);
+          cone(0.36, 1, m.slate, s * 0.45, 2.6, 1.15, 4).rotation.y = Math.PI / 4;
+        }
+        const rose = add(new THREE.Mesh(new THREE.CircleGeometry(0.28, 12), m.glass), 0, 1.3, 1.31);
+        rose.castShadow = false;
+        win(0, 0.3, 1.31, 0, 0.35, 0.6);
+        for (const z of [-0.6, 0.1, 0.8]) for (const s of [-1, 1]) win(s * 0.66, 0.6, z, Math.PI / 2, 0.14, 0.5);
+        break;
+      }
+      case "greatKeep": {
+        pad(m.dirt);
+        box(1.8, 2.6, 1.8, m.stone, 0, 0, 0);
+        box(2, 0.2, 2, m.stoneDark, 0, 2.6, 0);
+        for (let i = 0; i < 5; i++) for (const s of [-1, 1]) {
+          box(0.22, 0.3, 0.22, m.stone, -0.8 + i * 0.4, 2.8, s * 0.9);
+          box(0.22, 0.3, 0.22, m.stone, s * 0.9, 2.8, -0.8 + i * 0.4);
+        }
+        for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          cyl(0.32, 0.34, 3.1, m.stone, x * 0.95, 0, z * 0.95, 10);
+          cone(0.42, 0.7, m.roof, x * 0.95, 3.1, z * 0.95, 10);
+        }
+        box(0.45, 0.7, 0.06, m.wood, 0, 0, 0.92);
+        for (const y of [1, 1.8]) for (const x of [-0.45, 0.45]) win(x, y, 0.92, 0, 0.14, 0.3);
+        flag(0, 3, 0, tint ? new THREE.MeshStandardMaterial({ color: tint, side: THREE.DoubleSide }) : m.red, 0.7);
+        break;
+      }
+      case "royalExchange": {
+        pad(m.path);
+        box(2.4, 1.4, 1.6, m.stone, 0, 0, -0.3);
+        gable(2.5, 0.6, 1.8, m.slate, 0, 1.4, -0.3);
+        for (let i = 0; i < 6; i++) cyl(0.08, 0.08, 1.2, m.stone, -1 + i * 0.4, 0, 0.7, 8);
+        box(2.4, 0.2, 0.5, m.stone, 0, 1.2, 0.7);
+        add(new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), m.gold), 0, 2, -0.3);
+        for (let i = 0; i < 4; i++) cyl(0.12, 0.12, 0.15 + i % 2 * 0.1, m.gold, -1.1 + i * 0.25, 0, 1.2, 8);
+        break;
+      }
+      case "university": {
+        pad(m.path);
+        box(2.6, 1.3, 0.9, m.stone, 0, 0, -0.8);
+        gable(2.7, 0.6, 1.1, m.slate, 0, 1.3, -0.8);
+        for (const s of [-1, 1]) {
+          box(0.8, 1.3, 1.6, m.stone, s * 0.9, 0, 0.35);
+          gable(1.8, 0.55, 1, m.slate, s * 0.9, 1.3, 0.35, Math.PI / 2);
+        }
+        box(0.5, 2.4, 0.5, m.stone, 0, 0, -0.8);
+        cone(0.42, 0.9, m.slate, 0, 2.4, -0.8, 8);
+        add(new THREE.Mesh(new THREE.CircleGeometry(0.15, 12), m.gold), 0, 1.9, -0.54);
+        box(0.9, 0.04, 0.9, m.field, 0, 0, 0.6).castShadow = false;
+        for (const x of [-1, -0.6, 0.6, 1]) win(x, 0.5, -0.34, 0, 0.14, 0.35);
+        break;
+      }
       default:
         box(w * 0.8, 0.8, h * 0.8, m.stone, 0, 0, 0);
     }
@@ -2420,12 +4092,568 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       }
       B(1.8, 2.6, 0.3, m.wood, 0, 0, -1.4);
       for (const x of [-2.6, 2.6]) for (const y of [4, 6.5]) into(win(x, y, -1.42, 0, 0.6, 1));
-      tower(3.3, -6.6, 1.6, 14, banner);
+      tower(3.3, -6.6, 1.6, age >= 2 ? 18 : 14, banner);
+      if (age >= 1) for (const [x, z] of [[-H, H], [H, H]]) {
+        const before = g.children.length;
+        flag(x, 8 + 2.1 * 1.9 + 0.2, z, banner, 1.6);
+        for (const c of g.children.slice(before)) into(c);
+      }
       into(cyl(1, 1, 1, m.stoneDark, -5, 0, 4, 12));
       for (let i = 0; i < 3; i++) into(cyl(0.5, 0.5, 0.9, m.hay, 6.5 + i * 1.1, 0, -1, 10)).rotation.z = Math.PI / 2;
       [[6, 0, 5], [6.9, 0, 5.3], [6.4, 0.8, 5.1]].forEach(([x, y, z]) => B(0.8, 0.8, 0.8, m.wood, x, y, z, x));
       k = TEX;
     }
+  }
+
+  // src/render/Heraldry.ts
+  var cache = /* @__PURE__ */ new Map();
+  function mk(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const g = c.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    return { c, g };
+  }
+  function scaleUp(src, k) {
+    const { c, g } = mk(src.width * k, src.height * k);
+    g.drawImage(src, 0, 0, c.width, c.height);
+    return c;
+  }
+  function hex(h) {
+    const n = parseInt(h.slice(1), 16);
+    return [n >> 16 & 255, n >> 8 & 255, n & 255];
+  }
+  function mix(a, b, t) {
+    const x = hex(a), y = hex(b);
+    return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(",")})`;
+  }
+  var BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+  function ramp(cols, v, x, y) {
+    const t = Math.max(0, Math.min(0.999, v)) * (cols.length - 1);
+    const i = Math.floor(t), f = t - i;
+    return f * 16 > BAYER[y & 3][x & 3] ? cols[Math.min(cols.length - 1, i + 1)] : cols[i];
+  }
+  var SYMBOLS = {
+    wheat: ["..#..", ".###.", "..#..", ".###.", "..#.."],
+    crow: [".....", "##.##", ".###.", "..#..", ".#.#."],
+    tower: ["#.#.#", "#####", ".###.", ".#.#.", ".###."],
+    coin: [".###.", "##.##", "#.#.#", "##.##", ".###."],
+    book: ["##.##", "#####", "#####", "#####", "....."]
+  };
+  function crest(h, k = 3) {
+    const key = `crest:${h.id}:${k}`;
+    if (cache.has(key)) return cache.get(key);
+    const W = 16, H = 18, { c, g } = mk(W, H);
+    const inShield = (x, y) => {
+      if (y < 12) return x >= 1 && x <= 14;
+      const half = 7.5 - (y - 12) * 1.25;
+      return Math.abs(x - 7.5) <= half;
+    };
+    const { field, charge, pattern, symbol } = h.crest;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!inShield(x, y)) continue;
+      let col = field;
+      const onPattern = pattern === "chevron" ? Math.abs(Math.abs(x - 7.5) - (13 - y)) < 1.6 && y > 5 : pattern === "pale" ? x >= 6 && x <= 9 : pattern === "bend" ? Math.abs(x - y) < 2 : pattern === "cross" ? x >= 7 && x <= 8 || y >= 7 && y <= 8 : pattern === "saltire" ? Math.abs(x - y * 0.85) < 1.3 || Math.abs(15 - x - y * 0.85) < 1.3 : false;
+      if (onPattern) col = charge;
+      const shade = (x + y) / (W + H);
+      g.fillStyle = mix(col, shade < 0.35 ? "#ffffff" : "#000000", shade < 0.35 ? 0.18 : (shade - 0.35) * 0.4);
+      g.fillRect(x, y, 1, 1);
+    }
+    const sym = SYMBOLS[symbol] ?? SYMBOLS.tower;
+    const symCol = pattern === "pale" || pattern === "cross" ? "#f3e7cf" : charge;
+    sym.forEach((row, yy) => [...row].forEach((ch, xx) => {
+      if (ch === "#") {
+        g.fillStyle = symCol;
+        g.fillRect(5 + xx, 3 + yy, 1, 1);
+      }
+    }));
+    g.fillStyle = "#c9a04a";
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!inShield(x, y)) continue;
+      if (!inShield(x - 1, y) || !inShield(x + 1, y) || !inShield(x, y - 1) || !inShield(x, y + 1) || y === 0) g.fillRect(x, y, 1, 1);
+    }
+    const out = scaleUp(c, k);
+    cache.set(key, out);
+    return out;
+  }
+  function portrait(h, k = 3) {
+    const key = `portrait:${h.id}:${k}`;
+    if (cache.has(key)) return cache.get(key);
+    const S = 24, { c, g } = mk(S, S);
+    const bg = [mix(h.color, "#000000", 0.82), mix(h.color, "#000000", 0.65), mix(h.color, "#000000", 0.45)];
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const d = Math.hypot(x - 16, y - 6) / 24;
+      g.fillStyle = ramp(bg, 1 - d * 1.5, x, y);
+      g.fillRect(x, y, 1, 1);
+    }
+    const px = (x, y, w, hh, col) => {
+      g.fillStyle = col;
+      g.fillRect(x, y, w, hh);
+    };
+    const L = h.lord, skinD = mix(L.skin, "#000000", 0.28), cloth = h.color, clothD = mix(h.color, "#000000", 0.4);
+    px(4, 18, 16, 6, clothD);
+    px(5, 17, 14, 2, cloth);
+    px(10, 18, 4, 6, mix(h.color, "#ffffff", 0.25));
+    px(9, 17, 6, 2, "#c9a04a");
+    px(10, 15, 4, 3, skinD);
+    px(8, 7, 8, 9, L.skin);
+    px(8, 13, 8, 3, skinD);
+    px(15, 8, 1, 7, skinD);
+    px(7, 5, 10, 3, L.hair);
+    px(7, 7, 2, 5, L.hair);
+    px(16, 7, 1, 4, L.hair);
+    if (L.beard) {
+      px(8, 12, 8, 4, L.hair);
+      px(9, 16, 6, 1, L.hair);
+      px(10, 13, 4, 1, mix(L.skin, "#000000", 0.35));
+    } else px(10, 13, 4, 1, mix(L.skin, "#7a3324", 0.45));
+    px(9, 10, 2, 1, "#1e1a18");
+    px(13, 10, 2, 1, "#1e1a18");
+    px(9, 9, 2, 1, L.hair);
+    px(13, 9, 2, 1, L.hair);
+    px(11, 11, 2, 2, skinD);
+    px(7, 3, 10, 2, "#c9a04a");
+    px(7, 2, 1, 1, "#e8c468");
+    px(11, 1, 2, 2, "#e8c468");
+    px(16, 2, 1, 1, "#e8c468");
+    px(11, 3, 2, 1, "#c23a2e");
+    const img = g.getImageData(0, 0, S, S).data;
+    const rim = mix(h.color, "#ffffff", 0.55);
+    g.fillStyle = rim;
+    for (let y = 1; y < S; y++) for (let x = 6; x < 18; x++) {
+      const i = (y * S + x) * 4, j = (y * S + x + 1) * 4;
+      const isFig = (ii) => {
+        const r = img[ii], gg = img[ii + 1], b = img[ii + 2];
+        return bg.every((col) => {
+          const [cr, cg, cb] = col.match(/\d+/g).map(Number);
+          return Math.abs(cr - r) + Math.abs(cg - gg) + Math.abs(cb - b) > 30;
+        });
+      };
+      if (isFig(i) && !isFig(j) && x > 12) g.fillRect(x, y, 1, 1);
+    }
+    const out = scaleUp(c, k), og = out.getContext("2d");
+    og.fillStyle = "#1e160e";
+    og.fillRect(0, 0, out.width, k);
+    og.fillRect(0, out.height - k, out.width, k);
+    og.fillRect(0, 0, k, out.height);
+    og.fillRect(out.width - k, 0, k, out.height);
+    og.fillStyle = rim;
+    og.globalAlpha = 0.8;
+    og.fillRect(k, k, out.width - 2 * k, 1);
+    og.globalAlpha = 1;
+    cache.set(key, out);
+    return out;
+  }
+  function figureSheet(kind, color) {
+    const key = `fig:${kind}:${color}`;
+    if (cache.has(key)) return cache.get(key);
+    const { c, g } = mk(20, 14);
+    const skin = "#e0b890", dark = "#2b2520";
+    const body = kind === "bandit" ? "#3a3330" : kind === "soldier" ? "#9aa3ad" : color;
+    for (let f = 0; f < 2; f++) {
+      const o = f * 10, px = (x, y, w, h, col) => {
+        g.fillStyle = col;
+        g.fillRect(o + x, y, w, h);
+      };
+      px(4, 1, 3, 3, skin);
+      if (kind === "soldier") px(3, 0, 5, 2, "#6d7680");
+      else if (kind === "bandit") px(3, 0, 5, 2, "#1e1a18");
+      else px(4, 0, 3, 1, "#6b4a2f");
+      px(3, 4, 5, 5, body);
+      if (kind === "soldier") {
+        px(3, 5, 5, 3, color);
+        px(8, 4, 2, 5, color);
+        px(9, 0, 1, 9, "#8a6a34");
+        px(9, 0, 1, 1, "#dfe6ee");
+      }
+      if (kind === "villager" || kind === "carrier") px(3, 7, 5, 1, mix(color, "#000000", 0.4));
+      if (kind === "carrier") {
+        px(6, 2, 4, 3, "#b8964f");
+        px(6, 2, 4, 1, "#d8bb72");
+      }
+      if (kind === "bandit") {
+        px(8, 3, 1, 6, "#9aa3ad");
+      }
+      if (f === 0) {
+        px(3, 9, 2, 4, dark);
+        px(6, 9, 2, 3, dark);
+        px(6, 12, 2, 1, dark);
+      } else {
+        px(4, 9, 2, 4, dark);
+        px(5, 9, 2, 3, dark);
+      }
+      px(7, 4, 1, 5, mix(body, "#000000", 0.35));
+    }
+    cache.set(key, c);
+    return c;
+  }
+  function dataUrl(c) {
+    return c.toDataURL();
+  }
+
+  // src/render/Life.ts
+  var SEASON_GRASS = ["#ffffff", "#f4ffe0", "#ffd9a0", "#eef4ff"];
+  var SEASON_LEAF = ["#5aa046", "#3f7f34", "#c9822e", "#dfe8ee"];
+  var SEASON_LEAF2 = ["#4a8a3c", "#336d2c", "#a8541f", "#cfd8de"];
+  var Life = class {
+    constructor(scene, kit, config, wx, wz) {
+      __publicField(this, "scene", scene);
+      __publicField(this, "kit", kit);
+      __publicField(this, "config", config);
+      __publicField(this, "wx", wx);
+      __publicField(this, "wz", wz);
+      __publicField(this, "group", new THREE.Group());
+      __publicField(this, "paths", new THREE.Group());
+      __publicField(this, "pathKey", "");
+      /** Per faction: routes as lists of world points, castle end first. */
+      __publicField(this, "routes", []);
+      __publicField(this, "walkers", []);
+      __publicField(this, "walkerGroup", new THREE.Group());
+      __publicField(this, "armyGroup", new THREE.Group());
+      __publicField(this, "fxGroup", new THREE.Group());
+      __publicField(this, "stars");
+      __publicField(this, "texCache", /* @__PURE__ */ new Map());
+      __publicField(this, "crestTex", /* @__PURE__ */ new Map());
+      __publicField(this, "t", 0);
+      __publicField(this, "particles", []);
+      __publicField(this, "torches", []);
+      this.group.add(this.paths, this.walkerGroup, this.armyGroup, this.fxGroup);
+      scene.add(this.group);
+      const g = new THREE.BufferGeometry(), pos = [];
+      for (let i = 0; i < 700; i++) {
+        const a = Math.random() * Math.PI * 2, e = 0.15 + Math.random() * 1.2, r = 300;
+        pos.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r);
+      }
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      this.stars = new THREE.Points(g, new THREE.PointsMaterial({ color: "#fff4d0", size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, fog: false }));
+      scene.add(this.stars);
+    }
+    frames(kind, color) {
+      const key = kind + color;
+      let f = this.texCache.get(key);
+      if (!f) {
+        const sheet = figureSheet(kind, color);
+        f = [0, 1].map((i) => {
+          const c = document.createElement("canvas");
+          c.width = 10;
+          c.height = 14;
+          c.getContext("2d").drawImage(sheet, i * 10, 0, 10, 14, 0, 0, 10, 14);
+          const t = new THREE.CanvasTexture(c);
+          t.magFilter = THREE.NearestFilter;
+          t.minFilter = THREE.NearestFilter;
+          t.encoding = THREE.sRGBEncoding;
+          return new THREE.SpriteMaterial({ map: t });
+        });
+        this.texCache.set(key, f);
+      }
+      return f;
+    }
+    crestMat(houseId) {
+      let m = this.crestTex.get(houseId);
+      if (!m) {
+        const h = this.config.factions.find((x) => x.id === houseId);
+        const t = new THREE.CanvasTexture(crest(h, 4));
+        t.magFilter = THREE.NearestFilter;
+        t.encoding = THREE.sRGBEncoding;
+        m = new THREE.SpriteMaterial({ map: t, depthTest: true });
+        this.crestTex.set(houseId, m);
+      }
+      return m;
+    }
+    // ------------------------------------------------------------------ paths
+    /** A* on the tile grid from each building's door to its castle gate. */
+    buildPaths(state) {
+      const key = `${state.map.seed}:${state.map.width}:` + Object.values(state.buildings).map((b) => `${b.id}.${b.owner}`).join(",");
+      if (key === this.pathKey) return;
+      this.pathKey = key;
+      this.paths.clear();
+      this.routes = [];
+      const { width: W, height: H, tiles } = state.map;
+      const blocked = (x, y) => {
+        if (x < 0 || y < 0 || x >= W || y >= H) return true;
+        const t = tiles[y * W + x];
+        return t.terrain !== "ground" || t.buildingId !== null;
+      };
+      const used = /* @__PURE__ */ new Set();
+      for (const f of state.factions) {
+        if (f.controller === "conquered" && f.conqueredBy === null) continue;
+        const gate = { x: f.core.x, y: f.core.y + 4 };
+        for (const b of buildingsOf(state, f.id)) {
+          const def = this.config.buildingById.get(b.defId);
+          if (def.category === "core" || b.defId === "stoneWall") continue;
+          const [w, h] = def.footprint;
+          const door = { x: b.x + Math.floor(w / 2), y: b.y + h };
+          const route = astar(door, gate, blocked, W, 400);
+          if (!route) continue;
+          for (const p of route) used.add(p.y * W + p.x);
+          this.routes.push({ faction: b.owner, pts: route.map((p) => ({ x: this.wx(p.x) + 0.5, z: this.wz(p.y) + 0.5 })).reverse() });
+        }
+      }
+      if (!used.size) return;
+      const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.92, 0.92), new THREE.MeshStandardMaterial({ map: this.kit.tx.path, roughness: 1, transparent: true, opacity: 0.9 }), used.size);
+      const o = new THREE.Object3D();
+      let i = 0;
+      for (const idx of used) {
+        o.position.set(this.wx(idx % W) + 0.5, 0.012, this.wz(Math.floor(idx / W)) + 0.5);
+        o.rotation.set(-Math.PI / 2, 0, idx % 7 * 0.05);
+        o.updateMatrix();
+        im.setMatrixAt(i++, o.matrix);
+      }
+      im.receiveShadow = true;
+      this.paths.add(im);
+      this.walkers = [];
+      this.walkerGroup.clear();
+    }
+    // ---------------------------------------------------------------- walkers
+    updateWalkers(state, dt, night) {
+      for (const f of state.factions) {
+        if (!alive(f)) continue;
+        const myRoutes = this.routes.map((r, i) => r.faction === f.id ? i : -1).filter((i) => i >= 0);
+        const want = myRoutes.length ? Math.min(26, Math.floor(f.population / 4)) : 0;
+        const mine = this.walkers.filter((w) => this.routes[w.route]?.faction === f.id);
+        for (let i = mine.length; i < want; i++) {
+          const route = myRoutes[(i * 7 + f.id) % myRoutes.length];
+          const kind = i % 3 === 0 ? "carrier" : "villager";
+          const mats = this.frames(kind, f.color);
+          const sp = new THREE.Sprite(mats[0]);
+          sp.scale.set(0.42, 0.59, 1);
+          sp.center.set(0.5, 0);
+          this.walkerGroup.add(sp);
+          this.walkers.push({ sprite: sp, route, t: Math.random() * (this.routes[route].pts.length - 1), dir: Math.random() < 0.5 ? 1 : -1, speed: 1.1 + Math.random() * 0.6, kind, color: f.color, wait: 0 });
+        }
+        for (let i = mine.length - 1; i >= want; i--) {
+          this.walkerGroup.remove(mine[i].sprite);
+          this.walkers.splice(this.walkers.indexOf(mine[i]), 1);
+        }
+      }
+      for (const w of [...this.walkers]) {
+        const r = this.routes[w.route];
+        if (!r) {
+          this.walkerGroup.remove(w.sprite);
+          this.walkers.splice(this.walkers.indexOf(w), 1);
+          continue;
+        }
+        const n = r.pts.length - 1;
+        if (w.wait > 0) w.wait -= dt;
+        else {
+          w.t += w.dir * w.speed * dt;
+          if (w.t >= n || w.t <= 0) {
+            w.t = Math.max(0, Math.min(n, w.t));
+            w.dir = w.dir * -1;
+            w.wait = 0.8 + Math.random() * 1.5;
+          }
+        }
+        const i = Math.min(n - 1, Math.max(0, Math.floor(w.t))), f = Math.min(1, w.t - i);
+        const a = r.pts[i], b = r.pts[Math.min(n, i + 1)] ?? a;
+        const side = ((w.route * 13 + this.walkers.indexOf(w)) % 5 - 2) * 0.07;
+        w.sprite.position.set(a.x + (b.x - a.x) * f + side, 0.02, a.z + (b.z - a.z) * f - side);
+        const carrying = w.kind === "carrier" && w.dir === -1;
+        const mats = this.frames(carrying ? "carrier" : "villager", w.color);
+        w.sprite.material = mats[w.wait > 0 ? 0 : Math.floor(this.t * 6 + w.route) % 2];
+        w.sprite.visible = night < 0.5 || (w.route + this.walkers.indexOf(w)) % 3 === 0;
+      }
+    }
+    // ------------------------------------------------------------------ armies
+    updateArmies(state) {
+      this.armyGroup.clear();
+      const r = state.realm;
+      for (const a of r.armies) {
+        const f = a.bandit ? null : state.factions[a.owner];
+        const kind = a.bandit ? "bandit" : "soldier";
+        const mats = this.frames(kind, f?.color ?? "#3a3330");
+        const n = Math.min(14, Math.max(1, Math.ceil(a.size / 3)));
+        const cx = this.wx(a.x), cz = this.wz(a.y);
+        for (let i = 0; i < n; i++) {
+          const sp = new THREE.Sprite(mats[Math.floor(this.t * 7 + i) % 2]);
+          sp.center.set(0.5, 0);
+          sp.scale.set(0.46, 0.64, 1);
+          const row = Math.floor(i / 4), col = i % 4;
+          sp.position.set(cx + (col - 1.5) * 0.35, 0.02, cz + row * 0.35 - 0.5);
+          this.armyGroup.add(sp);
+        }
+        if (f) {
+          const banner = new THREE.Sprite(this.crestMat(f.house));
+          banner.center.set(0.5, 0);
+          banner.scale.set(0.6, 0.68, 1);
+          banner.position.set(cx, 1.1, cz - 0.7);
+          this.armyGroup.add(banner);
+        }
+        if (a.phase === "siege" && a.target.kind === "castle") {
+          const t = state.factions[a.target.faction].core;
+          this.arrows(cx, cz, this.wx(t.x + 0.5), this.wz(t.y + 0.5));
+          if (Math.random() < 0.05) this.burst(this.wx(t.x + (Math.random() - 0.5) * 4), 1.5, this.wz(t.y + (Math.random() - 0.5) * 4), "#ffb347", 10);
+        }
+      }
+      for (const c of r.camps) {
+        const x = this.wx(c.x) + 0.5, z = this.wz(c.y) + 0.5;
+        for (let i = 0; i < 3; i++) {
+          const tent = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.6, 4), this.kit.mat.tent);
+          tent.position.set(x + Math.cos(i * 2.1) * 0.7, 0.3, z + Math.sin(i * 2.1) * 0.7);
+          tent.rotation.y = i;
+          tent.castShadow = true;
+          this.armyGroup.add(tent);
+        }
+        const fire = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 5), this.kit.mat.glow);
+        fire.position.set(x, 0.12 + Math.sin(this.t * 12) * 0.02, z);
+        this.armyGroup.add(fire);
+        const mats = this.frames("bandit", "#3a3330");
+        for (let i = 0; i < 2; i++) {
+          const sp = new THREE.Sprite(mats[0]);
+          sp.center.set(0.5, 0);
+          sp.scale.set(0.46, 0.64, 1);
+          sp.position.set(x + (i ? 0.45 : -0.4), 0.02, z + 0.35);
+          this.armyGroup.add(sp);
+        }
+        if (Math.random() < 0.15) this.smoke(x, 0.3, z, 0.5);
+      }
+    }
+    arrows(x1, z1, x2, z2) {
+      const pts = [];
+      for (let k = 0; k < 4; k++) {
+        const p = (this.t * 0.9 + k / 4) % 1;
+        const ox = (k - 1.5) * 0.4;
+        const x = x1 + (x2 - x1) * p + ox, z = z1 + (z2 - z1) * p, y = 0.6 + Math.sin(p * Math.PI) * 3;
+        const p2 = Math.min(1, p + 0.04);
+        pts.push(new THREE.Vector3(x, y, z), new THREE.Vector3(x1 + (x2 - x1) * p2 + ox, 0.6 + Math.sin(p2 * Math.PI) * 3, z1 + (z2 - z1) * p2));
+      }
+      const g = new THREE.BufferGeometry().setFromPoints(pts);
+      this.armyGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: "#3a2a1a" })));
+    }
+    // ---------------------------------------------------------------- effects
+    burst(x, y, z, color, n) {
+      for (let i = 0; i < n; i++) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshBasicMaterial({ color, transparent: true }));
+        m.position.set(x, y, z);
+        this.fxGroup.add(m);
+        this.particles.push({ mesh: m, vx: (Math.random() - 0.5) * 3, vy: Math.random() * 3, vz: (Math.random() - 0.5) * 3, life: 0, max: 0.6 + Math.random() * 0.4 });
+      }
+    }
+    smoke(x, y, z, s) {
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.15 * s + 0.08, 0), new THREE.MeshBasicMaterial({ color: "#6a6460", transparent: true, opacity: 0.55 }));
+      m.position.set(x + (Math.random() - 0.5) * 0.3, y, z + (Math.random() - 0.5) * 0.3);
+      this.fxGroup.add(m);
+      this.particles.push({ mesh: m, vx: 0.15, vy: 0.6, vz: 0.05, life: 0, max: 2.5 });
+    }
+    updateFx(state, dt) {
+      for (const b of Object.values(state.buildings)) {
+        const def = this.config.buildingById.get(b.defId);
+        const [w, h] = def.footprint;
+        const cx = this.wx(b.x + w / 2), cz = this.wz(b.y + h / 2);
+        if (b.fireUntil) {
+          if (Math.random() < 0.6) this.burst(cx + (Math.random() - 0.5) * w * 0.6, 0.4 + Math.random() * 0.6, cz + (Math.random() - 0.5) * h * 0.6, Math.random() < 0.5 ? "#ff7a1a" : "#ffd166", 1);
+          if (Math.random() < 0.4) this.smoke(cx, 1.2, cz, 1.4);
+        } else if (b.phase === "active" && b.efficiency > 0 && (b.defId === "habBlock" || b.defId === "habTower" || b.defId === "foundry" || b.defId === "autoFactory") && Math.random() < dt * 0.6) {
+          this.smoke(cx + 0.25, b.defId === "habBlock" ? 1.35 : 1.9, cz - 0.1, 0.5);
+        }
+      }
+      for (const p of [...this.particles]) {
+        p.life += dt;
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += p.vz * dt;
+        if (p.max < 2) p.vy -= 6 * dt;
+        else p.mesh.scale.multiplyScalar(1 + dt * 0.6);
+        p.mesh.material.opacity = Math.max(0, 1 - p.life / p.max) * (p.max > 2 ? 0.55 : 1);
+        if (p.life >= p.max) {
+          this.fxGroup.remove(p.mesh);
+          this.particles.splice(this.particles.indexOf(p), 1);
+        }
+      }
+      if (this.particles.length > 400) for (const p of this.particles.splice(0, 100)) this.fxGroup.remove(p.mesh);
+    }
+    // ------------------------------------------------------- sky and seasons
+    /** Returns how dark it is (0 day .. 1 night). */
+    sky(state, scene, sun, hemi, ground, W, H) {
+      const d = dayFraction(state.time);
+      const elev = Math.sin((d - 0.25) * Math.PI * 2);
+      const night = Math.max(0, Math.min(1, (0.15 - elev) / 0.45));
+      const dusk = Math.max(0, 1 - Math.abs(elev) / 0.3);
+      const season = seasonOf(state.time);
+      const day = new THREE.Color(season.index === 3 ? "#c4d6e6" : "#a9cfe8");
+      const sky = day.clone().lerp(new THREE.Color("#e8a07a"), dusk * 0.6 * (1 - night)).lerp(new THREE.Color("#141a33"), night);
+      scene.background.copy(sky);
+      scene.fog.color.copy(sky);
+      const a = d * Math.PI * 2 - Math.PI / 2;
+      sun.position.set(Math.cos(a) * W * 0.6, Math.max(8, 20 + elev * 45), H * 0.3 + Math.sin(a) * 10);
+      sun.intensity = 0.25 + Math.max(0, elev) * 1.9;
+      sun.color.set(dusk > 0.4 ? "#ffb27a" : "#fff1d6").lerp(new THREE.Color("#8fa0ff"), night * 0.7);
+      hemi.intensity = 0.25 + (1 - night) * 0.4;
+      hemi.color.set("#d6ecff").lerp(new THREE.Color("#4a5a9a"), night);
+      this.stars.material.opacity = night;
+      const m = this.kit.mat;
+      m.window.emissiveIntensity = 0.15 + night * 1.6;
+      m.glow.emissiveIntensity = 1.2 + night * 0.8;
+      const s = season.index, nxt = (s + 1) % 4, k = Math.max(0, (season.frac - 0.8) / 0.2);
+      const lerp2 = (arr) => new THREE.Color(arr[s]).lerp(new THREE.Color(arr[nxt]), k);
+      if (ground) ground.material[2].color.copy(lerp2(SEASON_GRASS));
+      m.leaf.color.copy(lerp2(SEASON_LEAF));
+      m.leaf2.color.copy(lerp2(SEASON_LEAF2));
+      m.field.color.set(s === 3 ? "#e8eef4" : s === 0 ? "#9fcf78" : "#ffffff");
+      return night;
+    }
+    /** Castle gate torches (a few real lights, only for living houses). */
+    updateTorches(state, night) {
+      const live = state.factions.filter(alive);
+      while (this.torches.length < live.length) {
+        const l = new THREE.PointLight("#ffa040", 0, 9, 2);
+        this.scene.add(l);
+        this.torches.push(l);
+      }
+      this.torches.forEach((l, i) => {
+        const f = live[i];
+        if (!f) {
+          l.intensity = 0;
+          return;
+        }
+        l.position.set(this.wx(f.core.x + 0.5), 1.4, this.wz(f.core.y + 4.2));
+        l.intensity = night * (2 + Math.sin(this.t * 9 + i) * 0.3);
+      });
+    }
+    update(state, dtMs, sun, hemi, ground) {
+      const dt = Math.min(0.1, dtMs / 1e3);
+      this.t += dt;
+      const night = this.sky(state, this.scene, sun, hemi, ground, state.map.width, state.map.height);
+      this.buildPaths(state);
+      this.updateWalkers(state, dt, night);
+      this.updateArmies(state);
+      this.updateFx(state, dt);
+      this.updateTorches(state, night);
+    }
+  };
+  function astar(s, g, blocked, W, maxLen) {
+    const key = (x, y) => y * W + x;
+    const open = [[s.x, s.y, 0]];
+    const came = /* @__PURE__ */ new Map(), cost = /* @__PURE__ */ new Map([[key(s.x, s.y), 0]]);
+    const goal = key(g.x, g.y);
+    let guard = 0;
+    while (open.length && guard++ < 6e3) {
+      let bi = 0;
+      for (let i = 1; i < open.length; i++) if (open[i][2] < open[bi][2]) bi = i;
+      const [x, y] = open.splice(bi, 1)[0];
+      const k = key(x, y);
+      if (k === goal || Math.abs(x - g.x) + Math.abs(y - g.y) <= 1) {
+        const out = [{ x, y }];
+        let c = k;
+        while (came.has(c)) {
+          c = came.get(c);
+          out.push({ x: c % W, y: Math.floor(c / W) });
+        }
+        out.reverse();
+        return out.length <= maxLen ? out : null;
+      }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy, nk = key(nx, ny);
+        if (blocked(nx, ny) && nk !== goal) continue;
+        const nc = cost.get(k) + 1;
+        if (nc < (cost.get(nk) ?? Infinity)) {
+          cost.set(nk, nc);
+          came.set(nk, k);
+          open.push([nx, ny, nc + Math.abs(nx - g.x) + Math.abs(ny - g.y)]);
+        }
+      }
+    }
+    return null;
   }
 
   // src/render/Renderer3D.ts
@@ -2478,6 +4706,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       __publicField(this, "select");
       __publicField(this, "overlayDiscs", new THREE.Group());
       __publicField(this, "sun");
+      __publicField(this, "hemi");
+      __publicField(this, "life");
       __publicField(this, "water");
       __publicField(this, "ghostOk");
       __publicField(this, "ghostBad");
@@ -2497,7 +4727,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       const S = this.scene;
       S.background = new THREE.Color("#a9cfe8");
       S.fog = new THREE.Fog("#a9cfe8", 90, 220);
-      S.add(new THREE.HemisphereLight("#d6ecff", "#5a6b3a", 0.6));
+      this.hemi = new THREE.HemisphereLight("#d6ecff", "#5a6b3a", 0.6);
+      S.add(this.hemi);
       const sun = new THREE.DirectionalLight("#fff1d6", 2.1);
       sun.castShadow = true;
       sun.shadow.mapSize.set(4096, 4096);
@@ -2524,6 +4755,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       S.add(this.select);
       this.ghostOk = new THREE.MeshStandardMaterial({ color: "#7dffa0", transparent: true, opacity: 0.55, emissive: "#1a6b30", depthWrite: false });
       this.ghostBad = new THREE.MeshStandardMaterial({ color: "#ff6060", transparent: true, opacity: 0.55, emissive: "#6b1a1a", depthWrite: false });
+      this.life = new Life(S, this.kit, config, (x) => this.wx(x), (y) => this.wz(y));
       this.resize();
     }
     resize() {
@@ -2770,7 +5002,9 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     // ----------------------------------------------------------- buildings
     entryFor(b, state) {
       const showDef = b.phase === "upgrading" ? b.defId : b.defId;
-      const key = `${showDef}:${b.x},${b.y}:${state.map.seed}:${state.map.width}:${b.owner}:${state.playerId}`;
+      const faction = state.factions[b.owner];
+      const walls = b.defId === "stoneWall" ? this.wallSides(state, b) : void 0;
+      const key = `${showDef}:${b.x},${b.y}:${state.map.seed}:${state.map.width}:${b.owner}:${state.playerId}:${faction?.tier}:${walls?.join("")}`;
       let e = this.entries.get(b.id);
       if (e && e.key === key) return e;
       if (e) this.scene.remove(e.root);
@@ -2778,12 +5012,11 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       const [w, h] = def.footprint;
       const root = new THREE.Group();
       root.position.set(this.wx(b.x + w / 2), 0, this.wz(b.y + h / 2));
-      const faction = state.factions[b.owner];
-      const { group, anim } = buildModel(this.kit, showDef, w, h, faction?.color);
+      const { group, anim } = buildModel(this.kit, showDef, w, h, { tint: faction?.color, age: faction?.tier ?? 0, walls });
       root.add(group);
       if (faction && b.owner !== state.playerId) root.add(this.ring(w, h, faction.color));
       if (faction && def.category === "core") {
-        const lbl = this.label(b.owner === state.playerId ? `${faction.name} (you)` : faction.name, faction.color);
+        const lbl = this.label(b.owner === state.playerId ? `${faction.name} (you)` : faction.name, faction.color, crest(this.config.factions.find((x) => x.id === faction.house), 4));
         lbl.position.y = 4.4;
         root.add(lbl);
       }
@@ -2842,15 +5075,15 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       return g;
     }
     /** House name floating above a castle. */
-    label(text, color) {
+    label(text, color, shield) {
       const c = document.createElement("canvas");
       c.width = 512;
       c.height = 96;
       const g = c.getContext("2d");
-      g.font = "700 46px Cinzel, Georgia, serif";
+      g.font = "700 42px Cinzel, Georgia, serif";
       g.textAlign = "center";
       g.textBaseline = "middle";
-      const tw = Math.min(500, g.measureText(text).width + 40);
+      const tw = Math.min(500, g.measureText(text).width + 40 + (shield ? 64 : 0));
       g.fillStyle = "rgba(36,25,16,.82)";
       g.beginPath();
       g.roundRect ? g.roundRect(256 - tw / 2, 10, tw, 76, 18) : g.rect(256 - tw / 2, 10, tw, 76);
@@ -2859,11 +5092,26 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       g.lineWidth = 5;
       g.stroke();
       g.fillStyle = "#f3e7cf";
-      g.fillText(text, 256, 50);
+      g.fillText(text, 256 + (shield ? 30 : 0), 50);
+      if (shield) {
+        g.imageSmoothingEnabled = false;
+        g.drawImage(shield, 256 - tw / 2 + 14, 16, 56, 63);
+      }
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
       s.scale.set(4.2, 0.79, 1);
       s.renderOrder = 12;
       return s;
+    }
+    /** Which of the 4 neighbours (N, E, S, W) are also walls of the same owner. */
+    wallSides(state, b) {
+      const W = state.map.width;
+      return [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => {
+        const x = b.x + dx, y = b.y + dy;
+        if (x < 0 || y < 0 || x >= W || y >= state.map.height) return false;
+        const id = state.map.tiles[y * W + x].buildingId;
+        const o = id !== null ? state.buildings[id] : null;
+        return !!o && o.defId === "stoneWall" && o.owner === b.owner;
+      });
     }
     bar() {
       const g = new THREE.Group();
@@ -2998,6 +5246,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       this.hover.visible = !!hv && !view2.ghost;
       if (hv) this.hover.position.set(this.wx(hv.x) + 0.5, 0.03, this.wz(hv.y) + 0.5);
       this.water.material.map.offset.set(this.t * 0.01, this.t * 6e-3);
+      this.life.update(state, dtMs, this.sun, this.hemi, this.ground);
       this.orbit.apply();
       this.gl.render(this.scene, this.camera);
     }
@@ -3071,7 +5320,9 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     industry: "Crafts",
     commerce: "Trade",
     research: "Learning",
-    logistics: "Storage"
+    logistics: "Storage",
+    military: "Military",
+    landmark: "Landmarks (age up)"
   };
   var BuildPalette = class {
     constructor(game2, ui2) {
@@ -3114,11 +5365,13 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       const groups = /* @__PURE__ */ new Map();
       for (const def of config.buildings) {
         if (!def.buildable) continue;
+        if (def.house && def.house !== this.game.player.house) continue;
+        if (def.landmark !== void 0 && def.landmark !== this.game.player.tier + 1) continue;
         const locked = def.tier > me.tier;
         const active = this.ui.tool.kind === "build" && this.ui.tool.defId === def.id;
         const cls = ["build-btn", active ? "active" : "", !locked && !canAfford(me.resources, def.cost) ? "unaffordable" : ""].join(" ");
         const html = `<button class="${cls}" data-def="${def.id}" ${locked ? "disabled" : ""}>
-          <span><span class="swatch" style="background:${def.visual.color}"></span>${escapeHtml(def.name)}</span>
+          <span><span class="swatch" style="background:${def.visual.color}"></span>${escapeHtml(def.name)}${def.house ? ' <span class="star" title="Your house only">\u2605</span>' : ""}</span>
           ${locked ? `<span class="lock">T${def.tier + 1}</span>` : ""}
         </button>`;
         const label = CATEGORY_LABEL[def.category] ?? def.category;
@@ -3336,14 +5589,23 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       </div>
       <div class="res" title="Current age">
         <span class="amt" style="color:${me.color}">\u{1F3F0} ${config.tiers[me.tier].name}</span>
-        <span class="rate muted">age ${me.tier + 1}/${config.tiers.length} \xB7 ${state.factions.length - 1} rival${state.factions.length === 2 ? "" : "s"}</span>
+        <span class="rate muted">age ${me.tier + 1}/${config.tiers.length} \xB7 \u2694 ${fmt(me.troops)} troops</span>
+      </div>
+      <div class="res crowns" title="Crowns: who holds Gold, Sword and Faith">
+        <span class="amt">${CROWNS.map((c) => {
+        const h = state.realm.crowns[c];
+        return `<span style="color:${h >= 0 ? state.factions[h].color : "#6b5a44"}">${CROWN_INFO[c].icon}</span>`;
+      }).join(" ")}</span>
+        <span class="rate muted">${CROWNS.filter((c) => state.realm.crowns[c] === me.id).length}/3 yours</span>
       </div>`);
       setHtml(this.controlsEl, `
       <button data-action="pause" class="${loop.paused ? "active" : ""}" title="Pause (Space)">${loop.paused ? "\u25B6" : "\u23F8"}</button>
-      ${SPEEDS.map((s, i) => `<button data-speed="${s}" class="${!loop.paused && loop.speed === s ? "active" : ""}" title="Speed ${s}x (${i + 1})">${s}\xD7</button>`).join("")}
+      ${SPEEDS.map((s2, i) => `<button data-speed="${s2}" class="${!loop.paused && loop.speed === s2 ? "active" : ""}" title="Speed ${s2}x (${i + 1})">${s2}\xD7</button>`).join("")}
       <button data-action="step" title="Advance one tick">\u23ED</button>
       <button data-action="newgame" title="New game (N)">New game</button>`);
-      this.clockEl.textContent = fmtTime(state.time);
+      const s = seasonOf(state.time), dayF = dayFraction(state.time);
+      const sky = dayF > 0.27 && dayF < 0.73 ? "\u2600" : "\u263E";
+      this.clockEl.textContent = `${sky} ${s.name}, year ${s.year}`;
     }
   };
 
@@ -3447,7 +5709,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
   };
 
   // src/render/Minimap.ts
-  function drawMinimap(canvas2, config, gen) {
+  function drawMinimap(canvas2, config, gen, order) {
     const ctx = canvas2.getContext("2d");
     const { map, cores } = gen;
     const scale = canvas2.width / map.width;
@@ -3461,7 +5723,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     }
     const radius = config.tiers[0].territoryRadius * scale;
     cores.forEach((c, i) => {
-      const { color, name } = config.factions[i];
+      const { color, name } = config.factions[order ? order[i] : i];
       const cx = (c.x + 0.5) * scale, cy = (c.y + 0.5) * scale;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -3507,7 +5769,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         if (btn.dataset.opt) {
           const key = btn.dataset.opt;
           const raw = btn.dataset.value;
-          this.set({ [key]: key === "cores" ? Number(raw) : raw });
+          this.set({ [key]: key === "cores" || key === "house" ? Number(raw) : raw });
         }
         if (btn.dataset.action === "random") this.set({ seed: randomSeed() });
         if (btn.dataset.action === "start") this.start();
@@ -3555,9 +5817,15 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         this.el.querySelector(`input[name="${name}"]`).value = String(o[name]);
         this.el.querySelector(`[data-readout="${name}"]`).textContent = `${Math.round(o[name])}%`;
       }
-      this.el.querySelector('[data-part="factions"]').innerHTML = this.config.factions.slice(0, o.cores).map((f, i) => `<li><span class="dot" style="background:${f.color}"></span>${escapeHtml(f.name)}${i === 0 ? " <b>(you)</b>" : ' <span class="muted">rival</span>'}</li>`).join("");
+      const order = [o.house, ...this.config.factions.map((_, i) => i).filter((i) => i !== o.house)];
+      this.el.querySelector('[data-part="factions"]').innerHTML = order.slice(0, o.cores).map((idx, i) => {
+        const f = this.config.factions[idx];
+        return `<li><span class="dot" style="background:${f.color}"></span>${escapeHtml(f.name)}${i === 0 ? " <b>(you)</b>" : ' <span class="muted">rival \xB7 AI</span>'}</li>`;
+      }).join("");
+      const h = this.config.factions[o.house];
+      this.el.querySelector('[data-part="trait"]').innerHTML = `<b style="color:${h.color}">${escapeHtml(h.name)}</b> \u201C${escapeHtml(h.motto)}\u201D \xB7 ${escapeHtml(h.trait)} \xB7 Unique: ${escapeHtml(this.config.buildingById.get(h.unique)?.name ?? "")}`;
       clearTimeout(this.previewTimer);
-      this.previewTimer = window.setTimeout(() => drawMinimap(this.preview, this.config, generateMap(this.config, this.options)), 40);
+      this.previewTimer = window.setTimeout(() => drawMinimap(this.preview, this.config, generateMap(this.config, this.options), order), 40);
     }
     template() {
       const m = this.config.map;
@@ -3567,6 +5835,10 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       <h1>New Kingdom</h1>
       <div class="setup-body">
         <div class="setup-form">
+          <label>Your house</label>
+          <div class="seg houses-pick">${this.config.factions.map((h, i) => `<button data-opt="house" data-value="${i}" title="${escapeHtml(h.trait)}"><img src="${dataUrl(crest(h, 2))}" alt="" width="24" height="27"><span>${escapeHtml(h.name.replace("House ", ""))}</span></button>`).join("")}</div>
+          <div class="muted small" data-part="trait"></div>
+
           <label>Castles <span class="muted">(you + rival houses)</span></label>
           ${seg("cores", cores, (v) => v)}
 
@@ -3594,7 +5866,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         <button data-action="cancel">Cancel</button>
         <button data-action="start" class="primary">Generate &amp; Start \u25B6</button>
       </div>
-      <div class="muted hint">Rival houses claim their own lands around their castles but stay idle until AI arrives in Phase 2.</div>
+      <div class="muted hint">Rival houses are run by the AI: they build, trade, make alliances, hold grudges and go to war. Win by conquest, by holding all three crowns, or with a Golden Age.</div>
     </div>`;
     }
   };
@@ -3604,6 +5876,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     noWorkers: "No workers",
     understaffed: "Understaffed",
     lowPower: "Low water",
+    burning: "On fire!",
     noInput: "Missing inputs",
     depleted: "Deposit depleted",
     disabled: "Paused"
@@ -3655,7 +5928,11 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
         rows.push(["Age", config.tiers[owner.tier].name]);
         rows.push(["Population", `${Math.floor(owner.population)}`]);
         rows.push(["Buildings", `${Object.values(state.buildings).filter((x) => x.owner === owner.id).length}`]);
-        rows.push(["Status", owner.controller === "idle" ? '<span class="muted">idle (AI in Phase 2)</span>' : owner.controller]);
+        const rel = Math.round(state.realm.relations[owner.id][state.playerId]);
+        const st = state.realm.stance[state.playerId][owner.id];
+        rows.push(["Status", owner.controller === "conquered" ? '<span class="bad">conquered</span>' : st === "war" ? '<span class="bad">at war with you</span>' : st === "alliance" ? '<span class="good">your ally</span>' : "at peace"]);
+        rows.push(["Feeling toward you", `${rel > 0 ? "+" : ""}${rel}`]);
+        rows.push(["Troops", `${Math.floor(owner.troops)}`]);
       } else if (b.phase !== "active") {
         const target = config.buildingById.get(b.upgradeTarget ?? b.defId);
         const builders = target.builders ?? config.rules.defaultBuilders;
@@ -3712,7 +5989,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
       const t = h && tileAt(state.map, h.x, h.y);
       if (!h || !t) {
         setHtml(this.statsEl, `<h2>Inspector</h2><div class="muted">Pick a building on the left, then click the map to place it.
-        Click a building to inspect it. Drag to pan, right-drag (or Q/E) to rotate, scroll or pinch to zoom.
+        Click a building to inspect it. Drag to pan, right-drag (or Q/E) to rotate, scroll or pinch to zoom. Press H or the Realm button for houses, armies and crowns.
         Press \` to open the debug panel.</div>`);
         return;
       }
@@ -3745,38 +6022,345 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
   }
 
   // src/ui/TechPanel.ts
+  var PATH_LABEL = { economic: "\u{1F4B0} Economic", military: "\u2694 Military", science: "\u{1F4DC} Science", culture: "\u{1F3AD} Culture" };
   var TechPanel = class {
-    constructor(game2) {
+    constructor(game2, ui2, onLegacy) {
       __publicField(this, "game", game2);
+      __publicField(this, "ui", ui2);
+      __publicField(this, "onLegacy", onLegacy);
       __publicField(this, "el", document.getElementById("tech"));
       this.el.addEventListener("click", (e) => {
-        if (e.target.closest('[data-action="research"]')) this.game.dispatch({ type: "startResearch" });
+        const btn = e.target.closest("[data-landmark],[data-action]");
+        if (!btn) return;
+        if (btn.dataset.landmark) {
+          this.ui.tool = { kind: "build", defId: btn.dataset.landmark };
+          this.ui.selectedBuildingId = null;
+        }
+        if (btn.dataset.action === "legacy") this.onLegacy();
       });
     }
     update() {
-      const { config, state, ctx } = this.game;
+      const { config, state } = this.game;
       const me = this.game.player;
       const tier = config.tiers[me.tier];
       const next = config.tiers[me.tier + 1];
-      const unlocks = next ? config.buildings.filter((b) => b.tier === next.index).map((b) => b.name) : [];
       let body = `<h2>Age</h2><h3>${escapeHtml(tier.name)}</h3>
-      <div class="muted">${escapeHtml(tier.description)}</div>
-      <div class="kv"><span>Territory radius</span><span>${tier.territoryRadius} tiles</span></div>`;
-      if (!next) {
-        body += `<div class="good">The kingdom is complete.</div>`;
-      } else if (me.research) {
-        const r = me.research;
-        body += `<div>Advancing to <b>${escapeHtml(next.name)}</b></div>
-        <div class="bar"><div style="width:${Math.min(100, r.progress / r.duration * 100).toFixed(1)}%"></div></div>
-        <div class="muted">${fmtTime(Math.max(0, r.duration - r.progress))} remaining</div>`;
-      } else {
-        const check = checkResearch(state, ctx, me.id);
-        body += `<div style="margin-top:8px">Next: <b>${escapeHtml(next.name)}</b> <span class="muted">(${next.researchTime}s)</span></div>
-        <div class="cost-list">${costHtml(config, next.cost, me.resources)}</div>
-        <div class="muted" style="font-size:11px;margin-top:4px">Unlocks: ${escapeHtml(unlocks.join(", ") || "upgrades")}</div>
-        <div class="actions"><button data-action="research" ${check.ok ? "" : `disabled title="${escapeHtml(check.reason)}"`}>Advance</button></div>`;
+      <div class="muted">${escapeHtml(tier.description)}</div>`;
+      if (!next) body += `<div class="good" style="margin-top:6px">Your realm is a Kingdom.</div>`;
+      else {
+        const marks = config.buildings.filter((b) => b.landmark === next.index);
+        const site = Object.values(state.buildings).find((b) => b.owner === me.id && marks.some((m) => m.id === b.defId));
+        if (site) {
+          const def = config.buildingById.get(site.defId);
+          const pct = Math.min(100, site.progress / Math.max(1, def.buildTime) * 100);
+          body += `<div style="margin-top:8px">Raising the <b>${escapeHtml(def.name)}</b> \u2192 ${escapeHtml(next.name)}</div>
+          <div class="bar"><div style="width:${pct.toFixed(1)}%"></div></div>`;
+        } else {
+          body += `<div style="margin-top:8px">Build one landmark to become a <b>${escapeHtml(next.name)}</b>:</div>`;
+          for (const m of marks) {
+            const active = this.ui.tool.kind === "build" && this.ui.tool.defId === m.id;
+            body += `<div class="landmark ${active ? "active" : ""}">
+            <button data-landmark="${m.id}" class="${active ? "active" : ""}">${escapeHtml(m.name)}</button>
+            <div class="muted small">${escapeHtml((m.description ?? "").replace(/^Landmark: finish it to become a \w+\. /, ""))}</div>
+            <div class="cost-list">${costHtml(config, m.cost, me.resources)}</div></div>`;
+          }
+        }
       }
+      const t = legacyTargets(me.tier);
+      body += `<h2 style="margin-top:12px">Legacy paths</h2>`;
+      for (const p of PATHS) {
+        const v = legacyValue(me, p), lvl = me.legacy.progress[p];
+        const goal = lvl >= 1 ? t[p][1] : t[p][0];
+        const pct = lvl >= 2 ? 100 : Math.min(100, v / goal * 100);
+        body += `<div class="path"><span>${PATH_LABEL[p]}</span><span class="pips">${"\u25C6".repeat(lvl)}${"\u25C7".repeat(2 - lvl)}</span></div>
+        <div class="bar thin"><div style="width:${pct.toFixed(1)}%"></div></div>
+        <div class="muted small">${lvl >= 2 ? "Complete for this age" : `${fmt(v)} / ${fmt(goal)} ${t[p][2]}`}</div>`;
+      }
+      body += `<div class="kv"><span>Legacy points</span><span>${me.legacy.points}</span></div>`;
+      if (me.legacy.points > 0) body += `<div class="actions"><button data-action="legacy">Spend legacy points</button></div>`;
+      else body += `<div class="muted small">Reach milestones to earn legacy points, then spend them on lasting bonuses.</div>`;
       setHtml(this.el, body);
+    }
+  };
+
+  // src/ui/RealmPanel.ts
+  var RealmPanel = class {
+    constructor(game2) {
+      __publicField(this, "game", game2);
+      __publicField(this, "el", document.getElementById("realm"));
+      __publicField(this, "body");
+      __publicField(this, "tab", "houses");
+      __publicField(this, "holding", false);
+      __publicField(this, "isOpen", false);
+      this.el.innerHTML = `<div class="realm-card panel">
+      <div class="realm-head"><h1>The Realm</h1><button data-close aria-label="Close">\u2715</button></div>
+      <div class="seg tabs" role="tablist">
+        <button data-tab="houses">Houses</button><button data-tab="army">Army</button><button data-tab="crowns">Crowns &amp; victory</button>
+      </div>
+      <div class="realm-body"></div></div>`;
+      this.body = this.el.querySelector(".realm-body");
+      this.el.addEventListener("pointerdown", () => {
+        this.holding = true;
+      });
+      window.addEventListener("pointerup", () => {
+        setTimeout(() => {
+          this.holding = false;
+        }, 0);
+      });
+      this.el.addEventListener("click", (e) => {
+        const t = e.target;
+        if (t === this.el || t.closest("[data-close]")) return this.close();
+        const tab = t.closest("[data-tab]");
+        if (tab) {
+          this.tab = tab.dataset.tab;
+          this.update(true);
+          return;
+        }
+        const b = t.closest("[data-do]");
+        if (!b) return;
+        const g = this.game, d = b.dataset, n = (k) => Number(d[k]);
+        switch (d.do) {
+          case "diplo":
+            g.dispatch({ type: "diplomacy", to: n("to"), action: d.act });
+            break;
+          case "respond":
+            g.dispatch({ type: "diplomacy", to: n("to"), action: "respond", offerId: n("offer"), accept: d.accept === "1" });
+            break;
+          case "train":
+            g.dispatch({ type: "trainTroops", count: n("count") });
+            break;
+          case "march":
+            g.dispatch({ type: "march", target: n("to"), count: Math.floor(g.player.troops * n("share")) });
+            break;
+          case "camp":
+            g.dispatch({ type: "attackCamp", camp: n("camp"), count: Math.floor(g.player.troops * 0.8) });
+            break;
+          case "recall":
+            g.dispatch({ type: "recallArmies" });
+            break;
+        }
+        this.update(true);
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && this.isOpen) this.close();
+      });
+    }
+    open(tab) {
+      if (tab) this.tab = tab;
+      this.isOpen = true;
+      this.el.classList.remove("hidden");
+      this.update(true);
+    }
+    close() {
+      this.isOpen = false;
+      this.el.classList.add("hidden");
+    }
+    toggle(tab) {
+      if (this.isOpen && (!tab || tab === this.tab)) this.close();
+      else this.open(tab);
+    }
+    update(force = false) {
+      if (!this.isOpen || this.holding && !force) return;
+      this.el.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === this.tab));
+      setHtml(this.body, this.tab === "houses" ? this.houses() : this.tab === "army" ? this.army() : this.crowns());
+    }
+    // ---------------------------------------------------------------- houses
+    houses() {
+      const { state, config } = this.game, r = state.realm, me = this.game.player;
+      let html = "";
+      const offers = r.offers.filter((o) => o.to === me.id);
+      if (offers.length) {
+        html += `<div class="offers"><h2>Offers for you</h2>`;
+        for (const o of offers) {
+          const f = state.factions[o.from];
+          const what = o.kind === "tribute" ? `demands ${o.amount ?? 150} gold in tribute` : o.kind === "trade" ? "offers a trade route" : o.kind === "alliance" ? "offers an alliance" : "offers peace";
+          html += `<div class="offer"><span><b style="color:${f.color}">${escapeHtml(f.name)}</b> ${what} <span class="muted">(${Math.ceil(o.expires - state.time)}s)</span></span>
+          <span><button data-do="respond" data-to="${o.from}" data-offer="${o.id}" data-accept="1">${o.kind === "tribute" ? "Pay" : "Accept"}</button>
+          <button data-do="respond" data-to="${o.from}" data-offer="${o.id}" data-accept="0">${o.kind === "tribute" ? "Refuse" : "Decline"}</button></span></div>`;
+        }
+        html += `</div>`;
+      }
+      for (const f of state.factions) {
+        if (f.id === me.id) continue;
+        const h = houseOf(config, f);
+        const rel = Math.round(r.relations[f.id][me.id]);
+        const st = r.stance[me.id][f.id];
+        const dead = !alive(f);
+        const memo = r.memories.filter((m) => m.b === f.id && m.a === me.id).slice(-2).reverse();
+        const mood = rel >= 50 ? "Friendly" : rel >= 10 ? "Cordial" : rel > -10 ? "Wary" : rel > -50 ? "Hostile" : "Hateful";
+        html += `<div class="house ${dead ? "fallen" : ""}">
+        <img class="portrait" src="${dataUrl(portrait(h, 3))}" alt="" width="72" height="72">
+        <div class="house-main">
+          <div class="house-title"><img src="${dataUrl(crest(h, 2))}" alt="" width="32" height="36"><div><b style="color:${f.color}">${escapeHtml(f.name)}</b>
+            <div class="muted small">\u201C${escapeHtml(h.motto)}\u201D \xB7 ${escapeHtml(h.trait)}</div></div></div>
+          ${dead ? `<div class="bad">Conquered by ${escapeHtml(state.factions[f.conqueredBy ?? 0].name)}</div>` : `
+          <div class="chips">
+            <span class="chip ${st === "war" ? "war" : st === "alliance" ? "ally" : "peace"}">${st === "war" ? "At war" : st === "alliance" ? "Allied" : "At peace"}</span>
+            ${r.trade[me.id][f.id] ? '<span class="chip ally">Trade route</span>' : ""}
+            <span class="chip">${config.tiers[f.tier].name}</span><span class="chip">\u2694 ${fmt(f.troops)}</span>
+          </div>
+          <div class="rel"><span>${mood}</span><div class="relbar"><div style="left:${50 + rel / 2}%"></div></div><span>${rel > 0 ? "+" : ""}${rel}</span></div>
+          ${memo.map((m) => `<div class="muted small">They remember you ${escapeHtml(m.text)} (${m.delta > 0 ? "+" : ""}${Math.round(m.delta)})</div>`).join("")}
+          <div class="actions">
+            <button data-do="diplo" data-to="${f.id}" data-act="gift">Gift 100 gold</button>
+            ${r.trade[me.id][f.id] ? `<button data-do="diplo" data-to="${f.id}" data-act="cancelTrade">End trade</button>` : st !== "war" ? `<button data-do="diplo" data-to="${f.id}" data-act="trade">Propose trade</button>` : ""}
+            ${st === "peace" ? `<button data-do="diplo" data-to="${f.id}" data-act="alliance">Propose alliance</button>` : ""}
+            ${st === "war" ? `<button data-do="diplo" data-to="${f.id}" data-act="peace">Sue for peace</button>` : `<button class="danger" data-do="diplo" data-to="${f.id}" data-act="war">Declare war</button>`}
+          </div>`}
+        </div></div>`;
+      }
+      return html;
+    }
+    // ------------------------------------------------------------------ army
+    army() {
+      const { state, config } = this.game, r = state.realm, me = this.game.player;
+      const cap = troopCap(state, config, me), away = awayTroops(state, me.id);
+      const per = strengthPer(me);
+      let html = `<div class="kv">
+      <span>Troops at home</span><span>${fmt(me.troops)} / ${cap - Math.round(away)}</span>
+      <span>Away on campaign</span><span>${fmt(away)}</span>
+      <span>Strength per soldier</span><span>${per.toFixed(2)}</span>
+      <span>Garrison strength</span><span>${fmt(garrisonStrength(state, me))}</span>
+      <span>Castle &amp; walls defense</span><span>${fmt(fortDefense(state, config, me))}</span></div>
+      <div class="actions"><button data-do="train" data-count="5">Train 5 soldiers</button><button data-do="train" data-count="10">Train 10</button></div>
+      <div class="cost-list small">5 soldiers: ${costHtml(config, trainCost(me, 5), me.resources)} \xB7 soldiers eat food and draw pay</div>
+      <div class="muted small">You need a Barracks (or War Camp / Great Keep). Each soldier is one of your people.</div>`;
+      const mine = r.armies.filter((a) => a.owner === me.id);
+      if (mine.length) {
+        html += `<h2>Your armies</h2>`;
+        for (const a of mine) {
+          const where = a.target.kind === "castle" ? `${a.phase === "siege" ? "Besieging" : "Marching on"} ${escapeHtml(state.factions[a.target.faction].name)}` : a.target.kind === "camp" ? "Hunting bandits" : "Returning home";
+          html += `<div class="army-row"><span>\u2694 ${Math.ceil(a.size)} \xB7 ${where}</span>${a.phase === "siege" ? `<div class="bar thin"><div style="width:${(a.siege * 100).toFixed(0)}%"></div></div>` : ""}</div>`;
+        }
+        html += `<div class="actions"><button data-do="recall">Recall all armies</button></div>`;
+      }
+      const enemies = state.factions.filter((f) => f.id !== me.id && alive(f) && r.stance[me.id][f.id] === "war");
+      html += `<h2>March on</h2>`;
+      if (!enemies.length) html += `<div class="muted small">You are at war with no one. Declare war from the Houses tab.</div>`;
+      for (const f of enemies) {
+        const def = garrisonStrength(state, f) + fortDefense(state, config, f);
+        html += `<div class="army-row"><span><b style="color:${f.color}">${escapeHtml(f.name)}</b> \xB7 defense ~${fmt(def)} vs your ${fmt(me.troops * per)}</span>
+        <span><button data-do="march" data-to="${f.id}" data-share="0.5">Send half</button><button data-do="march" data-to="${f.id}" data-share="1">Send all</button></span></div>`;
+      }
+      html += `<h2>Bandit camps</h2>`;
+      if (!r.camps.length) html += `<div class="muted small">No camps in the wilds right now.</div>`;
+      for (const c of r.camps) {
+        const d = Math.round(Math.hypot(c.x - me.core.x, c.y - me.core.y));
+        html += `<div class="army-row"><span>\u26FA Strength ${fmt(c.strength)} \xB7 ${d} tiles away \xB7 next raid ${fmtTime(Math.max(0, c.nextRaid - state.time))}</span>
+        <button data-do="camp" data-camp="${c.id}">Attack (+150 gold)</button></div>`;
+      }
+      return html;
+    }
+    // ---------------------------------------------------------------- crowns
+    crowns() {
+      const { state, config } = this.game, r = state.realm, me = this.game.player;
+      let html = `<h2>Crowns</h2><div class="muted small">Whoever leads earns the crown and its bonus. Hold all three at once for 5 minutes to win.</div>`;
+      for (const c of CROWNS) {
+        const info = CROWN_INFO[c], holder = r.crowns[c] >= 0 ? state.factions[r.crowns[c]] : null;
+        const rows = state.factions.filter(alive).map((f) => ({ f, s: crownScore(state, f, c) })).sort((a, b) => b.s - a.s);
+        html += `<div class="crown"><div><b>${info.icon} ${info.name}</b> <span class="muted small">${escapeHtml(info.text)}</span></div>
+        <div>Held by ${holder ? `<b style="color:${holder.color}">${escapeHtml(holder.name)}</b>` : '<span class="muted">no one yet</span>'} <span class="muted small">(needs ${fmt(info.threshold)})</span></div>
+        <div class="scores">${rows.map(({ f, s }) => `<span style="color:${f.color}">${escapeHtml(f.name.replace("House ", ""))} ${fmt(s)}</span>`).join(" \xB7 ")}</div></div>`;
+      }
+      const tc = r.tripleCrown;
+      html += `<h2>Victory</h2><div class="kv">
+      <span>\u{1F451} Crown victory</span><span>${tc.faction >= 0 ? `${escapeHtml(state.factions[tc.faction].name)} ${fmtTime(tc.time)} / 5:00` : "no one holds all three"}</span>
+      <span>\u{1F3F0} Conquest</span><span>${state.factions.filter((f) => f.id !== me.id && alive(f)).length} rival castles stand</span>
+      <span>\u{1F31F} Golden Age</span><span>${me.tier >= config.tiers.length - 1 ? `${PATHS.filter((p) => me.legacy.progress[p] >= 2).length}/4 paths \xB7 ${fmtTime(Math.min(600, state.time - me.ageStart))} / 10:00 as a Kingdom` : "become a Kingdom, complete all 4 legacy paths and reign 10 minutes"}</span></div>`;
+      html += `<h2>Chronicle</h2><div class="chronicle">${r.chronicle.slice(-12).reverse().map((c) => `<div><span class="muted">${fmtTime(c.t)}</span> ${escapeHtml(c.text)}</div>`).join("") || '<div class="muted">Nothing yet.</div>'}</div>`;
+      return html;
+    }
+  };
+
+  // src/ui/Modals.ts
+  var Modals = class {
+    constructor(game2, onNewGame) {
+      __publicField(this, "game", game2);
+      __publicField(this, "onNewGame", onNewGame);
+      __publicField(this, "el", document.getElementById("modal"));
+      __publicField(this, "kind", null);
+      __publicField(this, "shownEnd", false);
+      __publicField(this, "legacyDismissed", false);
+      this.el.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-m]");
+        if (!b) return;
+        const g = this.game;
+        if (b.dataset.m === "crisis") {
+          const res = g.dispatch({ type: "crisisChoice", option: b.dataset.opt });
+          if (!res.ok) {
+            const msg = this.el.querySelector(".modal-msg");
+            if (msg) msg.textContent = res.reason;
+            return;
+          }
+        }
+        if (b.dataset.m === "legacy") g.dispatch({ type: "chooseLegacy", id: b.dataset.id });
+        if (b.dataset.m === "later") {
+          this.legacyDismissed = true;
+          this.hide();
+        }
+        if (b.dataset.m === "keep") this.hide();
+        if (b.dataset.m === "new") {
+          this.hide();
+          this.onNewGame();
+        }
+        this.kind = null;
+        this.update();
+      });
+    }
+    /** Re-open the legacy picker on demand (from the Age panel). */
+    openLegacy() {
+      this.legacyDismissed = false;
+      this.kind = null;
+      this.update();
+    }
+    reset() {
+      this.shownEnd = false;
+      this.legacyDismissed = false;
+      this.hide();
+    }
+    hide() {
+      this.kind = null;
+      this.el.classList.add("hidden");
+    }
+    /** Shows whatever needs the player's answer; returns true while a modal is open. */
+    update() {
+      const { state, config } = this.game, r = state.realm, me = this.game.player;
+      let want = null;
+      if (r.winner && !this.shownEnd) want = "end";
+      else if (r.crisis && r.crisis.pendingFor.includes(me.id)) want = "crisis";
+      else if (me.legacy.points > 0 && !this.legacyDismissed && (r.pendingLegacy || this.kind === "legacy")) want = "legacy";
+      if (!want) {
+        if (!this.el.classList.contains("hidden") && this.kind !== "end") this.hide();
+        return this.kind === "end";
+      }
+      if (want === this.kind) return true;
+      this.kind = want;
+      let html = "";
+      if (want === "crisis") {
+        const c = r.crisis;
+        html = `<h1>${escapeHtml(c.title)}</h1><p>${escapeHtml(c.text)}</p>
+        <p class="muted small">Every house faces this. Decide within ${Math.max(0, Math.ceil(c.until - state.time))} seconds of game time or the last choice is made for you.</p>
+        <div class="modal-msg bad"></div>
+        <div class="choices">${c.options.map((o) => `<button data-m="crisis" data-opt="${o.id}"><b>${escapeHtml(o.label)}</b><span>${escapeHtml(o.detail)}</span></button>`).join("")}</div>`;
+      } else if (want === "legacy") {
+        html = `<h1>Your legacy</h1><p>You have <b>${me.legacy.points}</b> legacy point${me.legacy.points > 1 ? "s" : ""} from your milestones. Each buys a bonus that lasts all game.</p>
+        <div class="choices grid">${LEGACIES.filter((l) => !me.legacy.chosen.includes(l.id)).map((l) => `<button data-m="legacy" data-id="${l.id}"><b>${escapeHtml(l.name)}</b><span>${escapeHtml(l.text)}</span></button>`).join("")}</div>
+        <div class="actions"><button data-m="later">Decide later</button></div>`;
+      } else {
+        this.shownEnd = true;
+        const w = r.winner;
+        const won = w.faction === me.id;
+        const f = state.factions[w.faction];
+        const h = f ? config.factions.find((x) => x.id === f.house) : null;
+        html = `${h ? `<img class="end-crest" src="${dataUrl(crest(h, 5))}" alt="" width="80" height="90">` : ""}
+        <h1>${won ? "Victory!" : w.kind === "defeat" ? "Your castle has fallen" : `${escapeHtml(f?.name ?? "")} wins`}</h1>
+        <p>${escapeHtml(w.text)}</p><p class="muted">Time played: ${fmtTime(state.time)}</p>
+        <h2>The chronicle</h2><div class="chronicle">${r.chronicle.slice(-14).map((c) => `<div><span class="muted">${fmtTime(c.t)}</span> ${escapeHtml(c.text)}</div>`).join("")}</div>
+        <div class="actions"><button data-m="keep">Keep playing</button><button class="primary" data-m="new">New game</button></div>`;
+      }
+      this.el.innerHTML = `<div class="modal-card panel">${html}</div>`;
+      this.el.classList.remove("hidden");
+      return true;
     }
   };
 
@@ -3815,6 +6399,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
   var setup = new SetupScreen(game.config, {
     onStart(options) {
       game.newGame(options);
+      modals.reset();
+      realm.close();
       resetView();
       game.loop.paused = false;
     },
@@ -3830,7 +6416,10 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
   }
   var hud = new Hud(game, () => openSetup(true));
   var palette = new BuildPalette(game, ui);
-  var tech = new TechPanel(game);
+  var realm = new RealmPanel(game);
+  var modals = new Modals(game, () => openSetup(true));
+  var tech = new TechPanel(game, ui, () => modals.openLegacy());
+  document.getElementById("realmBtn").addEventListener("click", () => realm.toggle());
   var inspector = new Inspector(game, ui);
   var debug = new DebugPanel(game, ui, () => openSetup(true), resetView);
   new EventLog(game);
@@ -3869,6 +6458,7 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     } else if (e.key === "`") ui.debugOpen = !ui.debugOpen;
     else if (e.key === "Home") centerCamera();
     else if (e.key.toLowerCase() === "n") openSetup(true);
+    else if (e.key.toLowerCase() === "h") realm.toggle();
     else if (ui.selectedBuildingId !== null && e.key === "Delete") inspector.run("demolish", ui.selectedBuildingId);
     else if (ui.selectedBuildingId !== null && e.key.toLowerCase() === "u") inspector.run("upgrade", ui.selectedBuildingId);
   });
@@ -3902,6 +6492,8 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     hint.style.left = `${e.clientX + 14}px`;
     hint.style.top = `${e.clientY + 18}px`;
   });
+  var pausedByModal = false;
+  var wasPausedBeforeModal = false;
   var last = performance.now();
   var lastUi = 0;
   function frame(now) {
@@ -3914,6 +6506,18 @@ if(!window.THREE){document.body.insertAdjacentHTML("beforeend","<p style=\"posit
     if (now - lastUi >= UI_REFRESH_MS) {
       lastUi = now;
       hud.update();
+      document.documentElement.style.setProperty("--top", `${(document.getElementById("topbar").getBoundingClientRect().bottom | 0) + 8}px`);
+      realm.update();
+      const blocking = !setup.isOpen && modals.update();
+      if (blocking && !pausedByModal) {
+        pausedByModal = true;
+        wasPausedBeforeModal = game.loop.paused;
+        game.loop.paused = true;
+      }
+      if (!blocking && pausedByModal) {
+        pausedByModal = false;
+        game.loop.paused = wasPausedBeforeModal;
+      }
       palette.update();
       tech.update();
       inspector.update();
