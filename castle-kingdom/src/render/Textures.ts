@@ -105,8 +105,8 @@ export function makeTextures() {
     }
   });
   const water = canvas(128, (g, s) => {
-    g.fillStyle = '#3a7fa3'; g.fillRect(0, 0, s, s);
-    speckle(g, s, 300, ['#3577a0', '#4288ad', '#2f6f96'], 3, 9);
+    g.fillStyle = '#1f6fd6'; g.fillRect(0, 0, s, s);
+    speckle(g, s, 300, ['#1a64c6', '#2b7de6', '#175bb5'], 3, 9);
     g.strokeStyle = 'rgba(210,240,255,.45)'; g.lineWidth = 1.5;
     for (let i = 0; i < 26; i++) { const x = rnd() * s, y = rnd() * s, w = 6 + rnd() * 12; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 3, x + w, y); g.stroke(); }
   });
